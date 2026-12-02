@@ -560,3 +560,29 @@ Unabhängige fachliche Review-Kapazität organisieren; parallel die nächsten Fa
 - **DE-033 – Stadtteil- und Sozialraumdaten prüfen:** abgeschlossen, **8 Punkte**.
 - Dokumentierter Planfortschritt: **276 / 1.000 Punkte**.
 - Nächster Arbeitsschritt: **DE-034 – Reichweitenverteilung zwischen Gruppen messen**.
+
+
+## 2026-12-02 – 1.000-Punkte-Plan: DE-034 Reichweitenverteilung zwischen Gruppen
+
+### Rollenreview
+- **Software Engineer:** Streuungsmaße werden aus den 18 bekannten Stadtteilgruppen berechnet; fehlende Online-Zuordnungen werden nicht in die Stadtteilverteilung eingerechnet.
+- **Implementierungsentwickler:** Ein Runner berechnet ungewichtete und gewichtete Mittelwerte/Standardabweichungen, Spannweite sowie P90-P10-Abstand. Tests decken Handrechnung und Ausschluss fehlender Gruppen ab.
+- **Produktentwickler:** Die Unterschiede zwischen Stadtteilen werden kleiner, aber nicht aufgehoben. Ein hoher stadtweiter Mittelwert darf die niedrigste Stadtteil-Reichweite nicht verdecken.
+
+### Ergebnisse
+- Warszawa 2021: ungewichtete Standardabweichung 2,06 → 1,72 pp; Spannweite 8,96 → 7,07 pp; P90-P10 3,97 → 3,15 pp.
+- Warszawa 2023: ungewichtete Standardabweichung 2,71 → 2,42 pp; Spannweite 12,42 → 11,25 pp; P90-P10 4,04 → 2,96 pp.
+- Gewichtete Standardabweichung: 1,60 → 1,28 pp (2021) und 3,41 → 3,16 pp (2023).
+- Die Verringerung ist moderat und kein normativer Fairnessbeweis. Stadtteilreichweite misst keine soziale Lage und keinen realen lokalen Nutzen.
+
+### Umsetzung und Prüfung
+- Neu: `backend/scripts/analyze_neighborhood_reach_disparity.py`.
+- Neu: `backend/tests/test_neighborhood_reach_disparity.py`.
+- Neu: `benchmarks/neighborhood_reach_disparity.md` und `neighborhood_reach_disparity.csv`.
+- Lokale Testsuite: **42 bestanden**.
+
+### 1.000-Punkte-Plan
+- **DE-034 – Reichweitenverteilung zwischen Gruppen messen:** abgeschlossen, **8 Punkte**.
+- Dokumentierter Planfortschritt: **284 / 1.000 Punkte**.
+- DE-030 bleibt bis zur unabhängigen fachlichen Freigabe offen.
+- Nächster Arbeitsschritt: **DE-035 – Kleine Minderheiten-Szenarien testen**.
