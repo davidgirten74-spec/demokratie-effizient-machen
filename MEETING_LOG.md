@@ -470,3 +470,31 @@ MES+ADD1U wird erst nach Schließen des Abstimmungsprozesses auf dem eingefroren
 
 ### Nächster Schritt
 Unabhängige fachliche Review-Kapazität organisieren; parallel die nächsten Fairness- und Verteilungsmetriken vorbereiten, ohne den Robustheitsbericht als freigegeben auszugeben.
+
+
+## 2026-12-02 23:11 CET – Strikte Trennung manueller und synthetischer Stimmensätze
+
+### Rollenreview
+- **Software Engineer (Architektur/API/Sicherheit):** Dashboard und Einreichung trennten SIM-Präfix-Stimmen bereits in den Zählwerten, aber `POST /processes/{id}/result` führte bislang alle Ballots gemeinsam der MES+ADD1U-Engine zu. Damit konnten manuelle Teststimmen und synthetische Simulationen in einem Audit-Snapshot und einer Verteilung vermischt werden. Das verletzt die geforderte Quellen-Trennung.
+- **Implementierungsentwickler (Code/Algorithmus/Tests/Performance):** Der MES+ADD1U-Kern bleibt unverändert. Vor der Engine-Ausführung wird die Quellenzusammensetzung geprüft. Gemischte Prozesse werden mit HTTP 409 abgewiesen; reine manuelle oder reine synthetische Prozesse werden unverändert mit MES+ADD1U berechnet. Quelle und getrennte Zähler werden im Audit-Snapshot sowie Ergebnis festgehalten.
+- **Produktentwickler (Bürgerprozess/UX/Anforderungen):** Für Vorführungen sind getrennte Prozesse anzulegen: einer für manuelle Teststimmen, einer für synthetische Last-/Szenariosimulationen. Identitäts- und Wahlberechtigungsprüfung bleibt ausdrücklich nicht vorhanden.
+
+### Entscheidung
+Gemischte Stimmquellen werden nicht stillschweigend gemeinsam ausgewertet. Ein Prozess darf für einen MES+ADD1U-Lauf nur genau eine Quelle enthalten: `manual_test` oder `synthetic_simulation`. Der Algorithmus und seine Parameter bleiben unverändert.
+
+### Änderungen
+- `backend/app/routers/processes.py`: Quellenklassifikation; gemischte Prozesse erhalten HTTP 409; Audit-Snapshot und Ergebnis enthalten Quellentyp und getrennte Zähler.
+- `backend/tests/test_api.py`: Regression für Ablehnung gemischter Stimmen und erfolgreiche, ausdrücklich als synthetisch markierte reine Simulationsauswertung.
+- `README.md`: Verfahrensregel und Demo-Grenzen dokumentiert.
+
+### Tests
+- `pytest -q -p no:cacheprovider` auf einer beschreibbaren Arbeitskopie: **35 bestanden**.
+- Der erste Testversuch im schreibgeschützten Original-Arbeitsverzeichnis scheiterte beim SQLite-Setup mit `attempt to write a readonly database`; derselbe Testlauf bestand nach Kopie in `/tmp`.
+- Eine zusätzliche Spreadsheet-Runtime-Warmup-Warnung aus der Umgebung beeinflusste den erfolgreichen Testlauf nicht.
+
+### GitHub und Deployment
+- Änderungen liegen zunächst auf Branch `automation/ballot-source-separation-20261202`; kein manueller Deploy ausgelöst.
+- Render-Auto-Deploy auf `main` ist aktiviert. Ein Live-Status dieser Änderung wird erst nach Merge und erfolgreichem Build behauptet.
+
+### Nächste Aufgabe
+Die Benutzeroberfläche muss die gewählte Stimmenquelle vor dem Schließen des Prozesses sichtbar kennzeichnen. Danach folgt die Live-API-End-to-End-Prüfung inklusive Audit-Integrität.
