@@ -80,3 +80,5 @@ Strategische Approval-Ballot-Varianten: [Bericht](benchmarks/approval_strategy_s
 Koalitions- und Blockverhalten: [Bericht](benchmarks/coalition_block_scenarios.md) und [Sweep-CSV](benchmarks/coalition_block_sweep.csv).
 
 Projektaufspaltung: [synthetischer Bericht](benchmarks/project_splitting_scenarios.md) und [Ergebnis-CSV](benchmarks/project_splitting_results.csv).
+
+Projektzusammenlegung: [synthetischer Bericht](benchmarks/project_merging_scenarios.md) und [Ergebnis-CSV](benchmarks/project_merging_results.csv).
