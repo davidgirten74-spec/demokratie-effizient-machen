@@ -119,3 +119,10 @@ Ein synthetischer Fall zeigt, dass das Aufteilen eines Projekts (26) in zwei gle
 Ein synthetischer Vergleich zeigt, dass das Zusammenführen zweier Projekte samt Kostenaddition und Unterstützervereinigung die Auswahl ändern kann: getrennt p1+p3+p2 (37), zusammengeführt p3+(p0+p1) (41). Moderationsregeln und Begründungspflicht sind als Produktanforderung dokumentiert.
 
 **Aktueller dokumentierter Stand: 236 / 1.000 Punkte.**
+
+
+**DE-026 – Kostenmanipulation und Kostenschätzung testen: abgeschlossen (8 Punkte).**
+
+Ein synthetischer Sweep zeigt, dass eine Änderung der gemeldeten Kosten von p1 um eine Einheit (22 → 23) die Auswahl von p0+p3+p1 auf p0+p3+p2 ändert. Runner, CSV, Bericht und Regressionstest sind abgelegt.
+
+**Aktueller dokumentierter Stand: 244 / 1.000 Punkte.**
