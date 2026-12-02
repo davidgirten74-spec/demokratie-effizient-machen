@@ -76,3 +76,8 @@ Für Warszawa 2021/2023 wurden Vollständigkeit, Eindeutigkeit, unbekannte Label
 ## Verteilung der Stadtteil-Reichweite
 
 Die Streuung der Reichweite zwischen den 18 bekannten Warschauer Stadtteilen wird mit Standardabweichung, Spannweite, P90-P10 und gewichteten Kennzahlen verglichen. Fehlende Online-Zuordnungen werden ausgeschlossen. Bericht: [neighborhood_reach_disparity.md](neighborhood_reach_disparity.md); Kennzahlen: [CSV](neighborhood_reach_disparity.csv); Runner: [analyze_neighborhood_reach_disparity.py](../backend/scripts/analyze_neighborhood_reach_disparity.py).
+
+
+## Kleine Minderheiten
+
+28 synthetische Szenarien untersuchen Minderheitenanteile von 1–40 %, Projektfragmentierung, höhere Kosten und Cross-Support. Bericht: [minority_group_scenarios.md](minority_group_scenarios.md); Ergebnisse: [CSV](minority_group_scenarios.csv); Runner: [minority_group_scenarios.py](../backend/scripts/minority_group_scenarios.py).
