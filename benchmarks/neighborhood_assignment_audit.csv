@@ -1,0 +1,3 @@
+dataset,declared_votes,parsed_votes,unique_voter_ids,duplicate_voter_ids,declared_projects,parsed_projects,unknown_project_references,known_neighborhood_labels,unknown_neighborhood_labels,missing_neighborhood_voters,missing_neighborhood_pct,missing_by_voting_method,known_district_weighted_mes_reach_pct,known_district_weighted_historical_reach_pct,known_district_weighted_improvement_pp,known_district_mes_reach_min_pct,known_district_mes_reach_max_pct
+Poland_Warszawa_2021,95899,95899,95899,0,106,106,0,18,,618,0.6444,internet:618,97.2765,94.1772,3.0993,91.718,98.7892
+Poland_Warszawa_2023,78904,78904,78904,0,138,138,0,18,,609,0.7718,internet:609,95.7673,92.5142,3.2531,87.1293,98.3756
