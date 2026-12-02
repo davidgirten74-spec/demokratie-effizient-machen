@@ -180,3 +180,21 @@ MES+ADD1U wird erst nach Schließen des Abstimmungsprozesses auf dem eingefroren
 - **DE-018 – Eingabereihenfolge systematisch variieren:** abgeschlossen, **8 Punkte**.
 - Dokumentierter Planfortschritt: **183 / 1.000 Punkte**.
 - Nächster Punkt: DE-019 – Algorithmusversion und Parameter vollständig protokollieren; Engine-Pfad, Compiler-/Fallback-Nutzung und Eingabeparameter sollen in Auditdaten nachvollziehbar sein.
+
+
+## 2026-12-02 – 1.000-Punkte-Plan: Engine- und Parameterprotokoll (DE-019)
+
+### Rollenreview
+- **Software Engineer:** Algorithmus-ID und -Version waren bereits gespeichert, aber der tatsächlich gewählte Ausführungspfad und Runtime-Umgebung fehlten im Audit-Ergebnis.
+- **Implementierungsentwickler:** `get_execution_metadata()` ergänzt Compiler/Engine-Pfad, Compiler-Version, Python-/NumPy-Version, Fallback-Limit und Geldrepräsentation. Audit-Snapshot enthält jetzt Algorithmusreferenz und die expliziten Budget-, Währungs-, Projektordnungs-, Stimmzettelordnungs- und Tie-Breaking-Parameter.
+- **Produktentwickler:** Audit-Export soll offenlegen, mit welcher technischen Umgebung und welchen Regeln ein Ergebnis berechnet wurde. Die Tie-Breaking-Regel wird sichtbar statt implizit gehalten.
+
+### Prüfung
+- API-Regressionstest prüft Engine-Metadaten und Parameter im Ergebnis sowie im gehashten Snapshot.
+- Lokaler Projektstand: `PYTHONPATH=. pytest -q` → **18 bestanden**.
+- Remote-Commits geschrieben; Remote-CI und Live-Abnahme noch nicht bestätigt.
+
+### 1.000-Punkte-Plan
+- **DE-019 – Algorithmusversion und Parameter protokollieren:** abgeschlossen, **8 Punkte**.
+- Dokumentierter Planfortschritt: **191 / 1.000 Punkte**.
+- Nächster Punkt: DE-020 – unabhängige Code- und Matheprüfung abschließen. Dazu wird ein reproduzierbares Prüfpaket aus Spezifikation, Referenzfällen, Differentialtests und Audit-Export vorbereitet.
