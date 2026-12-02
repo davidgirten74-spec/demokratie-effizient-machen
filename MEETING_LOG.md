@@ -85,3 +85,12 @@ MES+ADD1U wird erst nach Schließen des Abstimmungsprozesses auf dem eingefroren
 - Die Build-/Runtime-Dokumentation von Render bestätigt, dass `g++` im nativen Python-Runtime-Image bereits enthalten ist. Daher ist keine zusätzliche Paketliste erforderlich; die versehentlich ergänzte `apt-packages`-Datei wurde entfernt.
 - Die Web-Ansicht konnte `/health` und `/docs` nicht direkt abrufen. Ein vollständiger HTTP-API-Smoke-Test ist daher noch offen.
 - Das Deployment läuft auf Commit `1608778`; die danach hinzugefügten Benchmark-Dokumentationscommits sind noch nicht als deployed bestätigt.
+
+
+## 2026-12-02 – Fachliche Auswertung der Auswahlunterschiede
+
+- MES+ADD1U wählt bei annähernd gleicher Budgetauslastung deutlich mehr Projekte aus als die historischen Pabulib-Markierungen: 64 statt 18 (Warszawa 2021), 67 statt 22 (Warszawa 2023), 30 statt 24 (Amsterdam West 2022).
+- Die gemeinsame Auswahl beträgt 16/18, 20/22 und 22/24 historisch markierte Projekte.
+- Die Summe der Zustimmungen zu ausgewählten Projekten steigt von 388.548 auf 576.470 (Warszawa 2021), von 290.845 auf 377.386 (Warszawa 2023) und von 106.084 auf 118.551 (Amsterdam).
+- Je Datensatz bleiben zwei historisch markierte Projekte unberücksichtigt. Die konkreten Projekt-IDs, Kosten und Zustimmungszahlen wurden in `benchmarks/selection_comparison.md` dokumentiert.
+- Fachliche Einschränkung: Diese Kennzahlen zeigen breitere Auswahl und höhere Kantenabdeckung, beweisen für sich allein aber keine normative Überlegenheit oder Fairness. Weitere Robustheits- und Verteilungsanalysen bleiben erforderlich.
