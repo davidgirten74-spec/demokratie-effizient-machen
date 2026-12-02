@@ -94,3 +94,12 @@ MES+ADD1U wird erst nach Schließen des Abstimmungsprozesses auf dem eingefroren
 - Die Summe der Zustimmungen zu ausgewählten Projekten steigt von 388.548 auf 576.470 (Warszawa 2021), von 290.845 auf 377.386 (Warszawa 2023) und von 106.084 auf 118.551 (Amsterdam).
 - Je Datensatz bleiben zwei historisch markierte Projekte unberücksichtigt. Die konkreten Projekt-IDs, Kosten und Zustimmungszahlen wurden in `benchmarks/selection_comparison.md` dokumentiert.
 - Fachliche Einschränkung: Diese Kennzahlen zeigen breitere Auswahl und höhere Kantenabdeckung, beweisen für sich allein aber keine normative Überlegenheit oder Fairness. Weitere Robustheits- und Verteilungsanalysen bleiben erforderlich.
+
+
+## 2026-12-02 – Reihenfolge-Robustheit
+
+- Alle drei Pabulib-Datensätze wurden mit zwei Projekt-Reihenfolge-Permutationen (Seeds 7 und 19) erneut ausgewertet.
+- Zusätzlich wurde je Datensatz die Reihenfolge der Wähler und Zustimmungslisten permutiert.
+- In allen neun kontrollierten Varianten blieb die ausgewählte Projektmenge identisch zur Baseline; die Gesamtausgaben blieben gleich.
+- Das Ergebnis ist ein begrenzter empirischer Robustheitstest und kein allgemeiner mathematischer Beweis der Reihenfolgeunabhängigkeit.
+- Dokumentation: `benchmarks/selection_comparison.md`.
