@@ -5,8 +5,8 @@ Verbindliche Roadmap für den Demonstrator und die Vorbereitung eines kommunalen
 ## Fortschritt
 
 - Gesamt: **1.000 Punkte**
-- Dokumentiert erledigt: **268 Punkte**
-- Offen: **732 Punkte**
+- Dokumentiert erledigt: **276 Punkte**
+- Offen: **724 Punkte**
 - Erledigt bedeutet: Ergebnis vorhanden und Abnahmekriterium nachweislich erfüllt. Ein lokaler Test ist nicht automatisch eine Live-Abnahme.
 - Arbeitsgrundlage: **MES+ADD1U**. Ein Algorithmuswechsel erfordert einen dokumentierten Beschluss und erneute Vergleichstests.
 
@@ -42,7 +42,7 @@ Verbindliche Roadmap für den Demonstrator und die Vorbereitung eines kommunalen
 
 ## Aktueller Arbeitsschritt
 
-**DE-030 – Robustheitsbericht fachlich freigeben.** Als Nächstes werden Sensitivitäts- und Manipulationsbefunde in einem konsistenten technischen und demokratiepolitischen Robustheitsbericht zusammengeführt.
+**DE-030 – Robustheitsbericht fachlich freigeben.** Der interne Berichtsentwurf ist erstellt; unabhängige fachliche Freigabe und DE-020 bleiben offen. Parallel wird DE-032 zur Auswertung der Zustimmungs-Kanten vorbereitet.
 
 ## Weitere abgeschlossene Arbeitspakete
 
@@ -157,3 +157,16 @@ Synthetische lokale C++-Benchmarks: 100×5 in 0,0035 s; 1.000×50 in 0,0411 s; 5
 - Nächster konkreter Schritt: unabhängige Review-Personen bzw. Fachstellen für Algorithmik, Datenschutz und kommunale Beteiligung gewinnen und die Befunde gegenprüfen lassen.
 
 **Fortschritt bleibt: 268 / 1.000 Punkte.**
+
+
+**DE-031 – Metriken für Wählerreichweite validieren: abgeschlossen (8 Punkte).**
+
+- Unabhängige Referenzfunktion ergänzt: `backend/app/services/participation_metrics.py`.
+- Wählerreichweite ist als Anteil eindeutiger Stimmzettel definiert, die mindestens ein ausgewähltes Projekt unterstützen.
+- Zustimmungs-Kantenabdeckung ist separat als Anteil aller Zustimmungen definiert, die auf ausgewählte Projekte entfallen.
+- Handprüfbares Beispiel mit vier Stimmzetteln und fünf Zustimmungs-Kanten ergänzt: Auswahl pA ergibt 50 % Reichweite und 40 % Kantenabdeckung; Auswahl pA+pB ergibt 75 % und 80 %.
+- Tests prüfen Python-Fallback und nativen C++-Pfad gegen unabhängige Neuberechnung sowie leere, doppelte und unbekannte Zustimmungsdaten.
+- Lokale Testsuite: **36 bestanden**.
+- Dokumentation: `benchmarks/participation_metrics.md`.
+
+**Aktueller dokumentierter Stand: 276 / 1.000 Punkte.**
