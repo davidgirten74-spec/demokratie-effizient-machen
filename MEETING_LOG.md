@@ -522,6 +522,14 @@ Unabhängige fachliche Review-Kapazität organisieren; parallel die nächsten Fa
 
 ### 1.000-Punkte-Plan
 - **DE-032 – Zustimmungs-Kantenabdeckung auswerten:** abgeschlossen, **8 Punkte**.
-- Dokumentierter Planfortschritt: **284 / 1.000 Punkte**.
+- Dokumentierter Planfortschritt: **268 / 1.000 Punkte**.
 - DE-030 bleibt bis zur unabhängigen fachlichen Freigabe offen.
 - Nächster Arbeitsschritt: **DE-033 – Stadtteil- und Sozialraumdaten prüfen**.
+
+
+## Fortschrittsabgleich des 1.000-Punkte-Plans
+
+- Beim Abgleich der 160 Arbeitspakete mit den tatsächlich als abgeschlossen dokumentierten Punkten wurde eine zwischenzeitliche Überzählung von 16 Punkten festgestellt.
+- Die autoritative Summe aus den Arbeitspaketstatus beträgt **268 / 1.000 Punkte**, nicht 284.
+- Die Excel- und CSV-Arbeitsliste wurde auf denselben Stand gebracht: DE-021 bis DE-029 sowie DE-031 und DE-032 ergänzt; DE-030 bleibt wegen fehlender unabhängiger Freigabe offen.
+- Künftige Fortschrittsmeldungen werden aus den abgeschlossenen Arbeitspaketen und ihren Punktwerten abgeleitet, nicht aus manuell fortgeschriebenen Summen.
