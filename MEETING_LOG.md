@@ -256,3 +256,30 @@ MES+ADD1U wird erst nach Schließen des Abstimmungsprozesses auf dem eingefroren
 - Dokumentierter Planfortschritt: **209 / 1.000 Punkte**.
 - DE-020 bleibt mit 100/100 Referenz-Differentialfällen vorbereitet, aber bis zur externen unabhängigen Prüfung nicht gutgeschrieben.
 - Nächster Punkt: DE-023 – Koalitions- und Blockverhalten modellieren.
+
+
+## 2026-12-02 – 1.000-Punkte-Plan: Koalitions- und Blockverhalten (DE-023)
+
+### Rollenreview
+- **Software Engineer:** Koordinierte Stimmabgabe durch bestehende, eindeutig gezählte Personen ist von Sybil-/Mehrfachidentitäten zu unterscheiden. Sie ist nicht durch einfache Duplikatserkennung lösbar.
+- **Implementierungsentwickler:** Sweep mit 100 Stimmen in drei disjunkten Gruppen (40/35/25), drei gleich teuren Projekten und Budget 60 ergänzt. Mitglieder der p1-Gruppe verschieben koordiniert ihre Zustimmung zu p2.
+- **Produktentwickler:** Das Ergebnis muss als Sensitivitätsanalyse und nicht als Manipulationsnachweis dargestellt werden. Bürgerinformation muss erklären, wie Approval-Zustimmungen aggregiert werden.
+
+### Ergebnis
+- Baseline wählt p0+p1.
+- Ab einer koordinierten Gruppe von **6 Personen (6 % des Elektorats)** wechselt die Auswahl zu p0+p2.
+- Das Budget bleibt vollständig genutzt.
+- Synthetisches Beispiel; keine realen Abstimmungsdaten.
+
+### Artefakte und Prüfung
+- `backend/scripts/coalition_block_scenarios.py`
+- `benchmarks/coalition_block_scenarios.md`
+- `benchmarks/coalition_block_sweep.csv`
+- Regressionstest ergänzt.
+- Lokaler Testlauf: **21 bestanden**.
+
+### 1.000-Punkte-Plan
+- **DE-023 – Koalitions- und Blockverhalten modellieren:** abgeschlossen, **9 Punkte**.
+- Dokumentierter Planfortschritt: **218 / 1.000 Punkte**.
+- DE-020 bleibt offen bis zur externen unabhängigen Prüfung; 100/100 Referenz-Differentialfälle sind reproduzierbar dokumentiert.
+- Nächster Punkt: DE-024 – Projektaufspaltung untersuchen.
