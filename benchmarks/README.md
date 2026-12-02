@@ -66,3 +66,8 @@ Wählerreichweite und Zustimmungs-Kantenabdeckung sind getrennte Kennzahlen. Ihr
 ## Zustimmungs-Kantenabdeckung nach Projektgruppen
 
 Die drei Pabulib-Datensätze wurden projektweise ausgewertet und nach Unterstützer- und Kostenquartilen gruppiert. Bericht: [approval_edge_coverage.md](approval_edge_coverage.md); Gesamtwerte: [CSV](approval_edge_coverage_overall.csv); Quartilwerte: [CSV](approval_edge_coverage_groups.csv); reproduzierbarer Runner: [analyze_approval_edge_coverage.py](../backend/scripts/analyze_approval_edge_coverage.py).
+
+
+## Audit der Stadtteilzuordnungen
+
+Für Warszawa 2021/2023 wurden Vollständigkeit, Eindeutigkeit, unbekannte Labels und fehlende Stadtteilangaben geprüft. Fehlende Angaben konzentrieren sich vollständig auf Online-Stimmzettel und werden nicht imputiert. Bericht: [neighborhood_assignment_audit.md](neighborhood_assignment_audit.md); Auditdaten: [CSV](neighborhood_assignment_audit.csv); reproduzierbarer Runner: [audit_neighborhood_assignments.py](../backend/scripts/audit_neighborhood_assignments.py).
