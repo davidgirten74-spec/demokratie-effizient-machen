@@ -24,6 +24,8 @@ MES+ADD1U wird erst nach Schließen des Abstimmungsprozesses auf dem eingefroren
 
 ### Lokale Prüfung
 - `PYTHONPATH=. pytest -q`: **12 bestanden** (lokaler Projektstand).
+- Synthetischer Performance-Test, 1.000 Stimmen × 40 Projekte / 9.999 Zustimmungs-Kanten: **0,0268 s** für die lokale native Engine.
+- Synthetischer Performance-Test, 5.000 Stimmen × 40 Projekte / 50.448 Zustimmungs-Kanten: **0,0824 s** für die lokale native Engine.
 - C++-Quelldatei mit `g++ -O3 -DNDEBUG -std=c++17` kompiliert: **erfolgreich**.
 - Hinweis: Der vollständige Remote-Stand muss nach dem nächsten Render-Deploy separat per Smoke-Test geprüft werden.
 
