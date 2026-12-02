@@ -493,7 +493,8 @@ Gemischte Stimmquellen werden nicht stillschweigend gemeinsam ausgewertet. Ein P
 - Eine zusätzliche Spreadsheet-Runtime-Warmup-Warnung aus der Umgebung beeinflusste den erfolgreichen Testlauf nicht.
 
 ### GitHub und Deployment
-- Änderungen liegen zunächst auf Branch `automation/ballot-source-separation-20261202`; kein manueller Deploy ausgelöst.
+- Änderungen liegen auf Branch `automation/ballot-source-separation-20261202`; kein manueller Deploy ausgelöst.
+- Commits: API-Schutz `d5caf8d47f8a5721721559802e6027363c75b233`, Regressionstests `ca5d88baf6b1396a67821fd17f1994a800497ff3`, README `a93607b58decb291f3dd235074822cb8c47c841b`, Meeting-Log `bac54d114fa36f2aa87c9bad0912b437ee803839`.
 - Render-Auto-Deploy auf `main` ist aktiviert. Ein Live-Status dieser Änderung wird erst nach Merge und erfolgreichem Build behauptet.
 
 ### Nächste Aufgabe
