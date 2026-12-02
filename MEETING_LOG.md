@@ -635,7 +635,14 @@ Unabhängige fachliche Review-Kapazität organisieren; parallel die nächsten Fa
 - Lokale Testsuite: **47 bestanden**.
 
 ### 1.000-Punkte-Plan
-- **DE-036 – Territoriale Quoten als getrennte Variante modellieren:** abgeschlossen, **8 Punkte**.
-- Dokumentierter Planfortschritt: **300 / 1.000 Punkte**.
+- **DE-036 – Territoriale Quoten als getrennte Variante modellieren:** abgeschlossen, **7 Punkte**.
+- Dokumentierter Planfortschritt: **299 / 1.000 Punkte**.
 - Nächster Arbeitsschritt: **DE-037 – Budgetverteilung gegen alternative Verfahren vergleichen**.
 - DE-030 bleibt bis zur unabhängigen fachlichen Freigabe offen.
+
+
+## Fortschrittsabgleich DE-036
+
+- DE-036 liegt in der zweiten Hälfte der Phase 4 und hat gemäß 75-Punkte-Phasenverteilung **7**, nicht 8 Punkte.
+- Die Fortschrittssumme wurde deshalb von 300 auf **299 / 1.000 Punkte** korrigiert.
+- Die Excel-/CSV-Arbeitsliste stimmt mit dieser Summe überein.
