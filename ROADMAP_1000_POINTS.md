@@ -5,8 +5,8 @@ Verbindliche Roadmap für den Demonstrator und die Vorbereitung eines kommunalen
 ## Fortschritt
 
 - Gesamt: **1.000 Punkte**
-- Dokumentiert erledigt: **260 Punkte**
-- Offen: **740 Punkte**
+- Dokumentiert erledigt: **268 Punkte**
+- Offen: **732 Punkte**
 - Erledigt bedeutet: Ergebnis vorhanden und Abnahmekriterium nachweislich erfüllt. Ein lokaler Test ist nicht automatisch eine Live-Abnahme.
 - Arbeitsgrundlage: **MES+ADD1U**. Ein Algorithmuswechsel erfordert einen dokumentierten Beschluss und erneute Vergleichstests.
 
@@ -42,7 +42,7 @@ Verbindliche Roadmap für den Demonstrator und die Vorbereitung eines kommunalen
 
 ## Aktueller Arbeitsschritt
 
-**DE-029 – Sensitivitätsanalyse durchführen.** Als Nächstes werden nicht nur einzelne Kostenänderungen, sondern systematische Stimm-, Kosten- und Portfolio-Perturbationen untersucht. Alle Läufe erhalten feste Seeds, dokumentierte Parameter und reproduzierbare Ergebnisdateien.
+**DE-030 – Robustheitsbericht fachlich freigeben.** Als Nächstes werden Sensitivitäts- und Manipulationsbefunde in einem konsistenten technischen und demokratiepolitischen Robustheitsbericht zusammengeführt.
 
 ## Weitere abgeschlossene Arbeitspakete
 
@@ -132,3 +132,16 @@ Synthetische lokale C++-Benchmarks: 100×5 in 0,0035 s; 1.000×50 in 0,0411 s; 5
 - Lokaler Testlauf nach Ergänzung: **26 bestanden**. Der Testlauf erfolgte im lokalen Arbeitsverzeichnis; eine unabhängige Remote-CI- und Live-Abnahme ist damit nicht behauptet.
 
 **Aktueller dokumentierter Stand: 260 / 1.000 Punkte.**
+
+
+**DE-029 – Sensitivitätsanalyse durchführen: abgeschlossen (8 Punkte).**
+
+- Neuer reproduzierbarer Runner: `backend/scripts/parameter_sensitivity_analysis.py`.
+- Synthetisches Profil: 500 Stimmzettel, 30 Projekte, Budget 9.000, fester Seed 20261202.
+- 150 Läufe mit jeweils 10 Replikaten untersuchen Projektkosten (+/- 1/5/10 %), Zustimmungskanten (1/5/10 % zufällige Umschaltungen) und Gesamtbudget (+/- 1/5/10 %).
+- Auswertung umfasst Auswahländerungsrate, Jaccard-Überlappung, Budgetnutzung, Wählerreichweite, Kantenabdeckung und Laufzeit.
+- Zweiter Lauf mit demselben Seed reproduzierte alle Ergebnisfelder bis auf die naturgemäß variable Laufzeit exakt.
+- Lokale Testsuite: **28 bestanden**.
+- Bericht: `benchmarks/parameter_sensitivity.md`; aggregierte Daten: `benchmarks/parameter_sensitivity_summary.csv`. Die vollständige Detail-CSV wird durch den Runner erzeugt.
+
+**Aktueller dokumentierter Stand: 268 / 1.000 Punkte.**
