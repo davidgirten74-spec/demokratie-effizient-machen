@@ -1,23 +1,59 @@
 # Demokratie effizient machen
 
-MVP-Prototyp für kommunale Bürgerbudgets mit proportionaler Projektfinanzierung.
+Prototyp für kommunale Bürgerbudgets: Projekte einreichen, Zustimmung erfassen, Stimmensätze simulieren und eine nachvollziehbare MES+ADD1U-Auswertung erzeugen.
 
-## Status
-Technischer Prototyp, kein Produktivsystem und nicht für echte Wahlen geeignet. Es gibt keine echte Identitäts- oder Wahlberechtigungsprüfung.
+## Status und Grenzen
 
-## Architektur
-- FastAPI / Python
-- SQLAlchemy mit SQLite lokal; PostgreSQL über `DATABASE_URL`
-- Algorithmusmodul MES + ADD1U
-- Audit-/Ergebnisfunktionen und Browseroberfläche
+Dies ist eine technische Demo, **kein Wahl- oder Bürgerentscheid-System**. Es gibt keine echte Identitäts- oder Wahlberechtigungsprüfung. Manuelle Stimmen sind Teststimmen; synthetische Stimmen werden mit dem reservierten Präfix `SIM-` gekennzeichnet und im Dashboard getrennt gezählt. Der kostenlose Web-Service kann ohne dauerhafte Datenbank bei Neustarts Daten verlieren.
+
+## Ablauf
+
+1. Budgetprozess mit Budget und Währung anlegen.
+2. Projekte mit ganzzahligen Kosten in der gewählten Währung eintragen.
+3. Abstimmung öffnen.
+4. Teststimmen einzeln erfassen oder synthetische Stimmen gesammelt erzeugen.
+5. Abstimmung schließen.
+6. Im Dashboard **MES + ADD1U berechnen** ausführen.
+7. Ergebnis, Auswahlreihenfolge, Budgetverbrauch, Reichweite und Audit-Prüfsummen ansehen.
+
+## API
+
+- `GET /health` – Status
+- `GET /docs` – interaktive API-Dokumentation
+- `POST /processes` – Prozess anlegen
+- `POST /processes/{id}/projects` – Projekt anlegen
+- `POST /processes/{id}/open` – Abstimmung öffnen
+- `POST /processes/{id}/ballots` – manuelle Teststimme
+- `POST /processes/{id}/simulate?count=1000&approval_probability=0.25` – Massensimulation (max. 5.000 pro Aufruf)
+- `GET /processes/{id}/results` – Dashboard-Daten
+- `POST /processes/{id}/close` – Stimmensatz schließen
+- `POST /processes/{id}/result` – MES+ADD1U einmalig berechnen und Audit-Datensatz speichern
+- `GET /processes/{id}/audit` – Snapshot und SHA-256-Integritätsprüfung
+
+## Algorithmus
+
+Die Engine ist als versionierter Adapter implementiert (`MES+ADD1U`). Sie nutzt einen nativen C++-Port der archivierten JavaScript-Referenz, wenn ein C++-Compiler verfügbar ist, und einen vektorisierten NumPy-Fallback für bis zu 2.500 Stimmen. Für größere Stimmensätze ist ein C++-Compiler erforderlich. Eingaben verwenden ganzzahlige Währungseinheiten; Nachkommabeträge werden beim Anlegen abgewiesen.
+
+Referenz: https://gist.github.com/DominikPeters/5eb217aced7e4355ed1745c7f38eb206
 
 ## Lokal starten
+
 ```bash
 cd backend
+python -m venv .venv
+# Linux/macOS: source .venv/bin/activate
+# Windows: .venv\\Scripts\\activate
 pip install -e ".[dev]"
 uvicorn app.main:app --reload
 ```
-Öffne anschließend http://127.0.0.1:8000/ . API-Dokumentation: http://127.0.0.1:8000/docs .
 
-## Deployment
-Render-Konfiguration: `render.yaml`. Die Demo darf keine echten personenbezogenen Wahl- oder Abstimmungsdaten verarbeiten.
+Tests:
+
+```bash
+cd backend
+PYTHONPATH=. pytest -q
+```
+
+## Hosting
+
+Render Free in Frankfurt; Konfiguration siehe `render.yaml`. SQLite auf einem ephemeren Free-Web-Service ist nicht dauerhaft. Für produktionsähnliche Tests wird eine persistente PostgreSQL-Datenbank benötigt. Keine personenbezogenen oder echten Wahl-Daten eingeben.
