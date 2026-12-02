@@ -335,3 +335,29 @@ MES+ADD1U wird erst nach Schließen des Abstimmungsprozesses auf dem eingefroren
 - **DE-025 – Projektzusammenlegung untersuchen:** abgeschlossen, **9 Punkte**.
 - Dokumentierter Planfortschritt: **236 / 1.000 Punkte**.
 - Nächster Punkt: DE-026 – Kostenmanipulation und Kostenschätzung testen.
+
+
+## 2026-12-02 – 1.000-Punkte-Plan: Kostenmanipulation und Kostenschätzung (DE-026)
+
+### Rollenreview
+- **Software Engineer:** Projektkosten sind unmittelbarer Input der Budgetverteilung. Kleine Abweichungen können eine andere Kombination finanzierter Projekte erzeugen.
+- **Implementierungsentwickler:** Kosten von p1 wurden in einem festen synthetischen Profil von 15 bis 42 Einheiten variiert; alle anderen Eingaben blieben konstant.
+- **Produktentwickler:** Kosten müssen vor Abstimmung plausibilisiert werden. Nachträgliche Änderungen erfordern eine nachvollziehbare Regel und dürfen alte Stimmen nicht stillschweigend auf neue Projektkosten anwenden.
+
+### Ergebnis
+- Bei gemeldeten Kosten p1 = 22 wird p1 ausgewählt (p0, p3, p1; Gesamtkosten 77).
+- Bei Kosten p1 = 23 wird stattdessen p2 ausgewählt (p0, p3, p2; Gesamtkosten 82).
+- Eine Änderung um **eine einzige Kosteneinheit** verändert damit die Projektauswahl.
+- Synthetischer Sensitivitätstest, keine reale Kostenschätzung.
+
+### Artefakte und Prüfung
+- `backend/scripts/cost_estimation_sensitivity.py`
+- `benchmarks/cost_estimation_sensitivity.md`
+- `benchmarks/cost_estimation_sensitivity.csv`
+- Regressionstest ergänzt.
+- Lokaler Testlauf: **24 bestanden**.
+
+### 1.000-Punkte-Plan
+- **DE-026 – Kostenmanipulation und Kostenschätzung testen:** abgeschlossen, **8 Punkte**.
+- Dokumentierter Planfortschritt: **244 / 1.000 Punkte**.
+- Nächster Punkt: DE-027 – kleine und große Projektportfolios vergleichen.
