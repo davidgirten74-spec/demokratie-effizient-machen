@@ -46,3 +46,17 @@ class Approval(Base):
     ballot_id: Mapped[str] = mapped_column(ForeignKey("ballots.id"), nullable=False, index=True)
     project_id: Mapped[str] = mapped_column(ForeignKey("projects.id"), nullable=False, index=True)
     ballot: Mapped[Ballot] = relationship(back_populates="approvals")
+
+
+class AuditRun(Base):
+    __tablename__ = "audit_runs"
+    __table_args__ = (UniqueConstraint("process_id", name="uq_audit_run_process"),)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    process_id: Mapped[str] = mapped_column(ForeignKey("processes.id"), nullable=False, index=True)
+    algorithm_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    algorithm_version: Mapped[str] = mapped_column(String(64), nullable=False)
+    snapshot_json: Mapped[str] = mapped_column(Text, nullable=False)
+    snapshot_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    result_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    result_json: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
