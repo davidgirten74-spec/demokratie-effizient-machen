@@ -81,3 +81,55 @@ def test_fractional_currency_values_are_rejected_at_input():
         f"/processes/{pid}/projects", json={"title": "Fractional cost", "cost": "10.25"}
     )
     assert fractional_project.status_code == 422
+
+
+def test_mixed_manual_and_synthetic_ballots_are_rejected_for_allocation():
+    created = client.post("/processes", json={
+        "title": "Getrennte Quellen", "budget": "100", "currency": "EUR"
+    })
+    pid = created.json()["id"]
+    project_id = client.post(
+        f"/processes/{pid}/projects",
+        json={"title": "Demo-Projekt", "cost": "50"},
+    ).json()["id"]
+    assert client.post(f"/processes/{pid}/open").status_code == 200
+    assert client.post(f"/processes/{pid}/ballots", json={
+        "voter_key": "manual-test-001", "approved_project_ids": [project_id]
+    }).status_code == 201
+    assert client.post(f"/processes/{pid}/simulate?count=3&approval_probability=0.5").status_code == 200
+    assert client.post(f"/processes/{pid}/close").status_code == 200
+
+    response = client.post(f"/processes/{pid}/result")
+    assert response.status_code == 409
+    assert "cannot be mixed" in response.json()["detail"]
+    assert client.get(f"/processes/{pid}/audit").status_code == 404
+
+
+def test_synthetic_only_allocation_is_explicitly_labelled_in_audit():
+    created = client.post("/processes", json={
+        "title": "Nur synthetische Demo", "budget": "100", "currency": "EUR"
+    })
+    pid = created.json()["id"]
+    client.post(
+        f"/processes/{pid}/projects",
+        json={"title": "Simulations-Projekt", "cost": "50"},
+    )
+    assert client.post(f"/processes/{pid}/open").status_code == 200
+    simulated = client.post(
+        f"/processes/{pid}/simulate?count=5&approval_probability=0.5"
+    )
+    assert simulated.status_code == 200
+    assert client.post(f"/processes/{pid}/close").status_code == 200
+
+    result = client.post(f"/processes/{pid}/result")
+    assert result.status_code == 200
+    source = result.json()["result"]["ballot_source"]
+    assert source == {
+        "classification": "synthetic_simulation",
+        "manual_test_ballots": 0,
+        "synthetic_simulation_ballots": 5,
+        "mixed_sources_allowed": False,
+    }
+    audit = client.get(f"/processes/{pid}/audit")
+    assert audit.status_code == 200
+    assert audit.json()["snapshot"]["ballot_source"] == source
