@@ -126,3 +126,10 @@ Ein synthetischer Vergleich zeigt, dass das Zusammenführen zweier Projekte samt
 Ein synthetischer Sweep zeigt, dass eine Änderung der gemeldeten Kosten von p1 um eine Einheit (22 → 23) die Auswahl von p0+p3+p1 auf p0+p3+p2 ändert. Runner, CSV, Bericht und Regressionstest sind abgelegt.
 
 **Aktueller dokumentierter Stand: 244 / 1.000 Punkte.**
+
+
+**DE-027 – kleine und große Projektportfolios vergleichen: abgeschlossen (8 Punkte).**
+
+Synthetische lokale C++-Benchmarks: 100×5 in 0,0035 s; 1.000×50 in 0,0411 s; 5.000×250 mit 99.880 Zustimmungs-Kanten in 0,4275 s. Das sind Engine-Messungen, keine Web-/Datenbank-SLAs.
+
+**Aktueller dokumentierter Stand: 252 / 1.000 Punkte.**
