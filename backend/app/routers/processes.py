@@ -248,3 +248,145 @@ def close_process(process_id: str, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(process)
     return process
+
+
+@router.post("/{process_id}/result")
+def calculate_result(process_id: str, db: Session = Depends(get_db)):
+    """Freeze a closed ballot set, calculate MES+ADD1U once, and persist hashes."""
+    import hashlib
+    import json
+    from decimal import Decimal
+    from app.models import AuditRun
+    from app.services.mes_add1u import (
+        ALGORITHM_ID, ALGORITHM_VERSION, ALGORITHM_REFERENCE,
+        ProjectInput, run_mes_add1u,
+    )
+
+    process = db.get(Process, process_id)
+    if process is None:
+        raise HTTPException(status_code=404, detail="Process not found")
+    if process.status != "closed":
+        raise HTTPException(status_code=409, detail="Results can only be calculated for a closed process")
+
+    existing = db.scalar(select(AuditRun).where(AuditRun.process_id == process_id))
+    if existing is not None:
+        return {
+            "audit_run_id": existing.id, "algorithm_id": existing.algorithm_id,
+            "algorithm_version": existing.algorithm_version,
+            "snapshot_sha256": existing.snapshot_sha256, "result_sha256": existing.result_sha256,
+            "result": json.loads(existing.result_json), "reused_existing_run": True,
+        }
+
+    project_rows = db.scalars(
+        select(Project).where(Project.process_id == process_id).order_by(Project.position, Project.id)
+    ).all()
+    ballot_rows = db.scalars(
+        select(Ballot).where(Ballot.process_id == process_id).order_by(Ballot.voter_key)
+    ).all()
+    budget_decimal = Decimal(process.budget)
+    if budget_decimal != budget_decimal.to_integral_value():
+        raise HTTPException(status_code=422, detail="MES+ADD1U requires whole currency units; process budget has decimals")
+    for project in project_rows:
+        value = Decimal(project.cost)
+        if value != value.to_integral_value():
+            raise HTTPException(status_code=422, detail=f"Project '{project.id}' cost must be a whole currency unit")
+    voter_ids = [ballot.voter_key for ballot in ballot_rows]
+    if not voter_ids:
+        raise HTTPException(status_code=409, detail="At least one ballot is required to calculate MES+ADD1U")
+
+    project_ids = [project.id for project in project_rows]
+    approvals = {pid: [] for pid in project_ids}
+    ballot_snapshot = []
+    for ballot in ballot_rows:
+        approved_ids = sorted(approval.project_id for approval in ballot.approvals)
+        ballot_snapshot.append({"voter_key": ballot.voter_key, "approved_project_ids": approved_ids})
+        for pid in approved_ids:
+            approvals[pid].append(ballot.voter_key)
+    projects = [ProjectInput(project_id=p.id, cost=int(Decimal(p.cost))) for p in project_rows]
+    snapshot = {
+        "schema": "demokratie-efficient-audit-snapshot-v1",
+        "process": {"id": process.id, "title": process.title, "description": process.description,
+                    "budget": int(budget_decimal), "currency": process.currency, "status": process.status},
+        "project_order_rule": "creation_order_position_ascending",
+        "projects": [{"id": p.id, "position": p.position, "title": p.title,
+                      "description": p.description, "cost": int(Decimal(p.cost))} for p in project_rows],
+        "ballots": ballot_snapshot,
+    }
+    snapshot_json = json.dumps(snapshot, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    snapshot_hash = hashlib.sha256(snapshot_json.encode("utf-8")).hexdigest()
+    try:
+        outcome = run_mes_add1u(voter_ids=voter_ids, projects=projects,
+                                approvals=approvals, budget=int(budget_decimal))
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=f"MES+ADD1U engine unavailable: {exc}")
+
+    result = {
+        "algorithm_reference": ALGORITHM_REFERENCE, "algorithm_id": ALGORITHM_ID,
+        "algorithm_version": ALGORITHM_VERSION, "currency": process.currency,
+        "budget": int(budget_decimal), "selected_project_ids": outcome.selected_project_ids,
+        "mes_selected_project_ids": outcome.mes_selected_project_ids,
+        "utilitarian_added_project_ids": outcome.utilitarian_added_project_ids,
+        "add1_rounds": outcome.add1_rounds, "virtual_budget": outcome.virtual_budget,
+        "total_cost": outcome.total_cost, "budget_left": outcome.budget_left,
+        "budget_utilization_pct": outcome.budget_utilization_pct,
+        "voters": outcome.voters, "voters_reached": outcome.voters_reached,
+        "voter_reach_pct": outcome.voter_reach_pct,
+        "approval_edges_total": outcome.approval_edges_total,
+        "approval_edges_selected": outcome.approval_edges_selected,
+        "approval_edge_coverage_pct": outcome.approval_edge_coverage_pct,
+        "max_selected_projects_on_one_ballot": outcome.max_selected_projects_on_one_ballot,
+        "projects": outcome.projects,
+    }
+    result_json = json.dumps(result, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    result_hash = hashlib.sha256(result_json.encode("utf-8")).hexdigest()
+    audit = AuditRun(
+        id=str(uuid4()), process_id=process_id, algorithm_id=ALGORITHM_ID,
+        algorithm_version=ALGORITHM_VERSION, snapshot_json=snapshot_json,
+        snapshot_sha256=snapshot_hash, result_sha256=result_hash, result_json=result_json,
+    )
+    db.add(audit)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        existing = db.scalar(select(AuditRun).where(AuditRun.process_id == process_id))
+        if existing is None:
+            raise
+        return {
+            "audit_run_id": existing.id, "algorithm_id": existing.algorithm_id,
+            "algorithm_version": existing.algorithm_version,
+            "snapshot_sha256": existing.snapshot_sha256, "result_sha256": existing.result_sha256,
+            "result": json.loads(existing.result_json), "reused_existing_run": True,
+        }
+    return {
+        "audit_run_id": audit.id, "algorithm_id": ALGORITHM_ID,
+        "algorithm_version": ALGORITHM_VERSION, "snapshot_sha256": snapshot_hash,
+        "result_sha256": result_hash, "result": result, "reused_existing_run": False,
+    }
+
+
+@router.get("/{process_id}/audit")
+def get_audit(process_id: str, db: Session = Depends(get_db)):
+    import hashlib
+    import json
+    from app.models import AuditRun
+    if db.get(Process, process_id) is None:
+        raise HTTPException(status_code=404, detail="Process not found")
+    audit = db.scalar(select(AuditRun).where(AuditRun.process_id == process_id))
+    if audit is None:
+        raise HTTPException(status_code=404, detail="No audit result exists for this process")
+    snapshot, result = json.loads(audit.snapshot_json), json.loads(audit.result_json)
+    snapshot_canonical = json.dumps(snapshot, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    result_canonical = json.dumps(result, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return {
+        "audit_run_id": audit.id, "process_id": audit.process_id,
+        "algorithm_id": audit.algorithm_id, "algorithm_version": audit.algorithm_version,
+        "snapshot_sha256": audit.snapshot_sha256, "result_sha256": audit.result_sha256,
+        "integrity": {
+            "snapshot_hash_valid": hashlib.sha256(snapshot_canonical.encode("utf-8")).hexdigest() == audit.snapshot_sha256,
+            "result_hash_valid": hashlib.sha256(result_canonical.encode("utf-8")).hexdigest() == audit.result_sha256,
+        },
+        "snapshot": snapshot, "result": result, "created_at": audit.created_at.isoformat(),
+    }
