@@ -66,4 +66,10 @@ Lokaler Testlauf: **17 bestanden**. Remote-HEAD wurde aktualisiert; eine vollst�
 - Native C++-Engine und Python-Fallback wurden für diesen Fall direkt verglichen.
 - README erklärt die Regel und weist darauf hin, dass stabile Tie-Auflösung Reproduzierbarkeit, aber keine Fairnessgarantie bedeutet.
 
-**Aktueller dokumentierter Stand: 175 / 1.000 Punkte.**
+**DE-018 – Eingabereihenfolge systematisch variieren: abgeschlossen (8 Punkte).**
+
+- Reproduzierbarer Pabulib-Runner ergänzt.
+- 9/9 Perturbationsvarianten über drei Originaldatensätze behalten Auswahlmenge und Gesamtkosten.
+- Grenzen und Reproduktionsbefehl sind dokumentiert.
+
+**Aktueller dokumentierter Stand: 183 / 1.000 Punkte.**
