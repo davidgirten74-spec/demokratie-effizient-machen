@@ -113,3 +113,25 @@ MES+ADD1U wird erst nach Schließen des Abstimmungsprozesses auf dem eingefroren
 - Białołęka bleibt 2023 der Stadtteil mit niedrigster Reichweite (87,13 %), liegt aber 3,68 Prozentpunkte über der historischen Auswahl.
 - Diese Kennzahl misst nur, ob ein Stimmzettel mindestens ein ausgewähltes Projekt unterstützt; sie misst nicht den realen lokalen Nutzen. Eine territoriale Mindestquote wäre eine eigenständige politische Nebenbedingung und nicht Teil des MES+ADD1U-Kerns.
 - Artefakte: `benchmarks/neighborhood_reach.md`, `benchmarks/neighborhood_reach_2026-12-02.csv`.
+
+## 2026-12-02 – 1.000-Punkte-Plan: MES+ADD1U-Randfälle (DE-026)
+
+### Rollenreview
+- **Software Engineer:** Leere Projektportfolios müssen vor dem nativen Engine-Aufruf abgewiesen werden. Ein formal gültiger Lauf ohne Projekte wäre fachlich irreführend und kann je nach Engine-Pfad unterschiedliche Fehlerbilder erzeugen.
+- **Implementierungsentwickler:** Eingabevalidierung um den Guard „mindestens ein Projekt“ ergänzt und Regressionstests für leere Projekte, leere Stimmzettel, Nullbudget, keine Zustimmungs-Kanten und Projekte oberhalb des Budgets hinzugefügt.
+- **Produktentwickler:** Bei einem gültigen Stimmensatz ohne Zustimmungs-Kanten wird die utilitaristische Ergänzung als solche ausgewiesen; Reichweite und Kantenabdeckung bleiben korrekt bei null.
+
+### Umsetzung
+- `backend/app/services/mes_add1u.py`: leeres Projektportfolio wird vor der Engine-Ausführung mit einem klaren Validierungsfehler abgewiesen.
+- `backend/tests/test_mes_add1u.py`: fünf neue Grenzfalltests ergänzt.
+
+### Prüfung
+- Lokaler Projektstand: `PYTHONPATH=. pytest -q` → **17 bestanden**.
+- Die neuen Tests decken leere Projekte, leere Stimmzettel, Nullbudget, null Zustimmungs-Kanten und nicht finanzierbare Projekte ab.
+- Die Remote-Commits wurden geschrieben; eine separate CI-/Render-Ausführung des Remote-HEAD ist noch nicht bestätigt.
+
+### 1.000-Punkte-Plan
+- Arbeitspaket **DE-026 – Randfälle für leere und triviale Eingaben prüfen** abgeschlossen: **8 Punkte**.
+- Dokumentierter Planfortschritt: **167 / 1.000 Punkte** (vorher 159).
+- Nächster offener Punkt in Phase 2: Gleichstände deterministisch behandeln und durch gezielte Regressionstests absichern.
+
