@@ -86,3 +86,8 @@ Die Streuung der Reichweite zwischen den 18 bekannten Warschauer Stadtteilen wir
 ## Territoriale Mindestquote als separate Variante
 
 Eine illustrative Mindestregel je Bezirk wird gegen die unveränderte MES+ADD1U-Auswahl verglichen. Der Bericht zeigt Reichweiten- und Kantenabdeckungs-Trade-offs: [territorial_quota_scenarios.md](territorial_quota_scenarios.md); [Ergebnis-CSV](territorial_quota_scenarios.csv); [Runner](../backend/scripts/territorial_quota_scenarios.py). Die Quote ist ausdrücklich nicht Teil des MES+ADD1U-Kerns.
+
+
+## Vergleich alternativer Budgetverteilungsverfahren
+
+MES+ADD1U wird gegen zwei Greedy-Baselines, die historische Pabulib-Auswahl und 100 zufällige zulässige Auswahlen verglichen. Bericht: [budget_method_comparison.md](budget_method_comparison.md); Kennzahlen: [CSV](budget_method_comparison_summary.csv); reproduzierbarer Runner: [compare_budget_allocation_methods.py](../backend/scripts/compare_budget_allocation_methods.py).
