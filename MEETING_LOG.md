@@ -586,3 +586,30 @@ Unabhängige fachliche Review-Kapazität organisieren; parallel die nächsten Fa
 - Dokumentierter Planfortschritt: **284 / 1.000 Punkte**.
 - DE-030 bleibt bis zur unabhängigen fachlichen Freigabe offen.
 - Nächster Arbeitsschritt: **DE-035 – Kleine Minderheiten-Szenarien testen**.
+
+
+## 2026-12-02 – 1.000-Punkte-Plan: DE-035 kleine Minderheiten-Szenarien
+
+### Rollenreview
+- **Software Engineer:** Gruppenreichweite wird getrennt von Gesamt-Reichweite berechnet, damit ein guter Aggregatwert nicht automatisch als gleichmäßige Abdeckung interpretiert wird.
+- **Implementierungsentwickler:** 28 deterministische Szenarien variieren Minderheitenanteil, Projektfragmentierung, Kosten und Cross-Support.
+- **Produktentwickler:** Die Ergebnisse machen einen demokratischen Zielkonflikt sichtbar: Kleine Gruppen können bei knappen Budgets ohne ausgewähltes Projekt bleiben. Eine Quote oder Mindestversorgung wäre eine eigenständige politische Regel, keine implizite Eigenschaft des Algorithmus.
+
+### Befunde
+- Bei 1–20 % Minderheitenanteil wurde in der Baseline kein Minderheitenprojekt ausgewählt; bei 30–40 % wurde es ausgewählt.
+- Bei 1 % lag die Gesamt-Reichweite bei 74,3 %, während die Minderheitenreichweite 0 % betrug.
+- Bei 20 % reichte im konstruierten Cross-Support-Fall die zusätzliche Zustimmung von 5 % der Mehrheit, um das Minderheitenprojekt auszuwählen.
+- Fragmentierung und höhere Projektkosten verändern die Auswahl und die Reichweite der Gruppen.
+
+### Umsetzung und Prüfung
+- Neu: `backend/scripts/minority_group_scenarios.py`.
+- Neu: `backend/tests/test_minority_group_scenarios.py`.
+- Neu: `benchmarks/minority_group_scenarios.md` und `minority_group_scenarios.csv`.
+- **45 Tests bestanden** (lokaler Arbeitsstand).
+- Alle Szenarien sind synthetisch und keine Prognose realer Bevölkerungsgruppen.
+
+### 1.000-Punkte-Plan
+- **DE-035 – Kleine Minderheiten-Szenarien testen:** abgeschlossen, **8 Punkte**.
+- Dokumentierter Planfortschritt: **292 / 1.000 Punkte**.
+- Nächster Arbeitsschritt: **DE-036 – Territoriale Quoten als getrennte Variante modellieren**.
+- DE-030 bleibt bis zur unabhängigen fachlichen Freigabe offen.
