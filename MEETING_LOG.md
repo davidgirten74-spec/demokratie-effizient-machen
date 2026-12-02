@@ -229,3 +229,30 @@ MES+ADD1U wird erst nach Schließen des Abstimmungsprozesses auf dem eingefroren
 - **DE-021 – Strategische Zusatzstimmen simulieren:** abgeschlossen, **9 Punkte**.
 - Dokumentierter Planfortschritt: **200 / 1.000 Punkte**.
 - Nächster Punkt: DE-022 – Approval-Ballot-Strategien untersuchen (selektive vs. überinklusive Zustimmung).
+
+
+## 2026-12-02 – 1.000-Punkte-Plan: Approval-Ballot-Strategien (DE-022)
+
+### Rollenreview
+- **Software Engineer:** Approval-Ballots enthalten nur Zustimmungslisten; die Verteilungsregel kann daher auf strategisches Zurückhalten oder zusätzliche Zustimmungen reagieren.
+- **Implementierungsentwickler:** Ein festes synthetisches Profil mit 40 Stimmen und vier Projekten wird in drei Varianten ausgewertet: Ausgangsprofil, selektives Zurückhalten und überinklusive Zustimmung.
+- **Produktentwickler:** Bürger müssen die Wirkung der Abstimmungsform verstehen. Strategische Anreize und Budgetreste sind transparent zu machen; der Befund ist kein Beweis allgemeiner Manipulierbarkeit in jeder Situation.
+
+### Ergebnis
+- Ausgangsprofil: Auswahl **p3, p0, p2**, Kosten 68, Restbudget 5.
+- Vier von 40 Stimmen (10 %) halten Zustimmung für p3 zurück: Auswahl wechselt zu **p0, p1, p2**, Kosten 56, Restbudget 17.
+- Fünf von 40 Stimmen (12,5 %) fügen p1 zusätzlich hinzu: Auswahl wechselt zu **p1, p0, p2**, Kosten 56, Restbudget 17.
+- Das sind synthetische strategische Beispiele, keine realen Abstimmungsdaten.
+
+### Artefakte und Prüfung
+- `backend/scripts/approval_strategy_scenarios.py`
+- `benchmarks/approval_strategy_scenarios.md`
+- `benchmarks/approval_strategy_results.csv`
+- Regressionstest ergänzt.
+- Lokaler Testlauf: **20 bestanden**.
+
+### 1.000-Punkte-Plan
+- **DE-022 – Approval-Ballot-Strategien untersuchen:** abgeschlossen, **9 Punkte**.
+- Dokumentierter Planfortschritt: **209 / 1.000 Punkte**.
+- DE-020 bleibt mit 100/100 Referenz-Differentialfällen vorbereitet, aber bis zur externen unabhängigen Prüfung nicht gutgeschrieben.
+- Nächster Punkt: DE-023 – Koalitions- und Blockverhalten modellieren.
