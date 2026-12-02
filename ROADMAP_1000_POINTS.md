@@ -5,8 +5,8 @@ Verbindliche Roadmap für den Demonstrator und die Vorbereitung eines kommunalen
 ## Fortschritt
 
 - Gesamt: **1.000 Punkte**
-- Dokumentiert erledigt: **276 Punkte**
-- Offen: **724 Punkte**
+- Dokumentiert erledigt: **284 Punkte**
+- Offen: **716 Punkte**
 - Erledigt bedeutet: Ergebnis vorhanden und Abnahmekriterium nachweislich erfüllt. Ein lokaler Test ist nicht automatisch eine Live-Abnahme.
 - Arbeitsgrundlage: **MES+ADD1U**. Ein Algorithmuswechsel erfordert einen dokumentierten Beschluss und erneute Vergleichstests.
 
@@ -42,7 +42,7 @@ Verbindliche Roadmap für den Demonstrator und die Vorbereitung eines kommunalen
 
 ## Aktueller Arbeitsschritt
 
-**DE-030 – Robustheitsbericht fachlich freigeben.** Der interne Berichtsentwurf ist erstellt; unabhängige fachliche Freigabe und DE-020 bleiben offen. Parallel wird DE-032 zur Auswertung der Zustimmungs-Kanten vorbereitet.
+**DE-030 – Robustheitsbericht fachlich freigeben.** Der interne Berichtsentwurf ist erstellt; unabhängige fachliche Freigabe und DE-020 bleiben offen. Parallel geht es mit DE-033 zur Prüfung der Stadtteil- und Sozialraumzuordnungen weiter.
 
 ## Weitere abgeschlossene Arbeitspakete
 
@@ -170,3 +170,16 @@ Synthetische lokale C++-Benchmarks: 100×5 in 0,0035 s; 1.000×50 in 0,0411 s; 5
 - Dokumentation: `benchmarks/participation_metrics.md`.
 
 **Aktueller dokumentierter Stand: 276 / 1.000 Punkte.**
+
+
+**DE-032 – Zustimmungs-Kantenabdeckung auswerten: abgeschlossen (8 Punkte).**
+
+- Neuer reproduzierbarer Runner: `backend/scripts/analyze_approval_edge_coverage.py`.
+- Die drei Pabulib-Originaldatensätze wurden projektweise erneut ausgewertet; Gesamtwerte stimmen mit den bisherigen Benchmarks überein.
+- Gesamt-Kantenabdeckung: Warszawa 2021 **72,63 %**, Warszawa 2023 **58,15 %**, Amsterdam West 2022 **68,66 %**.
+- Projekte wurden innerhalb jedes Datensatzes in Unterstützer- und Kostenquartile eingeordnet. In allen drei Datensätzen ist die Auswahlrate im teuersten Kostenquartil deutlich geringer als im günstigsten; das illustriert den Budget-Zielkonflikt, nicht automatisch Ungleichbehandlung.
+- Top-10-Projekte tragen rund **31–36 %** aller Zustimmungs-Kanten.
+- Handprüfbare Quartiltests ergänzt; lokale Testsuite: **38 bestanden**.
+- Bericht: `benchmarks/approval_edge_coverage.md`; Gesamt- und Quartil-CSV sind versioniert.
+
+**Aktueller dokumentierter Stand: 284 / 1.000 Punkte.**
