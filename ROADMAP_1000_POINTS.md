@@ -91,3 +91,10 @@ Synthetischer Angriff: 100 Ausgangsstimmen, drei Projektgruppen (40/35/25), Budg
 **DE-020 – Unabhängige Code- und Matheprüfung: in Arbeit, nicht gutgeschrieben.** Ein reproduzierbarer Differentialtest stimmt in 100/100 Zufallsfällen mit der archivierten JavaScript-Referenz überein (C++ und NumPy). Eine externe qualifizierte Prüfung steht noch aus.
 
 **Aktueller dokumentierter Stand: 200 / 1.000 Punkte.**
+
+
+**DE-022 – Approval-Ballot-Strategien untersuchen: abgeschlossen (9 Punkte).**
+
+Ein synthetisches Profil zeigt, dass selektives Zurückhalten von vier Zustimmungen (10 % der Stimmen) und überinklusive Zustimmung durch fünf Stimmen (12,5 %) jeweils die Projektauswahl verändern können. Die Budgetauslastung fällt im Beispiel von 68/73 auf 56/73. Bericht, CSV, Runner und Regressionstest sind im Repository abgelegt.
+
+**Aktueller dokumentierter Stand: 209 / 1.000 Punkte.**
