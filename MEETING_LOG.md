@@ -495,3 +495,33 @@ Unabhängige fachliche Review-Kapazität organisieren; parallel die nächsten Fa
 - **DE-031 – Metriken für Wählerreichweite validieren:** abgeschlossen, **8 Punkte**.
 - Dokumentierter Planfortschritt: **276 / 1.000 Punkte**.
 - DE-030 bleibt bis zur unabhängigen fachlichen Freigabe offen.
+
+
+## 2026-12-02 – 1.000-Punkte-Plan: DE-032 Zustimmungs-Kantenabdeckung auswerten
+
+### Rollenreview
+- **Software Engineer:** Die Kennzahl wurde direkt aus den Projekt-Unterstützerlisten neu aggregiert und gegen die bekannten Gesamtbenchmarks abgeglichen.
+- **Implementierungsentwickler:** Ein Runner berechnet Gesamt-, Projekt- und Quartilswerte; Quartile werden stabil nach Kennzahl und Projekt-ID gebildet.
+- **Produktentwickler:** Die Quartile zeigen einen deutlichen Budgeteffekt: teure Projekte werden seltener ausgewählt. Das muss als Zielkonflikt zwischen Projektkosten, Zustimmung und Anzahl finanzierbarer Projekte erklärt werden, nicht als automatischer Fairnessbeweis.
+
+### Ergebnisse der Originaldatensätze
+- Warszawa 2021: 576.470 von 793.661 Zustimmungs-Kanten ausgewählt (**72,63 %**); Wählerreichweite **97,20 %**.
+- Warszawa 2023: 377.386 von 648.967 Kanten (**58,15 %**); Reichweite **95,59 %**.
+- Amsterdam West 2022: 118.551 von 172.658 Kanten (**68,66 %**); Reichweite **99,49 %**.
+- Die Top-10-Projekte bündeln je Datensatz rund 31–36 % aller Zustimmungs-Kanten.
+- In allen drei Datensätzen sinkt die Auswahlrate deutlich vom günstigsten zum teuersten Kostenquartil. Beispiel Warszawa 2023: 91,43 % im günstigsten Quartil gegenüber 11,76 % im teuersten.
+- Die Auswahlrate steigt über die Unterstützerquartile in allen drei Datensätzen; das ist deskriptiv und kein Beweis normativer Fairness.
+
+### Umsetzung und Prüfung
+- Neu: `backend/scripts/analyze_approval_edge_coverage.py`.
+- Neu: `backend/tests/test_approval_edge_analysis.py`.
+- Neu: `benchmarks/approval_edge_coverage.md`, `approval_edge_coverage_overall.csv` und `approval_edge_coverage_groups.csv`.
+- Der Runner erzeugt zusätzlich Projekt-für-Projekt-Details aus den Original-Pabulib-Dateien.
+- Lokale Testsuite: **38 bestanden**.
+- Die Quartile sind relative Ranggruppen, keine demografischen oder geografischen Gruppen.
+
+### 1.000-Punkte-Plan
+- **DE-032 – Zustimmungs-Kantenabdeckung auswerten:** abgeschlossen, **8 Punkte**.
+- Dokumentierter Planfortschritt: **284 / 1.000 Punkte**.
+- DE-030 bleibt bis zur unabhängigen fachlichen Freigabe offen.
+- Nächster Arbeitsschritt: **DE-033 – Stadtteil- und Sozialraumdaten prüfen**.
