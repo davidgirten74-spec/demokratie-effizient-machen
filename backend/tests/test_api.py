@@ -68,6 +68,8 @@ def test_full_demo_flow_with_bulk_simulation_and_audited_allocation():
     canonical = json.dumps(audit["snapshot"], ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     assert hashlib.sha256(canonical.encode()).hexdigest() == audit["snapshot_sha256"]
     assert audit["integrity"] == {"snapshot_hash_valid": True, "result_hash_valid": True}
+    assert audit["snapshot"]["algorithm"]["parameters"]["tie_break_rule"] == "stable_input_order"
+    assert audit["snapshot"]["algorithm"]["parameters"]["money_unit"] if "money_unit" in audit["snapshot"]["algorithm"]["parameters"] else audit["snapshot"]["algorithm"]["parameters"]["budget_currency_units"] == 10000
 
 
 def test_fractional_currency_values_are_rejected_at_input():
