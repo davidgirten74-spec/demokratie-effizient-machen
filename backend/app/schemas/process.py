@@ -1,11 +1,18 @@
 from decimal import Decimal
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, field_validator
 
 class ProcessCreate(BaseModel):
     title: str = Field(min_length=3, max_length=160)
     description: str = Field(default="", max_length=4000)
     budget: Decimal = Field(gt=0, max_digits=16, decimal_places=2)
     currency: str = Field(default="EUR", pattern=r"^[A-Z]{3}$")
+
+    @field_validator("budget")
+    @classmethod
+    def budget_uses_whole_currency_units(cls, value: Decimal) -> Decimal:
+        if value != value.to_integral_value():
+            raise ValueError("Budget must use whole currency units for MES+ADD1U")
+        return value
 
 class ProcessRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -20,6 +27,13 @@ class ProjectCreate(BaseModel):
     title: str = Field(min_length=3, max_length=160)
     description: str = Field(default="", max_length=4000)
     cost: Decimal = Field(gt=0, max_digits=16, decimal_places=2)
+
+    @field_validator("cost")
+    @classmethod
+    def cost_uses_whole_currency_units(cls, value: Decimal) -> Decimal:
+        if value != value.to_integral_value():
+            raise ValueError("Project cost must use whole currency units for MES+ADD1U")
+        return value
 
 class ProjectRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
