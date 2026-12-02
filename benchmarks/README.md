@@ -51,3 +51,8 @@ Ein synthetisches Profil mit 500 Stimmzetteln und 30 Projekten wurde mit 10 fest
 - Aggregierte Ergebnisse: [parameter_sensitivity_summary.csv](parameter_sensitivity_summary.csv)
 - Reproduzierbarer Runner: [parameter_sensitivity_analysis.py](../backend/scripts/parameter_sensitivity_analysis.py)
 - Detail-CSV wird bei Ausführung des Runners generiert: `parameter_sensitivity_results.csv`.
+
+
+## Integrierte Robustheitsbewertung
+
+Die Einzelbefunde zu Reihenfolge, strategischer Stimmabgabe, Koalitionen, Projektdefinitionen, Kostenschätzungen und Sensitivität sind in einem internen Review-Entwurf zusammengeführt: [robustness_assessment.md](robustness_assessment.md). Der Bericht trennt Reproduzierbarkeit von Manipulationsresistenz und dokumentiert die offenen Pilot-Blocker. Eine unabhängige externe Freigabe steht ausdrücklich noch aus.
