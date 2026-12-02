@@ -447,3 +447,26 @@ MES+ADD1U wird erst nach Schließen des Abstimmungsprozesses auf dem eingefroren
 - **DE-029 – Sensitivitätsanalyse durchführen:** abgeschlossen, **8 Punkte**.
 - Dokumentierter Planfortschritt: **268 / 1.000 Punkte**.
 - Nächster Punkt: **DE-030 – Robustheitsbericht fachlich freigeben**.
+
+
+## 2026-12-02 – 1.000-Punkte-Plan: DE-030 integrierter Robustheitsbericht
+
+### Rollenreview
+- **Software Engineer:** Reproduzierbarkeit bei gleicher Eingabe ist strikt von Resistenz gegen veränderte oder manipulierte Eingaben zu unterscheiden. Die Reihenfolge-Tests zeigen nur erstere Eigenschaft.
+- **Implementierungsentwickler:** Die verfügbaren Runner, Differentialtests und Sensitivitätsmessungen wurden in einem gemeinsamen Bericht mit den jeweiligen Aussagegrenzen zusammengeführt.
+- **Produktentwickler:** Ein demokratisches Verfahren benötigt neben dem Algorithmus verbindliche Regeln für Teilnahme, Projektmoderation, Kostenprüfung, Beschwerden und öffentliche Nachvollziehbarkeit.
+
+### Ergebnis
+- Neu: `benchmarks/robustness_assessment.md`.
+- Benchmark-Index verlinkt den Bericht.
+- Der Bericht ordnet Sybil-/Mehrfachstimmen, strategische Approval-Ballots, Koalitionsverhalten, Projektaufspaltung/-zusammenlegung, Kostenschätzungen und systematische Sensitivität ein.
+- Schutzmaßnahmen und Pilot-Blocker sind benannt: datenschutzfreundliche Einmalteilnahme, Stimmgeheimnis, Moderationsregeln, Kostenprüfung, Auditierbarkeit, Datenschutz, Sicherheit, Persistenz und kommunalrechtliche Governance.
+
+### Abnahmeentscheidung
+- Interner Review-Entwurf erstellt.
+- **DE-030 bleibt offen und erhält keine Punkte**, bis eine unabhängige fachliche Freigabe vorliegt.
+- **DE-020 (externe Code-/Matheprüfung) bleibt ebenfalls offen.** Interne Tests sind keine externe Zertifizierung.
+- Aktueller dokumentierter Fortschritt bleibt **268 / 1.000 Punkte**.
+
+### Nächster Schritt
+Unabhängige fachliche Review-Kapazität organisieren; parallel die nächsten Fairness- und Verteilungsmetriken vorbereiten, ohne den Robustheitsbericht als freigegeben auszugeben.
