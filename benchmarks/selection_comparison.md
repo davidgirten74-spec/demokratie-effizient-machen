@@ -45,4 +45,4 @@ Zusätzliche deterministische Perturbationstests wurden auf allen drei Originald
 - Eine zusätzliche Permutation der Wählerreihenfolge und der Reihenfolge der Zustimmungslisten je Datensatz.
 - Ergebnis: In allen neun kontrollierten Läufen blieb die ausgewählte Projektmenge identisch zur Baseline; Gesamtausgaben blieben ebenfalls gleich.
 
-Das ist ein begrenzter Robustheitstest, kein Beweis allgemeiner Reihenfolgeunabhängigkeit. Er zeigt aber, dass die konkreten Ergebnisse dieser drei Datensätze nicht von den getesteten Eingabereihenfolgen abhängen.
+Das ist ein begrenzter Robustheitstest, kein Beweis allgemeiner Reihenfolgeunabhängigkeit. Er zeigt aber, dass die konkreten Ergebnisse dieser drei Datensätze nicht von den getesteten Eingabereihenfolgen abhängen. Die Läufe sind jetzt mit `backend/scripts/benchmark_order_robustness.py` reproduzierbar; maschinenlesbare Ergebnisse stehen in `benchmarks/order_robustness.csv`, die Auswertung in `benchmarks/order_robustness.md`.
