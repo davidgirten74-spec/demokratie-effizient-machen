@@ -5,8 +5,8 @@ Verbindliche Roadmap für den Demonstrator und die Vorbereitung eines kommunalen
 ## Fortschritt
 
 - Gesamt: **1.000 Punkte**
-- Dokumentiert erledigt: **292 Punkte**
-- Offen: **708 Punkte**
+- Dokumentiert erledigt: **300 Punkte**
+- Offen: **700 Punkte**
 - Erledigt bedeutet: Ergebnis vorhanden und Abnahmekriterium nachweislich erfüllt. Ein lokaler Test ist nicht automatisch eine Live-Abnahme.
 - Arbeitsgrundlage: **MES+ADD1U**. Ein Algorithmuswechsel erfordert einen dokumentierten Beschluss und erneute Vergleichstests.
 
@@ -42,7 +42,7 @@ Verbindliche Roadmap für den Demonstrator und die Vorbereitung eines kommunalen
 
 ## Aktueller Arbeitsschritt
 
-**DE-030 – Robustheitsbericht fachlich freigeben.** Der interne Berichtsentwurf ist erstellt; unabhängige fachliche Freigabe und DE-020 bleiben offen. Parallel geht es mit DE-036 zur getrennten Simulation territorialer Mindestquoten weiter.
+**DE-030 – Robustheitsbericht fachlich freigeben.** Der interne Berichtsentwurf ist erstellt; unabhängige fachliche Freigabe und DE-020 bleiben offen. Parallel geht es mit DE-037 zum Vergleich der Budgetverteilung gegen alternative Verfahren weiter.
 
 ## Weitere abgeschlossene Arbeitspakete
 
@@ -226,3 +226,17 @@ Synthetische lokale C++-Benchmarks: 100×5 in 0,0035 s; 1.000×50 in 0,0411 s; 5
 - Bericht und CSV sind versioniert. Die Ergebnisse sind synthetisch und kein Nachweis realer Diskriminierung.
 
 **Aktueller dokumentierter Stand: 292 / 1.000 Punkte.**
+
+
+**DE-036 – Territoriale Quoten als getrennte Variante modellieren: abgeschlossen (8 Punkte).**
+
+- Neuer Runner: `backend/scripts/territorial_quota_scenarios.py`.
+- Vier synthetische Verteilungen (70/20/10, 60/30/10, 50/45/5 und 34/33/33) vergleichen MES+ADD1U mit einer separaten illustrativen Mindestregel: zunächst ein höchstunterstütztes Projekt je Bezirk innerhalb eines Drittels des Budgets, danach Auffüllen nach MES+ADD1U-Reihenfolge.
+- Im Szenario 70/20/10 steigt die Gesamt-Reichweite von 72 % auf 80 %; Bezirk C steigt von 0 % auf 80 %.
+- Gleichzeitig sinkt die Zustimmungs-Kantenabdeckung von 71,33 % auf 53,33 %.
+- Bei gleichmäßiger Verteilung 34/33/33 verändert die Regel die Auswahl nicht.
+- Die Mindestquote ist eine separate politische Nebenbedingung, nicht Teil des MES+ADD1U-Kerns.
+- Lokale Testsuite: **47 bestanden**.
+- Bericht und CSV sind versioniert.
+
+**Aktueller dokumentierter Stand: 300 / 1.000 Punkte.**
