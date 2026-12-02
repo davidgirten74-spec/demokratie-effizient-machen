@@ -72,3 +72,5 @@ Weiterführend: [Vergleich der MES+ADD1U-Auswahl mit den historischen Pabulib-Ma
 
 
 Stadtteilbezogene Reichweitenanalyse für Warszawa: [Analyse](benchmarks/neighborhood_reach.md) und [CSV](benchmarks/neighborhood_reach_2026-12-02.csv).
+
+Strategische Mehrfachstimmen-/Sybil-Angriffe: [synthetischer Manipulationsbericht](benchmarks/strategic_manipulation.md) und [Sweep-CSV](benchmarks/strategic_sybil_sweep.csv).
