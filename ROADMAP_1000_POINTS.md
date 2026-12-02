@@ -5,8 +5,8 @@ Verbindliche Roadmap für den Demonstrator und die Vorbereitung eines kommunalen
 ## Fortschritt
 
 - Gesamt: **1.000 Punkte**
-- Dokumentiert erledigt: **299 Punkte**
-- Offen: **701 Punkte**
+- Dokumentiert erledigt: **306 Punkte**
+- Offen: **694 Punkte**
 - Erledigt bedeutet: Ergebnis vorhanden und Abnahmekriterium nachweislich erfüllt. Ein lokaler Test ist nicht automatisch eine Live-Abnahme.
 - Arbeitsgrundlage: **MES+ADD1U**. Ein Algorithmuswechsel erfordert einen dokumentierten Beschluss und erneute Vergleichstests.
 
@@ -42,7 +42,7 @@ Verbindliche Roadmap für den Demonstrator und die Vorbereitung eines kommunalen
 
 ## Aktueller Arbeitsschritt
 
-**DE-030 – Robustheitsbericht fachlich freigeben.** Der interne Berichtsentwurf ist erstellt; unabhängige fachliche Freigabe und DE-020 bleiben offen. Parallel geht es mit DE-037 zum Vergleich der Budgetverteilung gegen alternative Verfahren weiter.
+**DE-030 – Robustheitsbericht fachlich freigeben.** Der interne Berichtsentwurf ist erstellt; unabhängige fachliche Freigabe und DE-020 bleiben offen. Parallel geht es mit DE-038 zur verständlichen Visualisierung der Verteilungswirkungen weiter.
 
 ## Weitere abgeschlossene Arbeitspakete
 
@@ -240,3 +240,17 @@ Synthetische lokale C++-Benchmarks: 100×5 in 0,0035 s; 1.000×50 in 0,0411 s; 5
 - Bericht und CSV sind versioniert.
 
 **Aktueller dokumentierter Stand: 299 / 1.000 Punkte.**
+
+
+**DE-037 – Budgetverteilung gegen alternative Verfahren vergleichen: abgeschlossen (7 Punkte).**
+
+- Neuer Runner: `backend/scripts/compare_budget_allocation_methods.py`.
+- Drei Pabulib-Datensätze werden mit MES+ADD1U, Greedy nach absoluter Unterstützerzahl, Greedy nach Unterstützerzahl/Kosten, historischer Pabulib-Auswahl und 100 zufälligen zulässigen Auswahlen verglichen.
+- MES+ADD1U erreicht in allen drei Datensätzen eine höhere Wählerreichweite als absolute Support-Greedy und historische Auswahl.
+- Greedy nach Unterstützer/Kosten wählt mehr Projekte und erzielt teils höhere Kantenabdeckung; in Warszawa 2023 ist seine Reichweite jedoch niedriger als bei MES+ADD1U.
+- Es gibt keinen universellen Sieger über Projektzahl, Reichweite, Kantenabdeckung und normative Fairness.
+- Tests prüfen Budgetgrenzen, Handrechnung der Kennzahlen und deterministische Zufallsbaselines.
+- Lokale Testsuite: **50 bestanden**.
+- Bericht und aggregierte CSV sind versioniert.
+
+**Aktueller dokumentierter Stand: 306 / 1.000 Punkte.**
