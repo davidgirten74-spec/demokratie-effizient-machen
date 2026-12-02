@@ -62,3 +62,6 @@ Render Free in Frankfurt; Konfiguration siehe `render.yaml`. SQLite auf einem ep
 ## Benchmarks
 
 Neue Neuberechnungen auf drei Pabulib-Originaldatensätzen: [`benchmarks/README.md`](benchmarks/README.md) und [`benchmarks/mes_add1u_pabulib_benchmarks_2026-12-02.csv`](benchmarks/mes_add1u_pabulib_benchmarks_2026-12-02.csv).
+
+
+Weiterführend: [Vergleich der MES+ADD1U-Auswahl mit den historischen Pabulib-Markierungen](benchmarks/selection_comparison.md).
