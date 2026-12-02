@@ -5,8 +5,8 @@ Verbindliche Roadmap für den Demonstrator und die Vorbereitung eines kommunalen
 ## Fortschritt
 
 - Gesamt: **1.000 Punkte**
-- Dokumentiert erledigt: **300 Punkte**
-- Offen: **700 Punkte**
+- Dokumentiert erledigt: **299 Punkte**
+- Offen: **701 Punkte**
 - Erledigt bedeutet: Ergebnis vorhanden und Abnahmekriterium nachweislich erfüllt. Ein lokaler Test ist nicht automatisch eine Live-Abnahme.
 - Arbeitsgrundlage: **MES+ADD1U**. Ein Algorithmuswechsel erfordert einen dokumentierten Beschluss und erneute Vergleichstests.
 
@@ -239,4 +239,4 @@ Synthetische lokale C++-Benchmarks: 100×5 in 0,0035 s; 1.000×50 in 0,0411 s; 5
 - Lokale Testsuite: **47 bestanden**.
 - Bericht und CSV sind versioniert.
 
-**Aktueller dokumentierter Stand: 300 / 1.000 Punkte.**
+**Aktueller dokumentierter Stand: 299 / 1.000 Punkte.**
