@@ -84,3 +84,5 @@ Projektaufspaltung: [synthetischer Bericht](benchmarks/project_splitting_scenari
 Projektzusammenlegung: [synthetischer Bericht](benchmarks/project_merging_scenarios.md) und [Ergebnis-CSV](benchmarks/project_merging_results.csv).
 
 Kostenschätzungs-Sensitivität: [Bericht](benchmarks/cost_estimation_sensitivity.md) und [Sweep-CSV](benchmarks/cost_estimation_sensitivity.csv).
+
+Skalierung kleiner/mittlerer/großer Portfolios: [Benchmark-Bericht](benchmarks/portfolio_scale_benchmark.md) und [CSV](benchmarks/portfolio_scale_benchmark.csv).
