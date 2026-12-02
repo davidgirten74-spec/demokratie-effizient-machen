@@ -82,3 +82,5 @@ Koalitions- und Blockverhalten: [Bericht](benchmarks/coalition_block_scenarios.m
 Projektaufspaltung: [synthetischer Bericht](benchmarks/project_splitting_scenarios.md) und [Ergebnis-CSV](benchmarks/project_splitting_results.csv).
 
 Projektzusammenlegung: [synthetischer Bericht](benchmarks/project_merging_scenarios.md) und [Ergebnis-CSV](benchmarks/project_merging_results.csv).
+
+Kostenschätzungs-Sensitivität: [Bericht](benchmarks/cost_estimation_sensitivity.md) und [Sweep-CSV](benchmarks/cost_estimation_sensitivity.csv).
