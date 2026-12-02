@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demokratie effizient machen</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#101827;color:#edf2f7}
+body{margin:0}header{padding:42px max(24px,calc((100% - 1040px)/2));background:linear-gradient(120deg,#142c42,#1c4660)}
+main{max-width:1040px;margin:32px auto;padding:0 20px}.tag{color:#8ed5c1;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+h1{font-size:clamp(30px,5vw,48px);margin:10px 0}p{line-height:1.55;color:#c5d0dc}
+.panel{background:#1b2939;border:1px solid #33475c;border-radius:14px;padding:22px;margin:18px 0}
+input,textarea,button{font:inherit;border-radius:8px;padding:11px;border:1px solid #506277;background:#101b29;color:#fff;width:100%;box-sizing:border-box;margin:6px 0}
+button{background:#287b72;border:0;font-weight:650;cursor:pointer}button.secondary{background:#31445a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.item{padding:14px;border:1px solid #3c526a;border-radius:10px;margin:8px 0}
+small{color:#a7bacb}.status{color:#8ed5c1;font-weight:600}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#b9d8e8}
+</style></head><body>
+<header><div class="tag">Kommunale Bürgerbudgets · MVP</div><h1>Demokratie effizient machen</h1>
+<p>Projekte sichtbar machen. Zustimmung sammeln. Gemeinsame Prioritäten nachvollziehbar organisieren.</p></header>
+<main>
+<div class="panel"><div class="status">Technische Demo</div><p>Dieser Prototyp ist nicht für echte Wahlen geeignet. Es gibt keine Identitäts- oder Wahlberechtigungsprüfung. Stimmen verwenden lediglich pseudonyme Testkennungen.</p></div>
+<section class="panel"><h2>Budgetprozess anlegen</h2><div class="grid">
+<div><label>Titel</label><input id="title" value="Bürgerbudget 2027"></div>
+<div><label>Budget in Euro</label><input id="budget" type="number" min="1" value="100000"></div></div>
+<label>Beschreibung</label><textarea id="description">Gemeinsame Auswahl kommunaler Projekte.</textarea>
+<button onclick="createProcess()">Prozess erstellen</button><pre id="createResult"></pre></section>
+<section class="panel"><h2>Projekte verwalten</h2><label>Prozess-ID</label><input id="processId" placeholder="Wird nach dem Anlegen automatisch eingetragen">
+<div class="grid"><div><label>Projektname</label><input id="projectTitle" placeholder="z. B. Sichere Fahrradständer"></div><div><label>Kosten in Euro</label><input id="projectCost" type="number" min="1" placeholder="15000"></div></div>
+<label>Beschreibung</label><textarea id="projectDescription" placeholder="Worum geht es?"></textarea>
+<button onclick="addProject()">Projekt hinzufügen</button><button class="secondary" onclick="loadProjects()">Projekte anzeigen</button><div id="projects"></div>
+<button onclick="openProcess()">Abstimmung öffnen</button></section>
+<section class="panel"><h2>Abstimmung (Testmodus)</h2><p>Testkennung und Projekt-IDs verwenden. Diese Kennungen sind keine Identitätsprüfung.</p>
+<label>Pseudonyme Testkennung (mindestens 8 Zeichen)</label><input id="voter" placeholder="testperson-001">
+<label>Freigegebene Projekt-IDs, kommasepariert</label><input id="approvals" placeholder="Projekt-ID 1, Projekt-ID 2">
+<button onclick="vote()">Teststimme abgeben</button><button class="secondary" onclick="closeProcess()">Abstimmung schließen</button><pre id="voteResult"></pre></section>
+<section class="panel"><h2>API & Transparenz</h2><p>Die API-Dokumentation ist öffentlich erreichbar unter <a href="/docs">/docs</a>. Systemstatus: <a href="/health">/health</a>.</p><pre id="apiResult">Bereit.</pre></section>
+</main>
+<script>
+const $=id=>document.getElementById(id), pid=()=>$("processId").value.trim();
+async function api(path,method="GET",body){const r=await fetch(path,{method,headers:{"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});const data=await r.json();if(!r.ok)throw new Error(data.detail||JSON.stringify(data));return data}
+async function createProcess(){try{const x=await api("/processes","POST",{title:$("title").value,description:$("description").value,budget:$("budget").value,currency:"EUR"});$("processId").value=x.id;$("createResult").textContent=JSON.stringify(x,null,2)}catch(e){$("createResult").textContent=e.message}}
+async function addProject(){try{const x=await api("/processes/"+pid()+"/projects","POST",{title:$("projectTitle").value,description:$("projectDescription").value,cost:$("projectCost").value});$("apiResult").textContent=JSON.stringify(x,null,2);loadProjects()}catch(e){$("apiResult").textContent=e.message}}
+async function loadProjects(){try{const xs=await api("/processes/"+pid()+"/projects");$("projects").innerHTML=xs.map(x=>'<div class="item"><b>'+x.title+'</b> · '+x.cost+' '+ '<br><small>'+x.id+'</small><p>'+x.description+'</p></div>').join("")||"Noch keine Projekte."}catch(e){$("projects").textContent=e.message}}
+async function openProcess(){try{$("apiResult").textContent=JSON.stringify(await api("/processes/"+pid()+"/open","POST"),null,2)}catch(e){$("apiResult").textContent=e.message}}
+async function vote(){try{const ids=$("approvals").value.split(",").map(x=>x.trim()).filter(Boolean);$("voteResult").textContent=JSON.stringify(await api("/processes/"+pid()+"/ballots","POST",{voter_key:$("voter").value,approved_project_ids:ids}),null,2)}catch(e){$("voteResult").textContent=e.message}}
+async function closeProcess(){try{$("voteResult").textContent=JSON.stringify(await api("/processes/"+pid()+"/close","POST"),null,2)}catch(e){$("voteResult").textContent=e.message}}
+</script></body></html>
