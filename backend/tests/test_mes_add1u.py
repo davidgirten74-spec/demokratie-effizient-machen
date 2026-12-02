@@ -223,3 +223,24 @@ def test_medium_portfolio_scale_is_reproducible_and_within_budget():
     assert first.total_cost==second.total_cost
     assert first.total_cost<=9000
 
+def test_versioned_adversarial_fixture_catalog_is_complete_and_linked():
+    import json
+    from pathlib import Path
+
+    fixture_path = Path(__file__).parent / "fixtures" / "adversarial_scenarios.json"
+    catalog = json.loads(fixture_path.read_text(encoding="utf-8"))
+    scenarios = catalog["scenarios"]
+
+    assert catalog["schema_version"] == "1.0"
+    assert len(scenarios) == 7
+    assert len({scenario["id"] for scenario in scenarios}) == len(scenarios)
+
+    source = Path(__file__).read_text(encoding="utf-8")
+    repository_root = Path(__file__).resolve().parents[2]
+    for scenario in scenarios:
+        assert scenario["budget"] > 0
+        assert scenario["voters_baseline"] > 0
+        assert scenario["expected_baseline"] != scenario["expected_manipulated"]
+        assert scenario["regression_test"] in source
+        assert (repository_root / scenario["runner"]).is_file()
+        assert all(cost > 0 for _, cost in scenario["projects"])
