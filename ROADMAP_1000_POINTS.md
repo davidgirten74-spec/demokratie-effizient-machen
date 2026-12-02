@@ -112,3 +112,10 @@ Ein synthetischer 100-Stimmen-Test zeigt, dass eine koordinierte Verschiebung vo
 Ein synthetischer Fall zeigt, dass das Aufteilen eines Projekts (26) in zwei gleich unterstützte Teilprojekte (13 + 13) die Auswahl von p0+p3+p2 auf p0+p3+p1a+p1b ändern kann. Bericht, Runner, CSV und Regressionstest sind abgelegt.
 
 **Aktueller dokumentierter Stand: 227 / 1.000 Punkte.**
+
+
+**DE-025 – Projektzusammenlegung untersuchen: abgeschlossen (9 Punkte).**
+
+Ein synthetischer Vergleich zeigt, dass das Zusammenführen zweier Projekte samt Kostenaddition und Unterstützervereinigung die Auswahl ändern kann: getrennt p1+p3+p2 (37), zusammengeführt p3+(p0+p1) (41). Moderationsregeln und Begründungspflicht sind als Produktanforderung dokumentiert.
+
+**Aktueller dokumentierter Stand: 236 / 1.000 Punkte.**
