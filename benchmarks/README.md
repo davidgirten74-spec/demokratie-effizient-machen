@@ -36,8 +36,18 @@ Neun reproduzierbare Perturbationsläufe (zwei Projekt-Reihenfolgen-Permutatione
 
 - 0 unbekannte Projekt-IDs und 0 doppelte Wähler-IDs in den eingelesenen Stimmzetteln je Datensatz.
 - Native C++- und Python-Fallback-Ausgabe stimmen auf beiden archivierten Referenz-Fixtures vollständig überein.
-- Lokale Testsuite: 12 bestanden.
+- Lokale Testsuite nach Sensitivitäts- und Fixture-Ergänzungen: 28 bestanden (lokaler Arbeitsstand; Remote-CI separat zu prüfen).
 - Laufzeiten sind lokale Messungen und keine Render-/Produktionsmessungen.
 - Die Ergebnisse sind eine algorithmische Neuberechnung historischer Stimmzettel, keine Aussage über die tatsächliche demokratische Legitimität oder die Realisierbarkeit einzelner Projekte.
 
 Die vollständigen Aggregatwerte und ausgewählten Projekt-IDs stehen in `mes_add1u_pabulib_benchmarks_2026-12-02.csv`. Die vollständige Projektliste wird als separater Export im Arbeitsbereich bereitgestellt.
+
+
+## Systematische Sensitivitätsanalyse
+
+Ein synthetisches Profil mit 500 Stimmzetteln und 30 Projekten wurde mit 10 festen Replikaten je Stufe untersucht. Variiert wurden Projektkosten (+/- 1/5/10 %), Zustimmungskanten (1/5/10 % zufällige Umschaltungen) und Gesamtbudget (+/- 1/5/10 %). Die Auswahländerungsrate und Jaccard-Überlappung zeigen Schwellenempfindlichkeit des konkreten Ausgangsprofils; sie sind keine allgemeine Eigenschaft aller MES+ADD1U-Instanzen.
+
+- Bericht: [parameter_sensitivity.md](parameter_sensitivity.md)
+- Aggregierte Ergebnisse: [parameter_sensitivity_summary.csv](parameter_sensitivity_summary.csv)
+- Reproduzierbarer Runner: [parameter_sensitivity_analysis.py](../backend/scripts/parameter_sensitivity_analysis.py)
+- Detail-CSV wird bei Ausführung des Runners generiert: `parameter_sensitivity_results.csv`.
