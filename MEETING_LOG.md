@@ -470,3 +470,28 @@ MES+ADD1U wird erst nach Schließen des Abstimmungsprozesses auf dem eingefroren
 
 ### Nächster Schritt
 Unabhängige fachliche Review-Kapazität organisieren; parallel die nächsten Fairness- und Verteilungsmetriken vorbereiten, ohne den Robustheitsbericht als freigegeben auszugeben.
+
+
+## 2026-12-02 – 1.000-Punkte-Plan: DE-031 Wählerreichweite validieren
+
+### Rollenreview
+- **Software Engineer:** Die Kennzahlen müssen unabhängig vom MES+ADD1U-Auswahlcode nachrechenbar sein, damit C++- und Python-Pfade nicht ihre eigene Berechnung bestätigen.
+- **Implementierungsentwickler:** Eine separate Referenzfunktion berechnet Reichweite, Zustimmungs-Kantenabdeckung und maximale Zahl ausgewählter Projekte je Stimmzettel.
+- **Produktentwickler:** Reichweite und Kantenabdeckung sind unterschiedliche Aussagen und müssen im Dashboard mit klaren Definitionen erklärt werden. Keine der Kennzahlen darf als allgemeiner Fairness-Score bezeichnet werden.
+
+### Umsetzung
+- Neu: `backend/app/services/participation_metrics.py`.
+- Neu: `backend/tests/test_participation_metrics.py`.
+- Neu: `benchmarks/participation_metrics.md`; Benchmark-Index ergänzt.
+- Handprüfbares Beispiel: vier Stimmzettel, fünf Zustimmungs-Kanten. Auswahl pA ergibt 50 % Wählerreichweite und 40 % Kantenabdeckung; Auswahl pA+pB ergibt 75 % und 80 %.
+- Regressionstests vergleichen die Engine-Ausgabe sowohl im Python-Fallback als auch im nativen C++-Pfad mit der unabhängigen Referenzberechnung.
+
+### Prüfung
+- `PYTHONPATH=. pytest -q`: **36 bestanden** (lokaler Arbeitsstand).
+- Leere Zustimmungsprofile, doppelte Stimmzettel-IDs, doppelte Zustimmungs-Kanten und unbekannte Stimmzettel-IDs werden getestet.
+- Keine automatische Aussage über soziale oder territoriale Fairness; diese Analysen bleiben eigene Arbeitspakete.
+
+### 1.000-Punkte-Plan
+- **DE-031 – Metriken für Wählerreichweite validieren:** abgeschlossen, **8 Punkte**.
+- Dokumentierter Planfortschritt: **276 / 1.000 Punkte**.
+- DE-030 bleibt bis zur unabhängigen fachlichen Freigabe offen.
