@@ -61,3 +61,8 @@ Die Einzelbefunde zu Reihenfolge, strategischer Stimmabgabe, Koalitionen, Projek
 ## Definition und Prüfung der Beteiligungsmetriken
 
 Wählerreichweite und Zustimmungs-Kantenabdeckung sind getrennte Kennzahlen. Ihre Formeln, ein handprüfbares Beispiel und die unabhängigen Regressionstests sind dokumentiert in [participation_metrics.md](participation_metrics.md).
+
+
+## Zustimmungs-Kantenabdeckung nach Projektgruppen
+
+Die drei Pabulib-Datensätze wurden projektweise ausgewertet und nach Unterstützer- und Kostenquartilen gruppiert. Bericht: [approval_edge_coverage.md](approval_edge_coverage.md); Gesamtwerte: [CSV](approval_edge_coverage_overall.csv); Quartilwerte: [CSV](approval_edge_coverage_groups.csv); reproduzierbarer Runner: [analyze_approval_edge_coverage.py](../backend/scripts/analyze_approval_edge_coverage.py).
