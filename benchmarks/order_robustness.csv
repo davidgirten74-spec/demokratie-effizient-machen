@@ -1,0 +1,10 @@
+dataset,variant,baseline_selected_count,variant_selected_count,same_selected_set,baseline_total_cost,variant_total_cost,same_total_cost
+Poland_Warszawa_2021.pb,project_order_seed_7,64,64,True,24895168,24895168,True
+Poland_Warszawa_2021.pb,project_order_seed_19,64,64,True,24895168,24895168,True
+Poland_Warszawa_2021.pb,voter_and_approval_order_seed_31_37,64,64,True,24895168,24895168,True
+Poland_Warszawa_2023.pb,project_order_seed_7,67,67,True,30320996,30320996,True
+Poland_Warszawa_2023.pb,project_order_seed_19,67,67,True,30320996,30320996,True
+Poland_Warszawa_2023.pb,voter_and_approval_order_seed_31_37,67,67,True,30320996,30320996,True
+Netherlands_Amsterdam_2022_West.pb,project_order_seed_7,30,30,True,295068,295068,True
+Netherlands_Amsterdam_2022_West.pb,project_order_seed_19,30,30,True,295068,295068,True
+Netherlands_Amsterdam_2022_West.pb,voter_and_approval_order_seed_31_37,30,30,True,295068,295068,True
