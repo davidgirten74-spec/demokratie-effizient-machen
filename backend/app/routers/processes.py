@@ -259,7 +259,7 @@ def calculate_result(process_id: str, db: Session = Depends(get_db)):
     from app.models import AuditRun
     from app.services.mes_add1u import (
         ALGORITHM_ID, ALGORITHM_VERSION, ALGORITHM_REFERENCE,
-        ProjectInput, run_mes_add1u,
+        ProjectInput, get_execution_metadata, run_mes_add1u,
     )
 
     process = db.get(Process, process_id)
@@ -305,6 +305,15 @@ def calculate_result(process_id: str, db: Session = Depends(get_db)):
     projects = [ProjectInput(project_id=p.id, cost=int(Decimal(p.cost))) for p in project_rows]
     snapshot = {
         "schema": "demokratie-efficient-audit-snapshot-v1",
+        "algorithm": {
+            "id": ALGORITHM_ID, "version": ALGORITHM_VERSION, "reference": ALGORITHM_REFERENCE,
+            "parameters": {
+                "budget_currency_units": int(budget_decimal), "currency": process.currency,
+                "project_order_rule": "creation_order_position_ascending",
+                "ballot_order_rule": "voter_key_ascending",
+                "tie_break_rule": "stable_input_order",
+            },
+        },
         "process": {"id": process.id, "title": process.title, "description": process.description,
                     "budget": int(budget_decimal), "currency": process.currency, "status": process.status},
         "project_order_rule": "creation_order_position_ascending",
@@ -325,7 +334,15 @@ def calculate_result(process_id: str, db: Session = Depends(get_db)):
     result = {
         "algorithm_reference": ALGORITHM_REFERENCE, "algorithm_id": ALGORITHM_ID,
         "algorithm_version": ALGORITHM_VERSION, "currency": process.currency,
-        "budget": int(budget_decimal), "selected_project_ids": outcome.selected_project_ids,
+        "budget": int(budget_decimal),
+        "execution": get_execution_metadata(),
+        "parameters": {
+            "project_order_rule": "creation_order_position_ascending",
+            "ballot_order_rule": "voter_key_ascending",
+            "tie_break_rule": "stable_input_order",
+            "money_unit": "integer_currency_units",
+        },
+        "selected_project_ids": outcome.selected_project_ids,
         "mes_selected_project_ids": outcome.mes_selected_project_ids,
         "utilitarian_added_project_ids": outcome.utilitarian_added_project_ids,
         "add1_rounds": outcome.add1_rounds, "virtual_budget": outcome.virtual_budget,
