@@ -145,3 +145,15 @@ Synthetische lokale C++-Benchmarks: 100×5 in 0,0035 s; 1.000×50 in 0,0411 s; 5
 - Bericht: `benchmarks/parameter_sensitivity.md`; aggregierte Daten: `benchmarks/parameter_sensitivity_summary.csv`. Die vollständige Detail-CSV wird durch den Runner erzeugt.
 
 **Aktueller dokumentierter Stand: 268 / 1.000 Punkte.**
+
+
+**DE-030 – Robustheitsbericht fachlich freigeben: interner Entwurf erstellt, noch nicht abgeschlossen.**
+
+- Integrierter Bericht: `benchmarks/robustness_assessment.md`.
+- Verbindet Referenz-/Reihenfolgeprüfungen, Sybil-, Approval-, Koalitions-, Split-/Merge-, Kosten- und Sensitivitätstests.
+- Trennt ausdrücklich Reproduzierbarkeit von Manipulationsresistenz und algorithmische Befunde von Verfahrens-/Governance-Risiken.
+- Enthält Schutzmaßnahmen, Pilot-Blocker und eine Go/No-Go-Einordnung.
+- **Keine Punkte gutgeschrieben:** Eine unabhängige fachliche Freigabe und die noch offene externe Prüfung (DE-020) liegen nicht vor.
+- Nächster konkreter Schritt: unabhängige Review-Personen bzw. Fachstellen für Algorithmik, Datenschutz und kommunale Beteiligung gewinnen und die Befunde gegenprüfen lassen.
+
+**Fortschritt bleibt: 268 / 1.000 Punkte.**
