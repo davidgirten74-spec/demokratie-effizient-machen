@@ -5,8 +5,8 @@ Verbindliche Roadmap für den Demonstrator und die Vorbereitung eines kommunalen
 ## Fortschritt
 
 - Gesamt: **1.000 Punkte**
-- Dokumentiert erledigt: **276 Punkte**
-- Offen: **724 Punkte**
+- Dokumentiert erledigt: **284 Punkte**
+- Offen: **716 Punkte**
 - Erledigt bedeutet: Ergebnis vorhanden und Abnahmekriterium nachweislich erfüllt. Ein lokaler Test ist nicht automatisch eine Live-Abnahme.
 - Arbeitsgrundlage: **MES+ADD1U**. Ein Algorithmuswechsel erfordert einen dokumentierten Beschluss und erneute Vergleichstests.
 
@@ -42,7 +42,7 @@ Verbindliche Roadmap für den Demonstrator und die Vorbereitung eines kommunalen
 
 ## Aktueller Arbeitsschritt
 
-**DE-030 – Robustheitsbericht fachlich freigeben.** Der interne Berichtsentwurf ist erstellt; unabhängige fachliche Freigabe und DE-020 bleiben offen. Parallel geht es mit DE-034 zur Messung der Reichweitenverteilung zwischen Gruppen weiter.
+**DE-030 – Robustheitsbericht fachlich freigeben.** Der interne Berichtsentwurf ist erstellt; unabhängige fachliche Freigabe und DE-020 bleiben offen. Parallel geht es mit DE-035 zu Szenarien für kleine Minderheiten weiter.
 
 ## Weitere abgeschlossene Arbeitspakete
 
@@ -197,3 +197,18 @@ Synthetische lokale C++-Benchmarks: 100×5 in 0,0035 s; 1.000×50 in 0,0411 s; 5
 - Bericht: `benchmarks/neighborhood_assignment_audit.md`; Audit-CSV und reproduzierbarer Runner sind versioniert.
 
 **Aktueller dokumentierter Stand: 276 / 1.000 Punkte.**
+
+
+**DE-034 – Reichweitenverteilung zwischen Gruppen messen: abgeschlossen (8 Punkte).**
+
+- Neuer Runner: `backend/scripts/analyze_neighborhood_reach_disparity.py`.
+- Für die 18 bekannten Stadtteile in Warszawa 2021/2023 wurden ungewichtete und gewichtete Standardabweichung, Spannweite und P90-P10-Abstand berechnet.
+- Warszawa 2021: ungewichtete SD sinkt von 2,06 auf 1,72 pp; Spannweite von 8,96 auf 7,07 pp.
+- Warszawa 2023: ungewichtete SD sinkt von 2,71 auf 2,42 pp; Spannweite von 12,42 auf 11,25 pp.
+- Gewichtete SD sinkt von 1,60 auf 1,28 pp (2021) und von 3,41 auf 3,16 pp (2023).
+- Fehlende Online-Stadtteilzuordnungen sind ausgeschlossen und werden separat ausgewiesen.
+- Tests prüfen Handrechnung, gewichtete Kennzahlen und den Ausschluss fehlender Gruppen.
+- Lokale Testsuite: **42 bestanden**.
+- Bericht: `benchmarks/neighborhood_reach_disparity.md`; CSV und Runner sind versioniert.
+
+**Aktueller dokumentierter Stand: 284 / 1.000 Punkte.**
