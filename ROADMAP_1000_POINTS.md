@@ -5,8 +5,8 @@ Verbindliche Roadmap für den Demonstrator und die Vorbereitung eines kommunalen
 ## Fortschritt
 
 - Gesamt: **1.000 Punkte**
-- Dokumentiert erledigt: **175 Punkte**
-- Offen: **825 Punkte**
+- Dokumentiert erledigt: **260 Punkte**
+- Offen: **740 Punkte**
 - Erledigt bedeutet: Ergebnis vorhanden und Abnahmekriterium nachweislich erfüllt. Ein lokaler Test ist nicht automatisch eine Live-Abnahme.
 - Arbeitsgrundlage: **MES+ADD1U**. Ein Algorithmuswechsel erfordert einen dokumentierten Beschluss und erneute Vergleichstests.
 
@@ -42,19 +42,7 @@ Verbindliche Roadmap für den Demonstrator und die Vorbereitung eines kommunalen
 
 ## Aktueller Arbeitsschritt
 
-**DE-016 – Randfälle für leere und triviale Eingaben prüfen: abgeschlossen (8 Punkte).**
-
-Ergänzt wurden Validierung und Regressionstests für:
-- leeres Projektportfolio (wird abgewiesen),
-- leeren Stimmzettelsatz (wird abgewiesen),
-- Nullbudget (wird abgewiesen),
-- keine Zustimmungs-Kanten (Reichweite und Kantenabdeckung bleiben null; bezahlbare Projekte werden als utilitaristische Ergänzung ausgewiesen),
-- alle Projekte oberhalb des Budgets (leere Auswahl, vollständiges Restbudget).
-
-Lokaler Testlauf: **17 bestanden**. Remote-HEAD wurde aktualisiert; eine vollständige Remote-CI-/Live-Abnahme steht noch aus.
-
-**Nächster Arbeitspunkt:** DE-027 – Gleichstände deterministisch behandeln.
-
+**DE-029 – Sensitivitätsanalyse durchführen.** Als Nächstes werden nicht nur einzelne Kostenänderungen, sondern systematische Stimm-, Kosten- und Portfolio-Perturbationen untersucht. Alle Läufe erhalten feste Seeds, dokumentierte Parameter und reproduzierbare Ergebnisdateien.
 
 ## Weitere abgeschlossene Arbeitspakete
 
@@ -133,3 +121,14 @@ Ein synthetischer Sweep zeigt, dass eine Änderung der gemeldeten Kosten von p1 
 Synthetische lokale C++-Benchmarks: 100×5 in 0,0035 s; 1.000×50 in 0,0411 s; 5.000×250 mit 99.880 Zustimmungs-Kanten in 0,4275 s. Das sind Engine-Messungen, keine Web-/Datenbank-SLAs.
 
 **Aktueller dokumentierter Stand: 252 / 1.000 Punkte.**
+
+
+**DE-028 – adversariale Testdatensätze aufbauen: abgeschlossen (8 Punkte).**
+
+- Versionierter Fixture-Katalog ergänzt: `backend/tests/fixtures/adversarial_scenarios.json`.
+- Sieben Szenariovarianten sind katalogisiert: Sybil-Identitätsinflation, selektives Zurückhalten, überinklusive Zustimmung, koordinierte Bestandskoalition, Projektaufspaltung, Projektzusammenlegung und Kostenschätzungssensitivität.
+- Jeder Eintrag verweist auf den ausführbaren Szenario-Runner und den zugehörigen Regressionstest und dokumentiert Budget, Projektkosten, Ausgangs- und manipulierte Auswahl.
+- Ein Katalogtest prüft Schema-Version, eindeutige IDs, Abnahmedaten und Verknüpfungen zu Runnern/Regressionstests.
+- Lokaler Testlauf nach Ergänzung: **26 bestanden**. Der Testlauf erfolgte im lokalen Arbeitsverzeichnis; eine unabhängige Remote-CI- und Live-Abnahme ist damit nicht behauptet.
+
+**Aktueller dokumentierter Stand: 260 / 1.000 Punkte.**
