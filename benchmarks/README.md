@@ -71,3 +71,8 @@ Die drei Pabulib-Datensätze wurden projektweise ausgewertet und nach Unterstüt
 ## Audit der Stadtteilzuordnungen
 
 Für Warszawa 2021/2023 wurden Vollständigkeit, Eindeutigkeit, unbekannte Labels und fehlende Stadtteilangaben geprüft. Fehlende Angaben konzentrieren sich vollständig auf Online-Stimmzettel und werden nicht imputiert. Bericht: [neighborhood_assignment_audit.md](neighborhood_assignment_audit.md); Auditdaten: [CSV](neighborhood_assignment_audit.csv); reproduzierbarer Runner: [audit_neighborhood_assignments.py](../backend/scripts/audit_neighborhood_assignments.py).
+
+
+## Verteilung der Stadtteil-Reichweite
+
+Die Streuung der Reichweite zwischen den 18 bekannten Warschauer Stadtteilen wird mit Standardabweichung, Spannweite, P90-P10 und gewichteten Kennzahlen verglichen. Fehlende Online-Zuordnungen werden ausgeschlossen. Bericht: [neighborhood_reach_disparity.md](neighborhood_reach_disparity.md); Kennzahlen: [CSV](neighborhood_reach_disparity.csv); Runner: [analyze_neighborhood_reach_disparity.py](../backend/scripts/analyze_neighborhood_reach_disparity.py).
