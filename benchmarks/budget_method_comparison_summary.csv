@@ -1,0 +1,16 @@
+dataset,method,project_count,budget_utilization_pct,voter_reach_pct,approval_edge_coverage_pct,random_project_count_min,random_project_count_max,random_voter_reach_pct_min,random_voter_reach_pct_max,random_edge_coverage_pct_min,random_edge_coverage_pct_max
+Poland_Warszawa_2021,MES+ADD1U,64,99.8466,97.1971,72.6343,,,,,,
+Poland_Warszawa_2021,Greedy: supporters,18,99.9902,94.0688,48.9564,,,,,,
+Poland_Warszawa_2021,Greedy: support/cost,74,99.6755,97.3993,73.5781,,,,,,
+Poland_Warszawa_2021,Pabulib historical,18,99.9902,94.0688,48.9564,,,,,,
+Poland_Warszawa_2021,Random mean (100),37.59,99.9815,89.3976,32.0999,24,51,78.6807,95.7382,19.3261,48.8915
+Poland_Warszawa_2023,MES+ADD1U,67,99.9398,95.5934,58.1518,,,,,,
+Poland_Warszawa_2023,Greedy: supporters,22,99.9916,92.0841,44.8166,,,,,,
+Poland_Warszawa_2023,Greedy: support/cost,86,99.9071,94.2246,60.4835,,,,,,
+Poland_Warszawa_2023,Pabulib historical,22,99.9916,92.0841,44.8166,,,,,,
+Poland_Warszawa_2023,Random mean (100),33.23,99.9897,79.9648,20.9602,16,50,60.7929,89.8434,12.2587,33.8453
+Netherlands_Amsterdam_2022_West,MES+ADD1U,30,98.356,99.4878,68.6623,,,,,,
+Netherlands_Amsterdam_2022_West,Greedy: supporters,25,99.9577,99.3315,62.7976,,,,,,
+Netherlands_Amsterdam_2022_West,Greedy: support/cost,34,99.0787,99.5833,70.0581,,,,,,
+Netherlands_Amsterdam_2022_West,Pabulib historical,24,99.3577,99.2274,61.4417,,,,,,
+Netherlands_Amsterdam_2022_West,Random mean (100),19.12,99.7914,96.2918,32.9381,9,26,85.9102,98.8107,12.7321,50.1709
