@@ -78,3 +78,5 @@ Strategische Mehrfachstimmen-/Sybil-Angriffe: [synthetischer Manipulationsberich
 Strategische Approval-Ballot-Varianten: [Bericht](benchmarks/approval_strategy_scenarios.md) und [Ergebnis-CSV](benchmarks/approval_strategy_results.csv).
 
 Koalitions- und Blockverhalten: [Bericht](benchmarks/coalition_block_scenarios.md) und [Sweep-CSV](benchmarks/coalition_block_sweep.csv).
+
+Projektaufspaltung: [synthetischer Bericht](benchmarks/project_splitting_scenarios.md) und [Ergebnis-CSV](benchmarks/project_splitting_results.csv).
