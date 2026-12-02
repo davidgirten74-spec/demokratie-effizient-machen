@@ -290,6 +290,17 @@ def calculate_result(process_id: str, db: Session = Depends(get_db)):
         value = Decimal(project.cost)
         if value != value.to_integral_value():
             raise HTTPException(status_code=422, detail=f"Project '{project.id}' cost must be a whole currency unit")
+    simulated_ballot_count = sum(ballot.voter_key.upper().startswith("SIM-") for ballot in ballot_rows)
+    manual_ballot_count = len(ballot_rows) - simulated_ballot_count
+    if simulated_ballot_count and manual_ballot_count:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Manual test ballots and synthetic SIM- ballots cannot be mixed in one allocation. "
+                "Create separate demo processes for each ballot source."
+            ),
+        )
+    ballot_source = "synthetic_simulation" if simulated_ballot_count else "manual_test"
     voter_ids = [ballot.voter_key for ballot in ballot_rows]
     if not voter_ids:
         raise HTTPException(status_code=409, detail="At least one ballot is required to calculate MES+ADD1U")
@@ -320,6 +331,12 @@ def calculate_result(process_id: str, db: Session = Depends(get_db)):
         "projects": [{"id": p.id, "position": p.position, "title": p.title,
                       "description": p.description, "cost": int(Decimal(p.cost))} for p in project_rows],
         "ballots": ballot_snapshot,
+        "ballot_source": {
+            "classification": ballot_source,
+            "manual_test_ballots": manual_ballot_count,
+            "synthetic_simulation_ballots": simulated_ballot_count,
+            "mixed_sources_allowed": False,
+        },
     }
     snapshot_json = json.dumps(snapshot, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     snapshot_hash = hashlib.sha256(snapshot_json.encode("utf-8")).hexdigest()
@@ -335,6 +352,12 @@ def calculate_result(process_id: str, db: Session = Depends(get_db)):
         "algorithm_reference": ALGORITHM_REFERENCE, "algorithm_id": ALGORITHM_ID,
         "algorithm_version": ALGORITHM_VERSION, "currency": process.currency,
         "budget": int(budget_decimal),
+        "ballot_source": {
+            "classification": ballot_source,
+            "manual_test_ballots": manual_ballot_count,
+            "synthetic_simulation_ballots": simulated_ballot_count,
+            "mixed_sources_allowed": False,
+        },
         "execution": get_execution_metadata(),
         "parameters": {
             "project_order_rule": "creation_order_position_ascending",
