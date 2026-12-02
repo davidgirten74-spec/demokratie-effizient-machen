@@ -673,3 +673,41 @@ Unabhängige fachliche Review-Kapazität organisieren; parallel die nächsten Fa
 - Dokumentierter Planfortschritt: **306 / 1.000 Punkte**.
 - Nächster Arbeitsschritt: **DE-038 – Verteilungswirkungen verständlich visualisieren**.
 - DE-030 bleibt bis zur unabhängigen fachlichen Freigabe offen.
+
+
+## 2026-12-03 00:11 CET – Review: Stimmenquellen vor Ergebnisberechnung
+
+### Ausgangsprüfung
+- GitHub main steht bei Commit d2bfd5a627b6d6d23174814a1c7d9f674c325794 (DE-037).
+- backend/app/routers/processes.py lädt in calculate_result sämtliche Ballots gemeinsam und übergibt sie an MES+ADD1U. Eine Prüfung gegen gemischte manuelle und SIM-Stimmen fehlt.
+- backend/tests/test_api.py prüft getrennte Dashboard-Zählung und das reservierte SIM-Präfix, aber keinen Mixed-source-Fall für POST /result.
+- README kennzeichnet das Produkt korrekt als Demo ohne Identitäts-/Wahlberechtigungsprüfung.
+- Render läuft auf main mit Auto-Deploy bei Commit. Letzter bestätigter Deploy dep-dc88m3mq1p3s73cvu8cg ist live auf Commit 160877877dc7f0403d2de03faa69c2dc0862c8e6. Der aktuelle GitHub-HEAD ist nicht als deployed bestätigt.
+
+### Rollenreview
+- Software Engineer: Dashboard-Zählung trennt Quellen, die Berechnung jedoch nicht. Gemischte Quellen müssen vor dem Engine-Aufruf mit HTTP 409 abgewiesen werden.
+- Implementierungsentwickler: MES+ADD1U bleibt unverändert. Kleinster sicherer Patch: Guard auf eingefrorenem Ballot-Satz, Tests für manuell-only, SIM-only und mixed; Audit-Snapshot um Quellklasse ergänzen.
+- Produktentwickler: Ein Demo-Lauf soll entweder ausschließlich manuelle Teststimmen oder ausschließlich synthetische Simulationsstimmen enthalten. Gemischte Daten dürfen nicht als ein Verteilungslauf dargestellt werden.
+
+### Gemeinsame Entscheidung
+Priorität ist die serverseitige Erzwingung einer einheitlichen Stimmenquelle pro MES+ADD1U-Lauf. Algorithmus und ADD1U bleiben unverändert. Keine echte Identitäts- oder Wahlberechtigungsprüfung wird behauptet.
+
+### Umsetzung und Blockade
+- Kein Code wurde verändert: In dieser Ausführungsumgebung ist kein beschreibbarer Checkout des aktuellen GitHub-HEAD verfügbar.
+- Daher konnten weder Tests auf aktuellem HEAD ausgeführt noch neue Regressionstests sicher ergänzt werden. Es wurde bewusst kein ungetesteter API-Patch veröffentlicht.
+- Diese Meeting-Notiz ist die einzige Änderung dieses Durchlaufs.
+
+### Tests
+- backend/tests/test_api.py geprüft; der Mixed-source-Regressionstest fehlt.
+- Tests auf aktuellem Remote-HEAD: nicht ausgeführt, da kein beschreibbarer Checkout bzw. Remote-CI-Ausführungszugriff verfügbar war.
+- Keine früheren lokalen Testergebnisse als aktuelle Remote-Tests ausgegeben.
+
+### Commit und Deployment
+- Commit: wird mit dieser Dokumentationsänderung erstellt.
+- Kein Deploy ausgelöst. Letzter bestätigter Live-Deploy bleibt dep-dc88m3mq1p3s73cvu8cg auf dem älteren Commit 1608778.
+
+### Nächster konkreter Schritt
+1. Beschreibbaren Checkout von aktuellem main oder GitHub Actions/CI-Ausführung bereitstellen.
+2. calculate_result muss gemischte Quellen vor MES+ADD1U mit HTTP 409 zurückweisen.
+3. Tests für manuell-only, SIM-only und mixed ergänzen; Audit-Snapshot um ballot_source und getrennte Zähler erweitern.
+4. Gesamte Testsuite ausführen, erst danach Code committen und Auto-Deploy/Live-Status prüfen.
