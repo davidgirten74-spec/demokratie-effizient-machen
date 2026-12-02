@@ -36,6 +36,8 @@ Die Engine ist als versionierter Adapter implementiert (`MES+ADD1U`). Sie nutzt 
 
 Gleichstände bei identischen MES-Scores und bei identischer Zustimmungszahl in der utilitaristischen Ergänzung werden stabil anhand der eingefrorenen Projekt-Reihenfolge aufgelöst. Die Reihenfolge ist Teil des Audit-Snapshots und macht die Auswahl reproduzierbar. Diese Regel entspricht der stabilen Sortierung der Referenzimplementierung; sie ist keine zusätzliche Fairnessregel.
 
+Jeder Audit-Datensatz protokolliert zusätzlich Engine-Pfad (C++ oder NumPy-Fallback), Compiler-/Runtime-Versionen, Geldrepräsentation sowie die verwendeten Reihenfolge- und Tie-Breaking-Regeln. Algorithmusparameter und Projekt-/Stimmzettelreihenfolge sind Teil des gehashten Snapshots bzw. Ergebnisses.
+
 Referenz: https://gist.github.com/DominikPeters/5eb217aced7e4355ed1745c7f38eb206
 
 ## Lokal starten
