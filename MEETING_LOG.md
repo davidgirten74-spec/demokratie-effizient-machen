@@ -361,3 +361,30 @@ MES+ADD1U wird erst nach Schließen des Abstimmungsprozesses auf dem eingefroren
 - **DE-026 – Kostenmanipulation und Kostenschätzung testen:** abgeschlossen, **8 Punkte**.
 - Dokumentierter Planfortschritt: **244 / 1.000 Punkte**.
 - Nächster Punkt: DE-027 – kleine und große Projektportfolios vergleichen.
+
+
+## 2026-12-02 – 1.000-Punkte-Plan: kleine, mittlere und große Portfolios (DE-027)
+
+### Rollenreview
+- **Software Engineer:** Für die Skalierung müssen Voterzahl, Projektzahl und Zustimmungs-Kanten getrennt betrachtet werden. Algorithmuslaufzeit ist nicht gleich API-/Datenbanklaufzeit.
+- **Implementierungsentwickler:** Drei deterministische synthetische Szenarien wurden mit der nativen C++-Engine gemessen: 100×5, 1.000×50 und 5.000×250 Stimmen×Projekte.
+- **Produktentwickler:** Die Demo soll auch größere Bürgerbudgets verarbeiten können; Berichte müssen Reichweite und Budgetnutzung neben Laufzeit zeigen.
+
+### Ergebnisse (lokale Engine-Messung)
+- Klein: 100 Stimmen, 5 Projekte, 189 Kanten, 0,0035 s.
+- Mittel: 1.000 Stimmen, 50 Projekte, 7.622 Kanten, 0,0411 s.
+- Groß: 5.000 Stimmen, 250 Projekte, 99.880 Kanten, 0,4275 s.
+- Großer Fall: 164 Projekte ausgewählt, 599.767 von 600.000 Budgeteinheiten verwendet, 100 % Wählerreichweite.
+- Laufzeiten sind keine Render-/Produktions-SLAs und enthalten keine API-/Datenbanklast.
+
+### Artefakte und Prüfung
+- `backend/scripts/portfolio_scale_benchmark.py`
+- `benchmarks/portfolio_scale_benchmark.md`
+- `benchmarks/portfolio_scale_benchmark.csv`
+- Reproduzierbarer Medium-Scale-Test ergänzt.
+- Lokaler Testlauf: **25 bestanden**.
+
+### 1.000-Punkte-Plan
+- **DE-027 – kleine und große Projektportfolios vergleichen:** abgeschlossen, **8 Punkte**.
+- Dokumentierter Planfortschritt: **252 / 1.000 Punkte**.
+- Nächster Punkt: DE-028 – adversariale Testdatensätze aufbauen.
