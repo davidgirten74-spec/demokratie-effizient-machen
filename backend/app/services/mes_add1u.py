@@ -12,6 +12,7 @@ from threading import Lock
 from typing import Sequence
 import json
 import os
+import platform
 import shutil
 import subprocess
 import tempfile
@@ -21,6 +22,29 @@ import numpy as np
 ALGORITHM_ID = "MES+ADD1U"
 ALGORITHM_VERSION = "peters-mes-js-port-cpp-1.1.0"
 ALGORITHM_REFERENCE = "https://gist.github.com/DominikPeters/5eb217aced7e4355ed1745c7f38eb206"
+
+def get_execution_metadata() -> dict:
+    """Describe the engine path and runtime used by the current installation."""
+    compiler = shutil.which("g++") or shutil.which("clang++") or shutil.which("c++")
+    compiler_version = None
+    if compiler:
+        try:
+            completed = subprocess.run(
+                [compiler, "--version"], capture_output=True, text=True, timeout=5
+            )
+            compiler_version = (completed.stdout or completed.stderr).splitlines()[0][:240]
+        except (OSError, subprocess.SubprocessError, IndexError):
+            compiler_version = "unavailable"
+    return {
+        "engine": "native_cpp" if compiler else "numpy_fallback",
+        "compiler": Path(compiler).name if compiler else None,
+        "compiler_version": compiler_version,
+        "python_version": platform.python_version(),
+        "numpy_version": np.__version__,
+        "fallback_ballot_limit": 2500,
+        "money_representation": "integer_currency_units",
+    }
+
 
 
 @dataclass(frozen=True)
