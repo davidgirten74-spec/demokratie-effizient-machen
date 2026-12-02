@@ -106,4 +106,24 @@ def test_equal_mes_ties_follow_stable_project_order():
     assert result.mes_selected_project_ids == ["first"]
     reversed_result = run_mes_add1u(voters, list(reversed(projects)), approvals, 1)
     assert reversed_result.mes_selected_project_ids == ["second"]
+def test_sybil_ballots_can_change_allocation_without_identity_layer():
+    # Threat-model test: the engine treats every distinct voter key as a ballot.
+    projects = [ProjectInput("p0", 30), ProjectInput("p1", 30), ProjectInput("p2", 30)]
+    voters, approvals = [], {"p0": [], "p1": [], "p2": []}
+    for group, count in enumerate([40, 35, 25]):
+        for index in range(count):
+            voter = f"g{group}-v{index}"
+            voters.append(voter)
+            approvals[f"p{group}"].append(voter)
+    baseline = run_mes_add1u(voters, projects, approvals, 60)
+    attacked_voters = list(voters)
+    attacked_approvals = {pid: list(ids) for pid, ids in approvals.items()}
+    for index in range(11):
+        voter = f"attacker-new-id-{index}"
+        attacked_voters.append(voter)
+        attacked_approvals["p2"].append(voter)
+    attacked = run_mes_add1u(attacked_voters, projects, attacked_approvals, 60)
+    assert baseline.selected_project_ids == ["p0", "p1"]
+    assert attacked.selected_project_ids == ["p0", "p2"]
+    assert attacked.total_cost == baseline.total_cost == 60
 
