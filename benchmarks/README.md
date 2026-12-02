@@ -81,3 +81,8 @@ Die Streuung der Reichweite zwischen den 18 bekannten Warschauer Stadtteilen wir
 ## Kleine Minderheiten
 
 28 synthetische Szenarien untersuchen Minderheitenanteile von 1–40 %, Projektfragmentierung, höhere Kosten und Cross-Support. Bericht: [minority_group_scenarios.md](minority_group_scenarios.md); Ergebnisse: [CSV](minority_group_scenarios.csv); Runner: [minority_group_scenarios.py](../backend/scripts/minority_group_scenarios.py).
+
+
+## Territoriale Mindestquote als separate Variante
+
+Eine illustrative Mindestregel je Bezirk wird gegen die unveränderte MES+ADD1U-Auswahl verglichen. Der Bericht zeigt Reichweiten- und Kantenabdeckungs-Trade-offs: [territorial_quota_scenarios.md](territorial_quota_scenarios.md); [Ergebnis-CSV](territorial_quota_scenarios.csv); [Runner](../backend/scripts/territorial_quota_scenarios.py). Die Quote ist ausdrücklich nicht Teil des MES+ADD1U-Kerns.
