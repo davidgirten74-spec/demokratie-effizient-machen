@@ -80,3 +80,14 @@ Lokaler Testlauf: **17 bestanden**. Remote-HEAD wurde aktualisiert; eine vollst�
 Audit-Ergebnis und Snapshot enthalten jetzt Engine-/Compiler-/Runtime-Metadaten sowie Budget, Währung, Eingabereihenfolge und Tie-Breaking-Regel. Lokale API-Tests prüfen die Felder; die Live-Abnahme bleibt separat offen.
 
 **Aktueller dokumentierter Stand: 191 / 1.000 Punkte.**
+
+
+## Sicherheits- und Manipulationsprüfung
+
+**DE-021 – Strategische Zusatzstimmen simulieren: abgeschlossen (9 Punkte).**
+
+Synthetischer Angriff: 100 Ausgangsstimmen, drei Projektgruppen (40/35/25), Budget 60. Elf zusätzliche künstliche Kennungen für die kleinste Gruppe ändern die Auswahl von p0+p1 auf p0+p2. Die Mittelverwendung bleibt 100 %. Daraus folgt ein zwingender Pilot-Blocker: Identitäts-/Teilnahmeprüfung und Einmalteilnahme müssen vor realem Einsatz umgesetzt werden, ohne das Stimmgeheimnis aufzuheben.
+
+**DE-020 – Unabhängige Code- und Matheprüfung: in Arbeit, nicht gutgeschrieben.** Ein reproduzierbarer Differentialtest stimmt in 100/100 Zufallsfällen mit der archivierten JavaScript-Referenz überein (C++ und NumPy). Eine externe qualifizierte Prüfung steht noch aus.
+
+**Aktueller dokumentierter Stand: 200 / 1.000 Punkte.**
