@@ -110,6 +110,8 @@ def _validate(voter_ids, projects, approvals, budget):
         raise ValueError("Budget must be a positive integer currency unit.")
     if not voter_ids or any(not isinstance(v, str) or not v for v in voter_ids):
         raise ValueError("At least one non-empty voter ID is required.")
+    if not projects:
+        raise ValueError("At least one project is required.")
     if len(voter_ids) != len(set(voter_ids)):
         raise ValueError("Voter IDs must be unique.")
     ids = [p.project_id for p in projects]
