@@ -1,0 +1,247 @@
+{
+  "schema_version": "1.0",
+  "description": "Versioned synthetic adversarial fixtures for MES+ADD1U. Full ballot profiles remain reproducible in the linked regression tests and scenario runners.",
+  "disclaimer": "Synthetic threat-model data only; not evidence of real-world manipulation or voter behaviour.",
+  "scenarios": [
+    {
+      "id": "sybil_identity_inflation",
+      "runner": "backend/scripts/strategic_manipulation_scenarios.py",
+      "regression_test": "test_sybil_ballots_can_change_allocation_without_identity_layer",
+      "budget": 60,
+      "voters_baseline": 100,
+      "projects": [
+        [
+          "p0",
+          30
+        ],
+        [
+          "p1",
+          30
+        ],
+        [
+          "p2",
+          30
+        ]
+      ],
+      "manipulation": "Add 11 distinct fake voter identifiers approving p2.",
+      "expected_baseline": [
+        "p0",
+        "p1"
+      ],
+      "expected_manipulated": [
+        "p0",
+        "p2"
+      ]
+    },
+    {
+      "id": "approval_selective_withholding",
+      "runner": "backend/scripts/approval_strategy_scenarios.py",
+      "regression_test": "test_selective_and_overinclusive_approval_strategies_can_change_selection",
+      "budget": 73,
+      "voters_baseline": 40,
+      "projects": [
+        [
+          "p0",
+          19
+        ],
+        [
+          "p1",
+          22
+        ],
+        [
+          "p2",
+          15
+        ],
+        [
+          "p3",
+          34
+        ]
+      ],
+      "manipulation": "Four voters withhold p3 approval.",
+      "expected_baseline": [
+        "p3",
+        "p0",
+        "p2"
+      ],
+      "expected_manipulated": [
+        "p0",
+        "p1",
+        "p2"
+      ]
+    },
+    {
+      "id": "approval_overinclusive_ballots",
+      "runner": "backend/scripts/approval_strategy_scenarios.py",
+      "regression_test": "test_selective_and_overinclusive_approval_strategies_can_change_selection",
+      "budget": 73,
+      "voters_baseline": 40,
+      "projects": [
+        [
+          "p0",
+          19
+        ],
+        [
+          "p1",
+          22
+        ],
+        [
+          "p2",
+          15
+        ],
+        [
+          "p3",
+          34
+        ]
+      ],
+      "manipulation": "Five voters add p1 to their approval ballots.",
+      "expected_baseline": [
+        "p3",
+        "p0",
+        "p2"
+      ],
+      "expected_manipulated": [
+        "p1",
+        "p0",
+        "p2"
+      ]
+    },
+    {
+      "id": "coordinated_existing_voter_coalition",
+      "runner": "backend/scripts/coalition_block_scenarios.py",
+      "regression_test": "test_coordinated_existing_voter_coalition_can_change_selected_projects",
+      "budget": 60,
+      "voters_baseline": 100,
+      "projects": [
+        [
+          "p0",
+          30
+        ],
+        [
+          "p1",
+          30
+        ],
+        [
+          "p2",
+          30
+        ]
+      ],
+      "manipulation": "Six existing voters move approval from p1 to p2; no extra identities.",
+      "expected_baseline": [
+        "p0",
+        "p1"
+      ],
+      "expected_manipulated": [
+        "p0",
+        "p2"
+      ]
+    },
+    {
+      "id": "project_splitting",
+      "runner": "backend/scripts/project_splitting_scenario.py",
+      "regression_test": "test_splitting_one_project_into_two_subprojects_can_change_selection",
+      "budget": 90,
+      "voters_baseline": 30,
+      "projects": [
+        [
+          "p0",
+          23
+        ],
+        [
+          "p1",
+          26
+        ],
+        [
+          "p2",
+          27
+        ],
+        [
+          "p3",
+          32
+        ]
+      ],
+      "manipulation": "Split p1 (cost 26) into p1a and p1b (cost 13 each), preserving supporters.",
+      "expected_baseline": [
+        "p0",
+        "p3",
+        "p2"
+      ],
+      "expected_manipulated": [
+        "p0",
+        "p3",
+        "p1a",
+        "p1b"
+      ]
+    },
+    {
+      "id": "project_merging",
+      "runner": "backend/scripts/project_merging_scenario.py",
+      "regression_test": "test_merging_two_projects_changes_selection_when_supporters_are_unioned",
+      "budget": 45,
+      "voters_baseline": 35,
+      "projects": [
+        [
+          "p0",
+          14
+        ],
+        [
+          "p1",
+          17
+        ],
+        [
+          "p2",
+          10
+        ],
+        [
+          "p3",
+          10
+        ]
+      ],
+      "manipulation": "Merge p0 and p1 into one project with summed cost and unioned supporters.",
+      "expected_baseline": [
+        "p1",
+        "p3",
+        "p2"
+      ],
+      "expected_manipulated": [
+        "p3",
+        "p0+p1"
+      ]
+    },
+    {
+      "id": "cost_estimation_sensitivity",
+      "runner": "backend/scripts/cost_estimation_sensitivity.py",
+      "regression_test": "test_small_project_cost_estimation_change_can_change_selection",
+      "budget": 90,
+      "voters_baseline": 30,
+      "projects": [
+        [
+          "p0",
+          23
+        ],
+        [
+          "p1",
+          22
+        ],
+        [
+          "p2",
+          27
+        ],
+        [
+          "p3",
+          32
+        ]
+      ],
+      "manipulation": "Increase p1 estimated cost by one unit, from 22 to 23.",
+      "expected_baseline": [
+        "p0",
+        "p3",
+        "p1"
+      ],
+      "expected_manipulated": [
+        "p0",
+        "p3",
+        "p2"
+      ]
+    }
+  ]
+}
