@@ -646,3 +646,30 @@ Unabhängige fachliche Review-Kapazität organisieren; parallel die nächsten Fa
 - DE-036 liegt in der zweiten Hälfte der Phase 4 und hat gemäß 75-Punkte-Phasenverteilung **7**, nicht 8 Punkte.
 - Die Fortschrittssumme wurde deshalb von 300 auf **299 / 1.000 Punkte** korrigiert.
 - Die Excel-/CSV-Arbeitsliste stimmt mit dieser Summe überein.
+
+
+## 2026-12-02 – 1.000-Punkte-Plan: DE-037 Vergleich alternativer Budgetverteilungsverfahren
+
+### Rollenreview
+- **Software Engineer:** Alle Baselines verwenden dieselben Projektkosten und Zustimmungsprofile. Zufallsvergleiche erhalten feste Seeds und werden über 100 Wiederholungen gemittelt.
+- **Implementierungsentwickler:** Verglichen werden MES+ADD1U, Greedy nach absoluter Unterstützerzahl, Greedy nach Unterstützer/Kosten, historische Pabulib-Auswahl und zufällige zulässige Projektauswahlen.
+- **Produktentwickler:** Kein Verfahren ist auf allen Kennzahlen überlegen. Die Auswahl der Kennzahl ist eine politische Zielentscheidung; Reichweite, Kantenabdeckung, Projektzahl und Fairness dürfen nicht vermischt werden.
+
+### Ergebnisse
+- MES+ADD1U erreicht in allen drei Datensätzen höhere Reichweite als absolute Support-Greedy und die historische Auswahl.
+- Greedy nach Unterstützer/Kosten wählt deutlich mehr Projekte und erzielt teils höhere Kantenabdeckung; in Warszawa 2023 ist seine Reichweite jedoch niedriger als bei MES+ADD1U.
+- Zufallsauswahlen liegen im Mittel bei deutlich geringerer Reichweite und Kantenabdeckung trotz nahezu vollständiger Budgetnutzung.
+- Die historische Pabulib-Auswahl ist kein Ground Truth und kein Accuracy-Maß.
+
+### Umsetzung und Prüfung
+- Neu: `backend/scripts/compare_budget_allocation_methods.py`.
+- Neu: `backend/tests/test_budget_method_comparison.py`.
+- Neu: `benchmarks/budget_method_comparison.md` und `budget_method_comparison_summary.csv`.
+- Lokale Testsuite: **50 bestanden**.
+- Die Baselines sind bewusst einfach und transparent, aber keine normativ neutralen Alternativen.
+
+### 1.000-Punkte-Plan
+- **DE-037 – Budgetverteilung gegen alternative Verfahren vergleichen:** abgeschlossen, **7 Punkte**.
+- Dokumentierter Planfortschritt: **306 / 1.000 Punkte**.
+- Nächster Arbeitsschritt: **DE-038 – Verteilungswirkungen verständlich visualisieren**.
+- DE-030 bleibt bis zur unabhängigen fachlichen Freigabe offen.
