@@ -283,3 +283,29 @@ MES+ADD1U wird erst nach Schließen des Abstimmungsprozesses auf dem eingefroren
 - Dokumentierter Planfortschritt: **218 / 1.000 Punkte**.
 - DE-020 bleibt offen bis zur externen unabhängigen Prüfung; 100/100 Referenz-Differentialfälle sind reproduzierbar dokumentiert.
 - Nächster Punkt: DE-024 – Projektaufspaltung untersuchen.
+
+
+## 2026-12-02 – 1.000-Punkte-Plan: Projektaufspaltung (DE-024)
+
+### Rollenreview
+- **Software Engineer:** Projekt-IDs und Kosten sind für den Algorithmus eigenständige Vorhaben. Ohne fachliche Gruppierung können künstlich zerlegte Teilprojekte die Verteilungsentscheidung verändern.
+- **Implementierungsentwickler:** Ein reproduzierbarer Fall mit 30 Stimmen, vier Projekten und Budget 90 vergleicht ein Projekt p1 (Kosten 26) mit zwei Teilprojekten (je 13), die dieselben sechs Zustimmungen erhalten.
+- **Produktentwickler:** Die Kommune braucht Moderationsregeln, um Dubletten, zusammenhängende Vorhaben und echte unabhängig umsetzbare Teilprojekte zu unterscheiden. Der Algorithmus soll diese politische/administrative Einordnung nicht selbst treffen.
+
+### Ergebnis
+- Ursprüngliche Projekte: Auswahl p0, p3, p2; Kosten 82.
+- Nach Aufteilung von p1: Auswahl p0, p3, p1a, p1b; Kosten 81.
+- Die Aufspaltung verdrängt p2 und bringt beide Teilprojekte in die Auswahl.
+- Synthetischer Sensitivitätstest, kein Beweis, dass jede Aufspaltung vorteilhaft ist.
+
+### Artefakte und Prüfung
+- `backend/scripts/project_splitting_scenario.py`
+- `benchmarks/project_splitting_scenarios.md`
+- `benchmarks/project_splitting_results.csv`
+- Regressionstest ergänzt.
+- Lokaler Testlauf: **22 bestanden**.
+
+### 1.000-Punkte-Plan
+- **DE-024 – Projektaufspaltung untersuchen:** abgeschlossen, **9 Punkte**.
+- Dokumentierter Planfortschritt: **227 / 1.000 Punkte**.
+- Nächster Punkt: DE-025 – Projektzusammenlegung untersuchen.
