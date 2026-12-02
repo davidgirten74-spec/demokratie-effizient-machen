@@ -1,0 +1,56 @@
+# 1.000-Punkte-Fertigstellungsplan
+
+Verbindliche Roadmap für den Demonstrator und die Vorbereitung eines kommunalen Piloten. Die vollständige Aufgabenliste mit 160 Arbeitspaketen, individuellen Abnahmekriterien und Status liegt zusätzlich in der herunterladbaren Excel-/CSV-Arbeitsmappe des Projektarbeitsbereichs.
+
+## Fortschritt
+
+- Gesamt: **1.000 Punkte**
+- Dokumentiert erledigt: **167 Punkte**
+- Offen: **833 Punkte**
+- Erledigt bedeutet: Ergebnis vorhanden und Abnahmekriterium nachweislich erfüllt. Ein lokaler Test ist nicht automatisch eine Live-Abnahme.
+- Arbeitsgrundlage: **MES+ADD1U**. Ein Algorithmuswechsel erfordert einen dokumentierten Beschluss und erneute Vergleichstests.
+
+## Phasen und Gewichtung
+
+| Phase | Bereich | Punkte |
+|---|---|---:|
+| 01 | Bestand, Zielbild und Reproduzierbarkeit | 45 |
+| 02 | MES+ADD1U: Referenztreue und Korrektheit | 80 |
+| 03 | Robustheit, Manipulation und strategisches Verhalten | 85 |
+| 04 | Verteilung, Fairness und demokratische Wirkung | 75 |
+| 05 | Datenimport, Benchmarks und Vergleichbarkeit | 50 |
+| 06 | Bürgerprozess, Oberfläche und Bedienbarkeit | 75 |
+| 07 | API, Datenmodell und fachliche Integrität | 55 |
+| 08 | Sicherheit, Missbrauchsschutz und technische Härtung | 90 |
+| 09 | Identität, Teilnahmeberechtigung und Stimmgeheimnis | 45 |
+| 10 | Datenschutz, DSGVO und Daten-Governance | 60 |
+| 11 | Barrierefreiheit, Sprache und Inklusion | 40 |
+| 12 | Persistenz, Zuverlässigkeit und Wiederherstellung | 70 |
+| 13 | Deployment, Monitoring und technischer Betrieb | 55 |
+| 14 | Transparenz, Audit und Rechenschaft | 55 |
+| 15 | Recht, Governance und kommunaler Pilot | 80 |
+| 16 | Release, Dokumentation und öffentliche Vorstellung | 40 |
+| **Gesamt** | | **1.000** |
+
+## Abnahmeregeln
+
+1. Punkte werden nur nach erfülltem Abnahmekriterium und dokumentiertem Nachweis gutgeschrieben.
+2. Synthetische `SIM-`-Stimmen bleiben strikt von manuellen Teststimmen getrennt.
+3. Benchmark-Ergebnisse sind keine normative Fairness- oder Genauigkeitsgarantie.
+4. Keine echten Bürgerentscheide oder verbindlichen Abstimmungen, bevor Identität, Einmalteilnahme, Stimmgeheimnis, Datenschutz, Sicherheit, Barrierefreiheit und rechtliche Freigabe abgeschlossen sind.
+5. Die nächsten Aufgaben werden nach Abhängigkeiten, Risiko und Nutzen ausgewählt.
+
+## Aktueller Arbeitsschritt
+
+**DE-026 – Randfälle für leere und triviale Eingaben prüfen: abgeschlossen (8 Punkte).**
+
+Ergänzt wurden Validierung und Regressionstests für:
+- leeres Projektportfolio (wird abgewiesen),
+- leeren Stimmzettelsatz (wird abgewiesen),
+- Nullbudget (wird abgewiesen),
+- keine Zustimmungs-Kanten (Reichweite und Kantenabdeckung bleiben null; bezahlbare Projekte werden als utilitaristische Ergänzung ausgewiesen),
+- alle Projekte oberhalb des Budgets (leere Auswahl, vollständiges Restbudget).
+
+Lokaler Testlauf: **17 bestanden**. Remote-HEAD wurde aktualisiert; eine vollständige Remote-CI-/Live-Abnahme steht noch aus.
+
+**Nächster Arbeitspunkt:** DE-027 – Gleichstände deterministisch behandeln.
