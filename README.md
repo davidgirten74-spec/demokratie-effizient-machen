@@ -65,3 +65,6 @@ Neue Neuberechnungen auf drei Pabulib-Originaldatensätzen: [`benchmarks/README.
 
 
 Weiterführend: [Vergleich der MES+ADD1U-Auswahl mit den historischen Pabulib-Markierungen](benchmarks/selection_comparison.md).
+
+
+Stadtteilbezogene Reichweitenanalyse für Warszawa: [Analyse](benchmarks/neighborhood_reach.md) und [CSV](benchmarks/neighborhood_reach_2026-12-02.csv).
