@@ -73,3 +73,10 @@ Lokaler Testlauf: **17 bestanden**. Remote-HEAD wurde aktualisiert; eine vollst�
 - Grenzen und Reproduktionsbefehl sind dokumentiert.
 
 **Aktueller dokumentierter Stand: 183 / 1.000 Punkte.**
+
+
+**DE-019 – Algorithmusversion und Parameter protokollieren: abgeschlossen (8 Punkte).**
+
+Audit-Ergebnis und Snapshot enthalten jetzt Engine-/Compiler-/Runtime-Metadaten sowie Budget, Währung, Eingabereihenfolge und Tie-Breaking-Regel. Lokale API-Tests prüfen die Felder; die Live-Abnahme bleibt separat offen.
+
+**Aktueller dokumentierter Stand: 191 / 1.000 Punkte.**
