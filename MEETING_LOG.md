@@ -613,3 +613,29 @@ Unabhängige fachliche Review-Kapazität organisieren; parallel die nächsten Fa
 - Dokumentierter Planfortschritt: **292 / 1.000 Punkte**.
 - Nächster Arbeitsschritt: **DE-036 – Territoriale Quoten als getrennte Variante modellieren**.
 - DE-030 bleibt bis zur unabhängigen fachlichen Freigabe offen.
+
+
+## 2026-12-02 – 1.000-Punkte-Plan: DE-036 territoriale Mindestquote als separate Variante
+
+### Rollenreview
+- **Software Engineer:** Die territoriale Regel wird als separate Post-Processing-Variante implementiert. Der MES+ADD1U-Kern bleibt unverändert.
+- **Implementierungsentwickler:** Vier synthetische Verteilungen vergleichen Baseline und eine Regel, die zunächst ein höchstunterstütztes Projekt je Bezirk innerhalb eines Drittels des Budgets sichert und danach mit der MES+ADD1U-Auswahlreihenfolge auffüllt.
+- **Produktentwickler:** Die Regel verbessert in ungleich verteilten Szenarien die Reichweite des kleinsten Bezirks, kann aber weniger Zustimmungs-Kanten abdecken. Das ist eine politische Abwägung und keine rein technische Optimierung.
+
+### Ergebnisse
+- Im Szenario 70/20/10 steigt die Gesamt-Reichweite von 72 % auf 80 %; der kleinste Bezirk C steigt von 0 % auf 80 %.
+- Gleichzeitig fällt die Kantenabdeckung von 71,33 % auf 53,33 %.
+- Bei 34/33/33 wählt die Baseline bereits ein Projekt je Bezirk; die Mindestregel verändert die Auswahl nicht.
+- Gleiches Budgetdrittel ist nur eine illustrative Regel, keine Empfehlung.
+
+### Umsetzung und Prüfung
+- Neu: `backend/scripts/territorial_quota_scenarios.py`.
+- Neu: `backend/tests/test_territorial_quota_scenarios.py`.
+- Neu: `benchmarks/territorial_quota_scenarios.md` und `territorial_quota_scenarios.csv`.
+- Lokale Testsuite: **47 bestanden**.
+
+### 1.000-Punkte-Plan
+- **DE-036 – Territoriale Quoten als getrennte Variante modellieren:** abgeschlossen, **8 Punkte**.
+- Dokumentierter Planfortschritt: **300 / 1.000 Punkte**.
+- Nächster Arbeitsschritt: **DE-037 – Budgetverteilung gegen alternative Verfahren vergleichen**.
+- DE-030 bleibt bis zur unabhängigen fachlichen Freigabe offen.
