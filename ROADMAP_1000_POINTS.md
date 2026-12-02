@@ -105,3 +105,10 @@ Ein synthetisches Profil zeigt, dass selektives Zurückhalten von vier Zustimmun
 Ein synthetischer 100-Stimmen-Test zeigt, dass eine koordinierte Verschiebung von nur sechs Zustimmungen (6 % des Elektorats) die Auswahl von p0+p1 auf p0+p2 ändert. Das Ergebnis ist als Sensitivität, nicht als realer Manipulationsnachweis zu verstehen.
 
 **Aktueller dokumentierter Stand: 218 / 1.000 Punkte.**
+
+
+**DE-024 – Projektaufspaltung untersuchen: abgeschlossen (9 Punkte).**
+
+Ein synthetischer Fall zeigt, dass das Aufteilen eines Projekts (26) in zwei gleich unterstützte Teilprojekte (13 + 13) die Auswahl von p0+p3+p2 auf p0+p3+p1a+p1b ändern kann. Bericht, Runner, CSV und Regressionstest sind abgelegt.
+
+**Aktueller dokumentierter Stand: 227 / 1.000 Punkte.**
