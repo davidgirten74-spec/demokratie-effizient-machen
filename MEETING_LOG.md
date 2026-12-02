@@ -309,3 +309,29 @@ MES+ADD1U wird erst nach Schließen des Abstimmungsprozesses auf dem eingefroren
 - **DE-024 – Projektaufspaltung untersuchen:** abgeschlossen, **9 Punkte**.
 - Dokumentierter Planfortschritt: **227 / 1.000 Punkte**.
 - Nächster Punkt: DE-025 – Projektzusammenlegung untersuchen.
+
+
+## 2026-12-02 – 1.000-Punkte-Plan: Projektzusammenlegung (DE-025)
+
+### Rollenreview
+- **Software Engineer:** Das Zusammenführen zweier Projekte ändert sowohl Kosten als auch die Menge der zustimmenden Personen. Es ist daher nicht nur eine UI-Kosmetik, sondern verändert den Algorithmusinput.
+- **Implementierungsentwickler:** Synthetischer Vergleich mit 35 Stimmen, Budget 45 und zwei getrennten Projekten (Kosten 14 und 17) gegenüber einem gemeinsamen Projekt (Kosten 31, Unterstützervereinigung).
+- **Produktentwickler:** Die Verwaltung muss nachvollziehbare Kriterien für Zusammenlegung veröffentlichen und Änderungen vor Abstimmungsbeginn transparent machen.
+
+### Ergebnis
+- Getrennt: Auswahl p1, p3, p2; Kosten 37; Restbudget 8.
+- Zusammengeführt: Auswahl p3, p0+p1; Kosten 41; Restbudget 4.
+- Die Zusammenlegung ändert die Auswahl und erhöht die Gesamtkosten der ausgewählten Projekte.
+- Nur tatsächlich zusammenhängende, nicht unabhängig umsetzbare Vorhaben sollten zusammengelegt werden; Moderationsentscheidung dokumentieren.
+
+### Artefakte und Prüfung
+- `backend/scripts/project_merging_scenario.py`
+- `benchmarks/project_merging_scenarios.md`
+- `benchmarks/project_merging_results.csv`
+- Regressionstest ergänzt.
+- Lokaler Testlauf: **23 bestanden**.
+
+### 1.000-Punkte-Plan
+- **DE-025 – Projektzusammenlegung untersuchen:** abgeschlossen, **9 Punkte**.
+- Dokumentierter Planfortschritt: **236 / 1.000 Punkte**.
+- Nächster Punkt: DE-026 – Kostenmanipulation und Kostenschätzung testen.
