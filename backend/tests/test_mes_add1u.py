@@ -187,4 +187,23 @@ def test_splitting_one_project_into_two_subprojects_can_change_selection():
     assert baseline.selected_project_ids==["p0","p3","p2"]
     assert split_result.selected_project_ids==["p0","p3","p1a","p1b"]
     assert baseline.total_cost==82 and split_result.total_cost==81
+def test_merging_two_projects_changes_selection_when_supporters_are_unioned():
+    ballots={"v0":["p0"],"v1":["p1","p3"],"v2":["p2","p3"],"v3":["p0","p3"],"v4":["p2"],
+    "v5":["p1"],"v6":[],"v7":["p1"],"v8":["p3"],"v9":["p3"],"v10":["p1"],
+    "v11":["p1","p2"],"v12":["p0","p3"],"v13":["p2"],"v14":["p1"],
+    "v15":["p0","p3"],"v16":["p0","p2"],"v17":["p1","p3"],"v18":["p1","p3"],
+    "v19":["p2"],"v20":["p1"],"v21":["p1"],"v22":["p0","p1","p2"],"v23":["p1"],
+    "v24":[],"v25":[],"v26":["p0"],"v27":["p1","p3"],"v28":[],"v29":[],
+    "v30":["p1","p3"],"v31":["p0","p3"],"v32":["p1","p2"],"v33":[],"v34":[]}
+    voters=list(ballots)
+    separate=[ProjectInput("p0",14),ProjectInput("p1",17),ProjectInput("p2",10),ProjectInput("p3",10)]
+    separate_approvals={p.project_id:[v for v in voters if p.project_id in ballots[v]] for p in separate}
+    before=run_mes_add1u(voters,separate,separate_approvals,45)
+    merged=[ProjectInput("p2",10),ProjectInput("p3",10),ProjectInput("p0+p1",31)]
+    merged_ballots={v:[p for p in ps if p not in ("p0","p1")]+(["p0+p1"] if "p0" in ps or "p1" in ps else []) for v,ps in ballots.items()}
+    merged_approvals={p.project_id:[v for v in voters if p.project_id in merged_ballots[v]] for p in merged}
+    after=run_mes_add1u(voters,merged,merged_approvals,45)
+    assert before.selected_project_ids==["p1","p3","p2"]
+    assert after.selected_project_ids==["p3","p0+p1"]
+    assert before.total_cost==37 and after.total_cost==41
 
