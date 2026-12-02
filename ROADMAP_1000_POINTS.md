@@ -5,8 +5,8 @@ Verbindliche Roadmap für den Demonstrator und die Vorbereitung eines kommunalen
 ## Fortschritt
 
 - Gesamt: **1.000 Punkte**
-- Dokumentiert erledigt: **268 Punkte**
-- Offen: **732 Punkte**
+- Dokumentiert erledigt: **276 Punkte**
+- Offen: **724 Punkte**
 - Erledigt bedeutet: Ergebnis vorhanden und Abnahmekriterium nachweislich erfüllt. Ein lokaler Test ist nicht automatisch eine Live-Abnahme.
 - Arbeitsgrundlage: **MES+ADD1U**. Ein Algorithmuswechsel erfordert einen dokumentierten Beschluss und erneute Vergleichstests.
 
@@ -42,7 +42,7 @@ Verbindliche Roadmap für den Demonstrator und die Vorbereitung eines kommunalen
 
 ## Aktueller Arbeitsschritt
 
-**DE-030 – Robustheitsbericht fachlich freigeben.** Der interne Berichtsentwurf ist erstellt; unabhängige fachliche Freigabe und DE-020 bleiben offen. Parallel geht es mit DE-033 zur Prüfung der Stadtteil- und Sozialraumzuordnungen weiter.
+**DE-030 – Robustheitsbericht fachlich freigeben.** Der interne Berichtsentwurf ist erstellt; unabhängige fachliche Freigabe und DE-020 bleiben offen. Parallel geht es mit DE-034 zur Messung der Reichweitenverteilung zwischen Gruppen weiter.
 
 ## Weitere abgeschlossene Arbeitspakete
 
@@ -183,3 +183,17 @@ Synthetische lokale C++-Benchmarks: 100×5 in 0,0035 s; 1.000×50 in 0,0411 s; 5
 - Bericht: `benchmarks/approval_edge_coverage.md`; Gesamt- und Quartil-CSV sind versioniert.
 
 **Aktueller dokumentierter Stand: 268 / 1.000 Punkte.**
+
+
+**DE-033 – Stadtteil- und Sozialraumdaten prüfen: abgeschlossen (8 Punkte).**
+
+- Neuer Audit-Runner: `backend/scripts/audit_neighborhood_assignments.py`.
+- Warszawa 2021: 95.899 Stimmen, 95.899 eindeutige IDs, 106/106 Projekte, 18 bekannte Stadtteile, 0 unbekannte Projekt-IDs oder Stadtteilnamen.
+- Warszawa 2023: 78.904 Stimmen, 78.904 eindeutige IDs, 138/138 Projekte, 18 bekannte Stadtteile, 0 unbekannte Projekt-IDs oder Stadtteilnamen.
+- Fehlende Stadtteilzuordnung: 618 Stimmen (0,6444 %) in 2021 und 609 (0,7718 %) in 2023; sämtliche fehlenden Zuordnungen stammen aus Online-Stimmzetteln.
+- Fehlende Stadtteile werden als eigene Gruppe ausgewiesen, nicht imputiert und nicht als zufällige Stichprobenlücke behandelt.
+- Gewichtete Reichweite nur über die 18 bekannten Stadtteile: +3,10 Prozentpunkte (2021) und +3,25 Prozentpunkte (2023).
+- Lokale Testsuite: **39 bestanden**.
+- Bericht: `benchmarks/neighborhood_assignment_audit.md`; Audit-CSV und reproduzierbarer Runner sind versioniert.
+
+**Aktueller dokumentierter Stand: 276 / 1.000 Punkte.**
