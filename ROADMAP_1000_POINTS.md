@@ -98,3 +98,10 @@ Synthetischer Angriff: 100 Ausgangsstimmen, drei Projektgruppen (40/35/25), Budg
 Ein synthetisches Profil zeigt, dass selektives Zurückhalten von vier Zustimmungen (10 % der Stimmen) und überinklusive Zustimmung durch fünf Stimmen (12,5 %) jeweils die Projektauswahl verändern können. Die Budgetauslastung fällt im Beispiel von 68/73 auf 56/73. Bericht, CSV, Runner und Regressionstest sind im Repository abgelegt.
 
 **Aktueller dokumentierter Stand: 209 / 1.000 Punkte.**
+
+
+**DE-023 – Koalitions- und Blockverhalten modellieren: abgeschlossen (9 Punkte).**
+
+Ein synthetischer 100-Stimmen-Test zeigt, dass eine koordinierte Verschiebung von nur sechs Zustimmungen (6 % des Elektorats) die Auswahl von p0+p1 auf p0+p2 ändert. Das Ergebnis ist als Sensitivität, nicht als realer Manipulationsnachweis zu verstehen.
+
+**Aktueller dokumentierter Stand: 218 / 1.000 Punkte.**
