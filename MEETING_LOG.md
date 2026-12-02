@@ -198,3 +198,34 @@ MES+ADD1U wird erst nach Schließen des Abstimmungsprozesses auf dem eingefroren
 - **DE-019 – Algorithmusversion und Parameter protokollieren:** abgeschlossen, **8 Punkte**.
 - Dokumentierter Planfortschritt: **191 / 1.000 Punkte**.
 - Nächster Punkt: DE-020 – unabhängige Code- und Matheprüfung abschließen. Dazu wird ein reproduzierbares Prüfpaket aus Spezifikation, Referenzfällen, Differentialtests und Audit-Export vorbereitet.
+
+
+## 2026-12-02 – 1.000-Punkte-Plan: strategische Zusatzstimmen / Sybil-Angriff (DE-021)
+
+### Rollenreview
+- **Software Engineer:** Der Algorithmus nimmt eindeutige `voter_key`-Werte als getrennte Stimmzettel an. Ohne vorgelagerte Identitäts-/Teilnahmeprüfung kann ein Angreifer mehrere Kennungen verwenden.
+- **Implementierungsentwickler:** Synthetisches Angriffsszenario mit 100 Ausgangsstimmen, drei disjunkten Gruppen (40/35/25), drei Projekten zu je 30 und Budget 60 umgesetzt. Ein Sweep von 0 bis 40 zusätzlichen Kennungen wurde berechnet.
+- **Produktentwickler:** Die technische Demo darf nicht als abstimmungssicher dargestellt werden. Identitätsprüfung und Einmalteilnahme sind zwingende Pilot-Blocker; die Identität darf dabei nicht mit dem konkreten Stimmzettel verknüpft werden.
+
+### Ergebnis
+- Ohne Zusatzstimmen: Auswahl **p0 + p1**.
+- Mit **11 zusätzlichen künstlichen Stimmen** für p2: Auswahl wechselt zu **p0 + p2**.
+- Das Budget bleibt in beiden Fällen vollständig ausgeschöpft.
+- Der Test zeigt eine konkrete Integritätslücke der Demo, nicht einen mathematischen Fehler von MES+ADD1U.
+
+### Artefakte und Prüfung
+- `backend/scripts/strategic_manipulation_scenarios.py`
+- `benchmarks/strategic_manipulation.md`
+- `benchmarks/strategic_sybil_sweep.csv`
+- Regressionstest ergänzt: verschiedene neue `voter_key`-Werte können im aktuellen Modell als zusätzliche Stimmen gezählt werden.
+- Lokaler Testlauf: **19 bestanden**.
+
+### Unabhängige Referenzprüfung (DE-020 – in Arbeit)
+- Ein zusätzlicher Runner vergleicht native C++-Engine und NumPy-Fallback gegen die archivierte JavaScript-Referenz.
+- **100/100** deterministisch erzeugte Zufallsfälle stimmen bei Auswahl und Gesamtkosten überein.
+- Das ersetzt keine externe unabhängige Code-/Matheprüfung; DE-020 bleibt offen, bis eine qualifizierte externe Prüfung vorliegt.
+
+### 1.000-Punkte-Plan
+- **DE-021 – Strategische Zusatzstimmen simulieren:** abgeschlossen, **9 Punkte**.
+- Dokumentierter Planfortschritt: **200 / 1.000 Punkte**.
+- Nächster Punkt: DE-022 – Approval-Ballot-Strategien untersuchen (selektive vs. überinklusive Zustimmung).
