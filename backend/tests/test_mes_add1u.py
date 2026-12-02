@@ -126,4 +126,29 @@ def test_sybil_ballots_can_change_allocation_without_identity_layer():
     assert baseline.selected_project_ids == ["p0", "p1"]
     assert attacked.selected_project_ids == ["p0", "p2"]
     assert attacked.total_cost == baseline.total_cost == 60
+def test_selective_and_overinclusive_approval_strategies_can_change_selection():
+    ballots = {
+        "v0":["p0","p1","p3"],"v1":["p1","p3"],"v2":["p2"],"v3":["p1","p3"],
+        "v4":["p0","p1"],"v5":[],"v6":["p2"],"v7":["p0"],"v8":["p0","p3"],
+        "v9":["p0","p2"],"v10":["p2"],"v11":["p1","p2"],"v12":["p0","p3"],
+        "v13":["p2"],"v14":["p0","p1","p2"],"v15":["p2","p3"],"v16":["p1","p3"],
+        "v17":["p0","p1","p2","p3"],"v18":["p3"],"v19":["p1","p2"],"v20":[],
+        "v21":[],"v22":["p3"],"v23":[],"v24":["p0","p3"],"v25":["p0","p2","p3"],
+        "v26":["p0","p2","p3"],"v27":["p0","p1","p3"],"v28":["p0","p1","p3"],
+        "v29":["p0"],"v30":["p0","p1","p3"],"v31":["p0","p2"],"v32":["p2","p3"],
+        "v33":["p0","p1","p3"],"v34":["p2"],"v35":["p1","p3"],"v36":["p1"],
+        "v37":["p1","p3"],"v38":["p0","p3"],"v39":["p0","p2"]}
+    projects = [ProjectInput("p0",19),ProjectInput("p1",22),ProjectInput("p2",15),ProjectInput("p3",34)]
+    def allocate(profile):
+        approvals={p.project_id:[v for v in profile if p.project_id in profile[v]] for p in projects}
+        return run_mes_add1u(list(profile),projects,approvals,73)
+    baseline=allocate(ballots)
+    selective={v:list(ps) for v,ps in ballots.items()}
+    for voter in ("v0","v1","v3","v8"): selective[voter].remove("p3")
+    over={v:list(ps) for v,ps in ballots.items()}
+    for voter in ("v5","v6","v7","v8","v9"):
+        if "p1" not in over[voter]: over[voter].append("p1")
+    assert baseline.selected_project_ids == ["p3","p0","p2"]
+    assert allocate(selective).selected_project_ids == ["p0","p1","p2"]
+    assert allocate(over).selected_project_ids == ["p1","p0","p2"]
 
