@@ -76,3 +76,5 @@ Stadtteilbezogene Reichweitenanalyse für Warszawa: [Analyse](benchmarks/neighbo
 Strategische Mehrfachstimmen-/Sybil-Angriffe: [synthetischer Manipulationsbericht](benchmarks/strategic_manipulation.md) und [Sweep-CSV](benchmarks/strategic_sybil_sweep.csv).
 
 Strategische Approval-Ballot-Varianten: [Bericht](benchmarks/approval_strategy_scenarios.md) und [Ergebnis-CSV](benchmarks/approval_strategy_results.csv).
+
+Koalitions- und Blockverhalten: [Bericht](benchmarks/coalition_block_scenarios.md) und [Sweep-CSV](benchmarks/coalition_block_sweep.csv).
