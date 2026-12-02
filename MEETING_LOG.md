@@ -77,3 +77,12 @@ MES+ADD1U wird erst nach Schließen des Abstimmungsprozesses auf dem eingefroren
 2. Live-Deployment weiter untersuchen: GitHub-App hat Repository-Zugriff, Render ist auf Branch `main` und Auto-Deploy `commit` gestellt, aber nach den Connector-Commits ist kein neuer Build sichtbar.
 3. Ergebnis-Differenzen zur historischen Pabulib-Auswahl anhand der Projektlisten fachlich interpretieren, nicht nur als aggregierte Prozentwerte.
 4. Vor öffentlicher Nutzung Persistenz und Identitäts-/Missbrauchsschutz ergänzen; aktueller Stand bleibt Demo-Prototyp.
+
+
+## 2026-12-02 – Render-Runtimeprüfung
+
+- Render-Deploy `dep-dc88m3mq1p3s73cvu8cg` ist **live** und wurde erfolgreich gebaut.
+- Render-Logs zeigen erfolgreichen App-Start und `GET /` mit HTTP 200.
+- Die Build-/Runtime-Dokumentation von Render bestätigt, dass `g++` im nativen Python-Runtime-Image bereits enthalten ist. Daher ist keine zusätzliche Paketliste erforderlich; die versehentlich ergänzte `apt-packages`-Datei wurde entfernt.
+- Die Web-Ansicht konnte `/health` und `/docs` nicht direkt abrufen. Ein vollständiger HTTP-API-Smoke-Test ist daher noch offen.
+- Das Deployment läuft auf Commit `1608778`; die danach hinzugefügten Benchmark-Dokumentationscommits sind noch nicht als deployed bestätigt.
