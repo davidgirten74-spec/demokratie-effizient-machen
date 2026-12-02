@@ -533,3 +533,30 @@ Unabhängige fachliche Review-Kapazität organisieren; parallel die nächsten Fa
 - Die autoritative Summe aus den Arbeitspaketstatus beträgt **268 / 1.000 Punkte**, nicht 284.
 - Die Excel- und CSV-Arbeitsliste wurde auf denselben Stand gebracht: DE-021 bis DE-029 sowie DE-031 und DE-032 ergänzt; DE-030 bleibt wegen fehlender unabhängiger Freigabe offen.
 - Künftige Fortschrittsmeldungen werden aus den abgeschlossenen Arbeitspaketen und ihren Punktwerten abgeleitet, nicht aus manuell fortgeschriebenen Summen.
+
+
+## 2026-12-02 – 1.000-Punkte-Plan: DE-033 Stadtteilzuordnungen auditieren
+
+### Rollenreview
+- **Software Engineer:** Die Stadtteilspalte muss gegen die erwarteten 18 offiziellen Namen geprüft werden. Fehlende Werte dürfen nicht still imputiert oder in einen Stadtteil hineingezählt werden.
+- **Implementierungsentwickler:** Ein Runner liest die VOTES-Metadaten der Pabulib-Dateien erneut ein, prüft deklarierte und tatsächliche Zeilen, eindeutige Wähler-IDs, unbekannte Projekt-IDs und Stadtteilnamen und berechnet die Reichweite erneut.
+- **Produktentwickler:** Die fehlenden Stadtteilangaben sind vollständig auf Online-Stimmzettel konzentriert. Die Gruppe „ohne Angabe“ darf daher nicht als 19. Stadtteil oder als zufällige Stichprobenlücke interpretiert werden.
+
+### Befunde
+- Warszawa 2021: 95.899/95.899 Stimmen, 106/106 Projekte, 18 bekannte Stadtteile, 0 doppelte Wähler-IDs, 0 unbekannte Projekt-IDs oder Stadtteilnamen.
+- Warszawa 2023: 78.904/78.904 Stimmen, 138/138 Projekte, 18 bekannte Stadtteile, 0 doppelte Wähler-IDs, 0 unbekannte Projekt-IDs oder Stadtteilnamen.
+- Fehlende Zuordnung: 618 (0,6444 %) in 2021 und 609 (0,7718 %) in 2023; sämtliche Fälle aus dem Online-Abstimmungsweg.
+- Gewichtete Reichweite nur für die 18 bekannten Stadtteile: +3,10 pp (2021) und +3,25 pp (2023).
+- Die zuvor berichtete höhere Reichweitenänderung in der Gruppe „ohne Angabe“ wird nicht als räumlicher Fairnessbefund gewertet.
+
+### Umsetzung und Prüfung
+- Neu: `backend/scripts/audit_neighborhood_assignments.py`.
+- Neu: `backend/tests/test_neighborhood_assignment_audit.py`.
+- Neu: `benchmarks/neighborhood_assignment_audit.md` und `neighborhood_assignment_audit.csv`.
+- Lokale Testsuite: **39 bestanden**.
+- Amsterdam West besitzt in diesem Datensatz keine vergleichbare Stadtteilspalte und wurde deshalb nicht in den Stadtteil-Audit aufgenommen.
+
+### 1.000-Punkte-Plan
+- **DE-033 – Stadtteil- und Sozialraumdaten prüfen:** abgeschlossen, **8 Punkte**.
+- Dokumentierter Planfortschritt: **276 / 1.000 Punkte**.
+- Nächster Arbeitsschritt: **DE-034 – Reichweitenverteilung zwischen Gruppen messen**.
