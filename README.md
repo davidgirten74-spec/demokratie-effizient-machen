@@ -57,3 +57,8 @@ PYTHONPATH=. pytest -q
 ## Hosting
 
 Render Free in Frankfurt; Konfiguration siehe `render.yaml`. SQLite auf einem ephemeren Free-Web-Service ist nicht dauerhaft. Für produktionsähnliche Tests wird eine persistente PostgreSQL-Datenbank benötigt. Keine personenbezogenen oder echten Wahl-Daten eingeben.
+
+
+## Benchmarks
+
+Neue Neuberechnungen auf drei Pabulib-Originaldatensätzen: [`benchmarks/README.md`](benchmarks/README.md) und [`benchmarks/mes_add1u_pabulib_benchmarks_2026-12-02.csv`](benchmarks/mes_add1u_pabulib_benchmarks_2026-12-02.csv).
