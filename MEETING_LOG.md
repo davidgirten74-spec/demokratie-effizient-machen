@@ -103,3 +103,13 @@ MES+ADD1U wird erst nach Schließen des Abstimmungsprozesses auf dem eingefroren
 - In allen neun kontrollierten Varianten blieb die ausgewählte Projektmenge identisch zur Baseline; die Gesamtausgaben blieben gleich.
 - Das Ergebnis ist ein begrenzter empirischer Robustheitstest und kein allgemeiner mathematischer Beweis der Reihenfolgeunabhängigkeit.
 - Dokumentation: `benchmarks/selection_comparison.md`.
+
+
+## 2026-12-02 – Stadtteilbezogene Reichweitenanalyse
+
+- Für Warszawa 2021 und 2023 wurde die Reichweite nach 18 Stadtteilen mit vorhandener Zuordnung berechnet und mit den historischen Pabulib-Auswahlmarkierungen verglichen.
+- Gewichteter Reichweitengewinn: +3,10 Prozentpunkte (2021) und +3,25 Prozentpunkte (2023).
+- Die Reichweiten-Spannweite zwischen den Stadtteilen schrumpft leicht: 8,96 auf 7,07 Prozentpunkte (2021) und 12,42 auf 11,25 Prozentpunkte (2023).
+- Białołęka bleibt 2023 der Stadtteil mit niedrigster Reichweite (87,13 %), liegt aber 3,68 Prozentpunkte über der historischen Auswahl.
+- Diese Kennzahl misst nur, ob ein Stimmzettel mindestens ein ausgewähltes Projekt unterstützt; sie misst nicht den realen lokalen Nutzen. Eine territoriale Mindestquote wäre eine eigenständige politische Nebenbedingung und nicht Teil des MES+ADD1U-Kerns.
+- Artefakte: `benchmarks/neighborhood_reach.md`, `benchmarks/neighborhood_reach_2026-12-02.csv`.
