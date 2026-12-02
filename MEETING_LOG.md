@@ -155,3 +155,28 @@ MES+ADD1U wird erst nach Schließen des Abstimmungsprozesses auf dem eingefroren
 - **DE-017 – Gleichstände deterministisch behandeln:** abgeschlossen, **8 Punkte**.
 - Dokumentierter Planfortschritt: **175 / 1.000 Punkte**.
 - Nächster offener Punkt: DE-018 – Eingabereihenfolge systematisch variieren; bestehende Pabulib-Permutationstests sind als Basis vorhanden und müssen als automatisierte, reproduzierbare Regression abgesichert werden.
+
+
+## 2026-12-02 – 1.000-Punkte-Plan: automatisierte Reihenfolge-Perturbation (DE-018)
+
+### Rollenreview
+- **Software Engineer:** Die bisherige Reihenfolge-Robustheit war nur als Ergebnistext festgehalten. Für reproduzierbare Prüfungen wird ein Runner benötigt, der Pabulib-Dateien einliest, Baseline und feste Seed-Perturbationen berechnet und maschinenlesbare Resultate schreibt.
+- **Implementierungsentwickler:** Runner `backend/scripts/benchmark_order_robustness.py` erstellt. Je Datensatz werden Projekt-Reihenfolge mit Seeds 7 und 19 sowie Wähler-/Zustimmungsreihenfolge mit Seeds 31/37 perturbiert.
+- **Produktentwickler:** Bericht unterscheidet ausdrücklich reproduzierbare Stabilität in diesen Datensätzen von einem mathematischen Beweis oder einer allgemeinen Fairnessgarantie.
+
+### Ergebnisse
+- Warszawa 2021: 3/3 Varianten behalten Auswahlmenge und Gesamtkosten.
+- Warszawa 2023: 3/3 Varianten behalten Auswahlmenge und Gesamtkosten.
+- Amsterdam West 2022: 3/3 Varianten behalten Auswahlmenge und Gesamtkosten.
+- Gesamt: **9/9 Varianten bestanden**.
+
+### Artefakte
+- `backend/scripts/benchmark_order_robustness.py`
+- `benchmarks/order_robustness.csv`
+- `benchmarks/order_robustness.md`
+- Ergänzende Verweise in `benchmarks/README.md` und `benchmarks/selection_comparison.md`.
+
+### 1.000-Punkte-Plan
+- **DE-018 – Eingabereihenfolge systematisch variieren:** abgeschlossen, **8 Punkte**.
+- Dokumentierter Planfortschritt: **183 / 1.000 Punkte**.
+- Nächster Punkt: DE-019 – Algorithmusversion und Parameter vollständig protokollieren; Engine-Pfad, Compiler-/Fallback-Nutzung und Eingabeparameter sollen in Auditdaten nachvollziehbar sein.
