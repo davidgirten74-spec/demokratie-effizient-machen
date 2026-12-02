@@ -52,6 +52,11 @@ def test_full_demo_flow_with_bulk_simulation_and_audited_allocation():
     assert calculated.status_code == 200
     result = calculated.json()
     assert result["algorithm_id"] == "MES+ADD1U"
+    assert result["result"]["execution"]["engine"] in {"native_cpp", "numpy_fallback"}
+    assert result["result"]["execution"]["python_version"]
+    assert result["result"]["execution"]["numpy_version"]
+    assert result["result"]["parameters"]["tie_break_rule"] == "stable_input_order"
+    assert result["result"]["parameters"]["money_unit"] == "integer_currency_units"
     assert result["result"]["total_cost"] <= 10000
     assert result["result"]["voters"] == 251
 
