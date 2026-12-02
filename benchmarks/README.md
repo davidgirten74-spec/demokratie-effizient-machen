@@ -28,6 +28,10 @@ Die ursprünglichen Pabulib-Dateien enthalten ein `selected`-Feld aus dem jeweil
 
 Das ist **kein Accuracy-Score**: Es werden unterschiedliche Auswahlverfahren verglichen. MES+ADD1U wählt teils deutlich mehr Projekte aus. Die CSV enthält Precision/Recall/Jaccard nur als Mengenüberlappung, nicht als Qualitätsurteil.
 
+## Reihenfolge-Robustheit
+
+Neun reproduzierbare Perturbationsläufe (zwei Projekt-Reihenfolgen-Permutationen und eine Wähler-/Zustimmungsreihenfolge-Permutation je Datensatz) behielten in allen Fällen die Auswahlmenge und Gesamtausgaben der Baseline bei. Details: [`order_robustness.md`](order_robustness.md), CSV: [`order_robustness.csv`](order_robustness.csv), Runner: [`../backend/scripts/benchmark_order_robustness.py`](../backend/scripts/benchmark_order_robustness.py).
+
 ## Reproduzierbarkeit und Grenzen
 
 - 0 unbekannte Projekt-IDs und 0 doppelte Wähler-IDs in den eingelesenen Stimmzetteln je Datensatz.
