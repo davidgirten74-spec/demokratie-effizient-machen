@@ -1,0 +1,39 @@
+# MES+ADD1U – Pabulib-Benchmarks
+
+Stand: 2026-12-02. Algorithmus: `MES+ADD1U`, Version `peters-mes-js-port-cpp-1.1.0`.
+
+## Datengrundlage
+
+Die Benchmarks wurden neu aus den unveränderten Pabulib-Dateien berechnet:
+
+- `Poland_Warszawa_2021.pb`
+- `Poland_Warszawa_2023.pb`
+- `Netherlands_Amsterdam_2022_West.pb`
+
+## Ergebnisse
+
+| Datensatz | Projekte | Stimmen | Auswahl MES | Utilitaristische Ergänzung | Budgetnutzung | Wählerreichweite | Kantenabdeckung | Laufzeit |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Warszawa 2021 | 106 | 95.899 | 64 | 0 | 99,8466 % | 97,1971 % | 72,6343 % | 5,585 s |
+| Warszawa 2023 | 138 | 78.904 | 65 | 2 | 99,9398 % | 95,5934 % | 58,1518 % | 5,046 s |
+| Amsterdam West 2022 | 62 | 11.519 | 30 | 0 | 98,3560 % | 99,4878 % | 68,6623 % | 0,187 s |
+
+## Vergleich zur historischen Pabulib-Auswahl
+
+Die ursprünglichen Pabulib-Dateien enthalten ein `selected`-Feld aus dem jeweils historischen Auswahlverfahren. Die Überlappung mit MES+ADD1U beträgt:
+
+- Warszawa 2021: 16 von 18 historisch markierten Projekten
+- Warszawa 2023: 20 von 22
+- Amsterdam West 2022: 22 von 24
+
+Das ist **kein Accuracy-Score**: Es werden unterschiedliche Auswahlverfahren verglichen. MES+ADD1U wählt teils deutlich mehr Projekte aus. Die CSV enthält Precision/Recall/Jaccard nur als Mengenüberlappung, nicht als Qualitätsurteil.
+
+## Reproduzierbarkeit und Grenzen
+
+- 0 unbekannte Projekt-IDs und 0 doppelte Wähler-IDs in den eingelesenen Stimmzetteln je Datensatz.
+- Native C++- und Python-Fallback-Ausgabe stimmen auf beiden archivierten Referenz-Fixtures vollständig überein.
+- Lokale Testsuite: 12 bestanden.
+- Laufzeiten sind lokale Messungen und keine Render-/Produktionsmessungen.
+- Die Ergebnisse sind eine algorithmische Neuberechnung historischer Stimmzettel, keine Aussage über die tatsächliche demokratische Legitimität oder die Realisierbarkeit einzelner Projekte.
+
+Die vollständigen Aggregatwerte und ausgewählten Projekt-IDs stehen in `mes_add1u_pabulib_benchmarks_2026-12-02.csv`. Die vollständige Projektliste wird als separater Export im Arbeitsbereich bereitgestellt.
