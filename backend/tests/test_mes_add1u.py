@@ -98,3 +98,12 @@ def test_all_projects_over_budget_returns_empty_selection():
     assert result.budget_left == 10
     assert result.voters_reached == 0
 
+def test_equal_mes_ties_follow_stable_project_order():
+    voters = ["v1"]
+    projects = [ProjectInput("first", 1), ProjectInput("second", 1)]
+    approvals = {"first": ["v1"], "second": ["v1"]}
+    result = run_mes_add1u(voters, projects, approvals, 1)
+    assert result.mes_selected_project_ids == ["first"]
+    reversed_result = run_mes_add1u(voters, list(reversed(projects)), approvals, 1)
+    assert reversed_result.mes_selected_project_ids == ["second"]
+
