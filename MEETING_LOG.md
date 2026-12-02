@@ -388,3 +388,30 @@ MES+ADD1U wird erst nach Schließen des Abstimmungsprozesses auf dem eingefroren
 - **DE-027 – kleine und große Projektportfolios vergleichen:** abgeschlossen, **8 Punkte**.
 - Dokumentierter Planfortschritt: **252 / 1.000 Punkte**.
 - Nächster Punkt: DE-028 – adversariale Testdatensätze aufbauen.
+
+
+## 2026-12-02 – 1.000-Punkte-Plan: DE-028 adversariale Testdatensätze
+
+### Rollenreview
+- **Software Engineer:** Die sechs Manipulationsrunner und zugehörigen Regressionstests lagen verteilt in Scripts und Testcode. Ein zentraler versionierter Katalog verbessert Auffindbarkeit und Nachvollziehbarkeit, ohne synthetische Profile als reale Wahlbeobachtung auszugeben.
+- **Implementierungsentwickler:** Ein JSON-Fixture-Katalog mit Schema-Version, Szenario-ID, Budget, Projektkosten, Manipulationsbeschreibung, erwarteten Baseline-/Angriffsauswahlen sowie Runner-/Testverweisen wurde ergänzt.
+- **Produktentwickler:** Die Szenarien zeigen, dass Verfahrensregeln zu Identität, Projektmoderation und Kostenschätzung neben der Verteilungslogik als eigene Schutzschichten behandelt werden müssen.
+
+### Umsetzung
+- Neu: `backend/tests/fixtures/adversarial_scenarios.json`.
+- Katalog enthält sieben Einträge: Sybil-Identitätsinflation, selektives Zurückhalten, überinklusive Zustimmung, koordinierte Bestandskoalition, Projektaufspaltung, Projektzusammenlegung und Kostenschätzungssensitivität.
+- Regressionstest prüft Schema-Version, Vollständigkeit, eindeutige Szenario-IDs, positive Budgets/Kosten, veränderte erwartete Auswahlen sowie Existenz der referenzierten Runner und Testnamen.
+- Neue Commits:
+  - Fixture-Katalog: `5231b1aa953ee46813921c907c2c91ffedf491eb`
+  - Katalog-Regressionstest: `061b1ae1343d5fe8be4e9e559277462a18e89bdb`
+  - Roadmap-Fortschreibung: `0cc93c6365208a35e35ac90657c02a75ec38d48e`
+
+### Prüfung
+- Lokaler Lauf: `PYTHONPATH=. pytest -q` – **26 bestanden**.
+- Die sechs Szenariogruppen wurden separat in der adversarialen Suite ausgeführt.
+- Einschränkung: Lokale Tests bestätigen nicht automatisch den Remote-CI- oder Render-Live-Stand.
+
+### 1.000-Punkte-Plan
+- **DE-028 – adversariale Testdatensätze aufbauen:** abgeschlossen, **8 Punkte**.
+- Dokumentierter Planfortschritt: **260 / 1.000 Punkte**.
+- Nächster Punkt: **DE-029 – Sensitivitätsanalyse durchführen** (systematische Variation von Stimmenprofilen, Projektkosten und Portfolio-Parametern).
