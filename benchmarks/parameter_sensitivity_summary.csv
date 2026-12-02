@@ -1,0 +1,16 @@
+factor,magnitude_pct,direction,replicates,selection_change_rate_pct,mean_jaccard_overlap,min_jaccard_overlap,mean_budget_utilization_pct,mean_voter_reach_pct,mean_edge_coverage_pct,mean_runtime_seconds
+approval_edges,1,toggle,10,30.0,0.975,0.916667,99.4144,99.46,77.9717,0.00517
+approval_edges,5,toggle,10,80.0,0.933334,0.916667,98.7845,99.48,77.8393,0.005332
+approval_edges,10,toggle,10,70.0,0.925667,0.84,98.3067,99.58,77.2751,0.005084
+project_cost,1,down,10,0.0,1.0,1.0,99.2611,99.4,78.0711,0.004887
+project_cost,1,up,10,100.0,0.916667,0.916667,99.4433,99.0,77.5944,0.005258
+project_cost,5,down,10,0.0,1.0,1.0,97.4689,99.4,78.0711,0.004782
+project_cost,5,up,10,100.0,0.924638,0.916667,98.5955,99.2,76.927,0.004955
+project_cost,10,down,10,10.0,0.995833,0.958333,95.3267,99.4,78.3681,0.004726
+project_cost,10,up,10,100.0,0.94837,0.875,96.0756,99.22,74.6021,0.005025
+total_budget,1,down,10,100.0,0.916667,0.916667,99.8765,99.0,77.5944,0.005273
+total_budget,1,up,10,0.0,1.0,1.0,98.8449,99.4,78.0711,0.004934
+total_budget,5,down,10,100.0,0.956522,0.956522,95.848,99.2,74.5508,0.005024
+total_budget,5,up,10,0.0,1.0,1.0,95.0794,99.4,78.0711,0.005201
+total_budget,10,down,10,100.0,0.913043,0.913043,95.2469,99.0,71.6538,0.004914
+total_budget,10,up,10,100.0,0.958333,0.958333,98.0707,99.4,81.4815,0.005115
