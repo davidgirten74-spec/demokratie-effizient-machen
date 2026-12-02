@@ -415,3 +415,35 @@ MES+ADD1U wird erst nach Schließen des Abstimmungsprozesses auf dem eingefroren
 - **DE-028 – adversariale Testdatensätze aufbauen:** abgeschlossen, **8 Punkte**.
 - Dokumentierter Planfortschritt: **260 / 1.000 Punkte**.
 - Nächster Punkt: **DE-029 – Sensitivitätsanalyse durchführen** (systematische Variation von Stimmenprofilen, Projektkosten und Portfolio-Parametern).
+
+
+## 2026-12-02 – 1.000-Punkte-Plan: DE-029 systematische Sensitivitätsanalyse
+
+### Rollenreview
+- **Software Engineer:** Eine deterministische, reproduzierbare Sensitivitätsanalyse ergänzt die Einzelbeispiele. Feste Seeds und separate Faktoren verhindern, dass zufällige Änderungen unbemerkt vermischt werden.
+- **Implementierungsentwickler:** Ein Runner variiert Projektkostenschätzungen, Zustimmungskanten und Gesamtbudget unabhängig voneinander und misst Auswahlüberlappung (Jaccard), Auswahländerungsrate, Budgetnutzung, Reichweite, Kantenabdeckung und Laufzeit.
+- **Produktentwickler:** Die Ergebnisse zeigen, wie kleine Änderungen bei Kostenschätzung oder verfügbarem Budget die Auswahl beeinflussen können. Die Befunde sind ein Anlass für transparente Kostenprüfung und Szenarioerklärungen, nicht für eine automatische Fairnessbehauptung.
+
+### Umsetzung
+- Neu: `backend/scripts/parameter_sensitivity_analysis.py`.
+- Neu: `backend/tests/test_sensitivity_analysis.py` mit Reproduzierbarkeits- und Jaccard-Tests.
+- Neu: `benchmarks/parameter_sensitivity.md` und `benchmarks/parameter_sensitivity_summary.csv`.
+- Benchmark-Index `benchmarks/README.md` ergänzt.
+- Synthetisches Profil: 500 Stimmzettel, 30 Projekte, Budget 9.000, Seed 20261202.
+- 150 Läufe: 10 Replikate je Kosten-, Zustimmungskanten- und Budgetvariation.
+
+### Befunde
+- Kostensteigerungen um 1/5/10 % änderten die Auswahl in 100 % der Replikate; Kostensenkungen um 1/5 % in 0 %, um 10 % in 10 %.
+- Eine Budgetsenkung um 1/5/10 % änderte die Auswahl in 100 % der Replikate; Budgeterhöhungen um 1/5 % in 0 %, um 10 % in 100 %.
+- Zustimmungskanten-Perturbationen ergaben Auswahländerungsraten von 30 % (1 %), 80 % (5 %) und 70 % (10 %). Die nicht monotone Folge ist für endliche diskrete Szenarien möglich und keine allgemeine Gesetzmäßigkeit.
+- Ein zweiter Lauf mit demselben Seed reproduzierte alle Kennzahlen und Auswahlwerte exakt; nur Laufzeitwerte variierten erwartungsgemäß.
+
+### Prüfung
+- `PYTHONPATH=. pytest -q`: **28 bestanden** (lokaler Arbeitsstand).
+- 150 Sensitivitätsläufe erfolgreich.
+- Remote-CI und Render-Live-Test sind damit nicht automatisch bestätigt.
+
+### 1.000-Punkte-Plan
+- **DE-029 – Sensitivitätsanalyse durchführen:** abgeschlossen, **8 Punkte**.
+- Dokumentierter Planfortschritt: **268 / 1.000 Punkte**.
+- Nächster Punkt: **DE-030 – Robustheitsbericht fachlich freigeben**.
