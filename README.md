@@ -34,6 +34,8 @@ Dies ist eine technische Demo, **kein Wahl- oder Bürgerentscheid-System**. Es g
 
 Die Engine ist als versionierter Adapter implementiert (`MES+ADD1U`). Sie nutzt einen nativen C++-Port der archivierten JavaScript-Referenz, wenn ein C++-Compiler verfügbar ist, und einen vektorisierten NumPy-Fallback für bis zu 2.500 Stimmen. Für größere Stimmensätze ist ein C++-Compiler erforderlich. Eingaben verwenden ganzzahlige Währungseinheiten; Nachkommabeträge werden beim Anlegen abgewiesen.
 
+Gleichstände bei identischen MES-Scores und bei identischer Zustimmungszahl in der utilitaristischen Ergänzung werden stabil anhand der eingefrorenen Projekt-Reihenfolge aufgelöst. Die Reihenfolge ist Teil des Audit-Snapshots und macht die Auswahl reproduzierbar. Diese Regel entspricht der stabilen Sortierung der Referenzimplementierung; sie ist keine zusätzliche Fairnessregel.
+
 Referenz: https://gist.github.com/DominikPeters/5eb217aced7e4355ed1745c7f38eb206
 
 ## Lokal starten
