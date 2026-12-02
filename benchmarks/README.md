@@ -56,3 +56,8 @@ Ein synthetisches Profil mit 500 Stimmzetteln und 30 Projekten wurde mit 10 fest
 ## Integrierte Robustheitsbewertung
 
 Die Einzelbefunde zu Reihenfolge, strategischer Stimmabgabe, Koalitionen, Projektdefinitionen, Kostenschätzungen und Sensitivität sind in einem internen Review-Entwurf zusammengeführt: [robustness_assessment.md](robustness_assessment.md). Der Bericht trennt Reproduzierbarkeit von Manipulationsresistenz und dokumentiert die offenen Pilot-Blocker. Eine unabhängige externe Freigabe steht ausdrücklich noch aus.
+
+
+## Definition und Prüfung der Beteiligungsmetriken
+
+Wählerreichweite und Zustimmungs-Kantenabdeckung sind getrennte Kennzahlen. Ihre Formeln, ein handprüfbares Beispiel und die unabhängigen Regressionstests sind dokumentiert in [participation_metrics.md](participation_metrics.md).
