@@ -114,7 +114,7 @@ MES+ADD1U wird erst nach Schließen des Abstimmungsprozesses auf dem eingefroren
 - Diese Kennzahl misst nur, ob ein Stimmzettel mindestens ein ausgewähltes Projekt unterstützt; sie misst nicht den realen lokalen Nutzen. Eine territoriale Mindestquote wäre eine eigenständige politische Nebenbedingung und nicht Teil des MES+ADD1U-Kerns.
 - Artefakte: `benchmarks/neighborhood_reach.md`, `benchmarks/neighborhood_reach_2026-12-02.csv`.
 
-## 2026-12-02 – 1.000-Punkte-Plan: MES+ADD1U-Randfälle (DE-026)
+## 2026-12-02 – 1.000-Punkte-Plan: MES+ADD1U-Randfälle (DE-016)
 
 ### Rollenreview
 - **Software Engineer:** Leere Projektportfolios müssen vor dem nativen Engine-Aufruf abgewiesen werden. Ein formal gültiger Lauf ohne Projekte wäre fachlich irreführend und kann je nach Engine-Pfad unterschiedliche Fehlerbilder erzeugen.
@@ -131,7 +131,27 @@ MES+ADD1U wird erst nach Schließen des Abstimmungsprozesses auf dem eingefroren
 - Die Remote-Commits wurden geschrieben; eine separate CI-/Render-Ausführung des Remote-HEAD ist noch nicht bestätigt.
 
 ### 1.000-Punkte-Plan
-- Arbeitspaket **DE-026 – Randfälle für leere und triviale Eingaben prüfen** abgeschlossen: **8 Punkte**.
+- Arbeitspaket **DE-016 – Randfälle für leere und triviale Eingaben prüfen** abgeschlossen: **8 Punkte**.
 - Dokumentierter Planfortschritt: **167 / 1.000 Punkte** (vorher 159).
 - Nächster offener Punkt in Phase 2: Gleichstände deterministisch behandeln und durch gezielte Regressionstests absichern.
 
+
+
+## 2026-12-02 – 1.000-Punkte-Plan: deterministische Gleichstände (DE-017)
+
+### Rollenreview
+- **Software Engineer:** Native C++-Engine und Python-Fallback nutzen stabile Sortierung. Bei identischen MES-Scores gewinnt damit das zuerst in der eingefrorenen Prozessreihenfolge stehende Projekt; die utilitaristische Ergänzung nutzt dieselbe stabile Reihenfolgelogik bei gleicher Zustimmungszahl.
+- **Implementierungsentwickler:** Regressionstest mit zwei gleich teuren Projekten und identischem Unterstützerkreis ergänzt. Das Ergebnis kippt nachvollziehbar mit der ausdrücklich geänderten Projekt-Reihenfolge; bei identischem Snapshot bleibt es deterministisch.
+- **Produktentwickler:** Tie-Breaking muss offengelegt werden, weil Projekt-Reihenfolge sonst als unsichtbarer Einfluss auf das Ergebnis wirken könnte. Die Regel wird in der Methodendokumentation erklärt und als Teil des Audit-Snapshots eingefroren.
+
+### Umsetzung und Prüfung
+- Regressionstest in `backend/tests/test_mes_add1u.py` ergänzt.
+- README dokumentiert stabile Tie-Auflösung und grenzt sie ausdrücklich von einer Fairnessregel ab.
+- Lokaler Testlauf: `PYTHONPATH=. pytest -q` → **18 bestanden**.
+- Native C++-Engine und Python-Fallback liefern im gezielten Gleichstandsfall dieselbe Auswahl.
+- Remote-Commits liegen auf `main`; Remote-CI und Live-Abnahme bleiben separat zu verifizieren.
+
+### 1.000-Punkte-Plan
+- **DE-017 – Gleichstände deterministisch behandeln:** abgeschlossen, **8 Punkte**.
+- Dokumentierter Planfortschritt: **175 / 1.000 Punkte**.
+- Nächster offener Punkt: DE-018 – Eingabereihenfolge systematisch variieren; bestehende Pabulib-Permutationstests sind als Basis vorhanden und müssen als automatisierte, reproduzierbare Regression abgesichert werden.
