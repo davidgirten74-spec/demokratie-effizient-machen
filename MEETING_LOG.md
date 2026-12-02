@@ -38,3 +38,42 @@ MES+ADD1U wird erst nach Schließen des Abstimmungsprozesses auf dem eingefroren
 2. Einen isolierten End-to-End-Prozess im Live-Service anlegen, Massensimulation ausführen, schließen, MES+ADD1U rechnen und Audit-Hashes prüfen.
 3. Testfälle auch im Remote-Repository vollständig ausführen; Native Engine im Render-Build verifizieren.
 4. Datenpersistenz prüfen und PostgreSQL-Option für dauerhafte Demo-Daten vorbereiten.
+
+
+## 2026-12-02 – MES+ADD1U-Neuberechnung auf drei Originaldatensätzen
+
+### Rollenreview
+- **Software Engineer:** Die Engine wurde gegen vollständige Pabulib-Datensätze geprüft. Der native C++-Pfad verarbeitet auch die großen Warschauer Datensätze in wenigen Sekunden; kein zusätzlicher Skalierungsengpass reproduzierbar.
+- **Implementierungsentwickler:** Native C++-Engine und NumPy-Fallback liefern für beide archivierten Referenz-Fixtures identische vollständige Resultate. Die gesamte lokale Testsuite besteht weiterhin.
+- **Produktentwickler:** Aggregatwerte und vollständige Projektauswahl müssen getrennt exportiert werden. Der Vergleich mit den Pabulib-Originalmarkierungen ist ein Vergleich mit dem dortigen historischen Auswahlverfahren, kein Genauigkeitsmaß für MES+ADD1U.
+
+### Neu berechnete Originaldatensätze
+| Datensatz | Projekte | Stimmen | MES-Projekte | Utilitaristische Ergänzung | Budget genutzt | Reichweite | Zustimmungs-Kanten abgedeckt | Laufzeit |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Warszawa 2021 | 106 | 95.899 | 64 | 0 | 99,8466 % | 97,1971 % | 72,6343 % | 5,585 s |
+| Warszawa 2023 | 138 | 78.904 | 65 | 2 | 99,9398 % | 95,5934 % | 58,1518 % | 5,046 s |
+| Amsterdam West 2022 | 62 | 11.519 | 30 | 0 | 98,3560 % | 99,4878 % | 68,6623 % | 0,187 s |
+
+### Gegenüberstellung mit den Pabulib-Originalmarkierungen
+- Warszawa 2021: 18 Original-markierte Projekte, davon 16 auch in der MES+ADD1U-Auswahl.
+- Warszawa 2023: 22 Original-markierte Projekte, davon 20 auch in der MES+ADD1U-Auswahl.
+- Amsterdam West 2022: 24 Original-markierte Projekte, davon 22 auch in der MES+ADD1U-Auswahl.
+- Diese Überlappung ist ausdrücklich **kein Accuracy-Score**: Die Pabulib-Markierung dokumentiert die historische Auswahl und nicht die Ausgabe von MES+ADD1U. Die abweichenden Auswahlmengen sind Gegenstand der politischen und algorithmischen Bewertung.
+
+### Integritäts- und Laufzeitprüfung
+- Eingabedateien: die drei unveränderten Pabulib-Originaldateien aus dem Projekt-Datensatzordner.
+- Unbekannte Projekt-IDs in Stimmzetteln: 0 in allen drei Datensätzen.
+- Doppelte Wähler-IDs übersprungen: 0 in allen drei Datensätzen.
+- Native C++- und Python-Fallback-Ausgabe stimmen auf beiden archivierten Referenz-Fixtures vollständig überein.
+- `PYTHONPATH=. pytest -q`: **12 bestanden**.
+- Die frühere Gesamtbenchmark-Ausführung brach im Tool-Zeitlimit ab; separate kontrollierte Läufe aller drei Datensätze wurden danach erfolgreich abgeschlossen. Es lag kein nachgewiesener dauerhafter Algorithmusfehler vor.
+
+### Artefakte
+- `benchmarks/mes_add1u_pabulib_benchmarks_2026-12-02.csv`: Aggregatwerte und ausgewählte Projekt-IDs.
+- Vollständige Projekt-für-Projekt-Ausgabe wurde zusätzlich als separate CSV im Arbeitsbereich exportiert.
+
+### Nächste Aufgaben
+1. Die Benchmark-Dateien dauerhaft im Repository ablegen und Methodik dokumentieren.
+2. Live-Deployment weiter untersuchen: GitHub-App hat Repository-Zugriff, Render ist auf Branch `main` und Auto-Deploy `commit` gestellt, aber nach den Connector-Commits ist kein neuer Build sichtbar.
+3. Ergebnis-Differenzen zur historischen Pabulib-Auswahl anhand der Projektlisten fachlich interpretieren, nicht nur als aggregierte Prozentwerte.
+4. Vor öffentlicher Nutzung Persistenz und Identitäts-/Missbrauchsschutz ergänzen; aktueller Stand bleibt Demo-Prototyp.
