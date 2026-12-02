@@ -5,8 +5,8 @@ Verbindliche Roadmap für den Demonstrator und die Vorbereitung eines kommunalen
 ## Fortschritt
 
 - Gesamt: **1.000 Punkte**
-- Dokumentiert erledigt: **284 Punkte**
-- Offen: **716 Punkte**
+- Dokumentiert erledigt: **292 Punkte**
+- Offen: **708 Punkte**
 - Erledigt bedeutet: Ergebnis vorhanden und Abnahmekriterium nachweislich erfüllt. Ein lokaler Test ist nicht automatisch eine Live-Abnahme.
 - Arbeitsgrundlage: **MES+ADD1U**. Ein Algorithmuswechsel erfordert einen dokumentierten Beschluss und erneute Vergleichstests.
 
@@ -42,7 +42,7 @@ Verbindliche Roadmap für den Demonstrator und die Vorbereitung eines kommunalen
 
 ## Aktueller Arbeitsschritt
 
-**DE-030 – Robustheitsbericht fachlich freigeben.** Der interne Berichtsentwurf ist erstellt; unabhängige fachliche Freigabe und DE-020 bleiben offen. Parallel geht es mit DE-035 zu Szenarien für kleine Minderheiten weiter.
+**DE-030 – Robustheitsbericht fachlich freigeben.** Der interne Berichtsentwurf ist erstellt; unabhängige fachliche Freigabe und DE-020 bleiben offen. Parallel geht es mit DE-036 zur getrennten Simulation territorialer Mindestquoten weiter.
 
 ## Weitere abgeschlossene Arbeitspakete
 
@@ -212,3 +212,17 @@ Synthetische lokale C++-Benchmarks: 100×5 in 0,0035 s; 1.000×50 in 0,0411 s; 5
 - Bericht: `benchmarks/neighborhood_reach_disparity.md`; CSV und Runner sind versioniert.
 
 **Aktueller dokumentierter Stand: 284 / 1.000 Punkte.**
+
+
+**DE-035 – Kleine Minderheiten-Szenarien testen: abgeschlossen (8 Punkte).**
+
+- Neuer Runner: `backend/scripts/minority_group_scenarios.py`.
+- 28 synthetische Szenarien mit 1.000 Stimmzetteln und Minderheitenanteilen von 1 %, 2 %, 5 %, 10 %, 20 %, 30 % und 40 %.
+- Vier Varianten: Basisprojekt, Fragmentierung in zwei Teilprojekte, doppelte Projektkosten und 5 % Cross-Support aus der Mehrheit.
+- In der Baseline wurden bei 1–20 % Minderheitenanteil keine Minderheitenprojekte ausgewählt; bei 30–40 % wurden sie ausgewählt.
+- Bei 1 % lag die Gesamt-Reichweite dennoch bei 74,3 %, während die Minderheitenreichweite 0 % betrug. Gesamt-Reichweite allein kann Ausschlüsse verdecken.
+- Bei 20 % reichte im konstruierten Cross-Support-Szenario zusätzliche Zustimmung aus der Mehrheit für die Auswahl.
+- Lokale Testsuite: **45 bestanden**.
+- Bericht und CSV sind versioniert. Die Ergebnisse sind synthetisch und kein Nachweis realer Diskriminierung.
+
+**Aktueller dokumentierter Stand: 292 / 1.000 Punkte.**
