@@ -1,0 +1,4 @@
+scenario,voters,projects,approval_edges,budget,selected_projects,total_cost,budget_left,voters_reached,voter_reach_pct,edge_coverage_pct,runtime_seconds
+small,100,5,189,12000,3,7011,4989,79,79.0,59.7884,0.003528
+medium,1000,50,7622,180000,45,175877,4123,999,99.9,90.5405,0.04114
+large,5000,250,99880,600000,164,599767,233,5000,100.0,66.7601,0.427517
