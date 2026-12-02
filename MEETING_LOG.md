@@ -73,10 +73,9 @@ MES+ADD1U wird erst nach Schließen des Abstimmungsprozesses auf dem eingefroren
 - Vollständige Projekt-für-Projekt-Ausgabe wurde zusätzlich als separate CSV im Arbeitsbereich exportiert.
 
 ### Nächste Aufgaben
-1. Die Benchmark-Dateien dauerhaft im Repository ablegen und Methodik dokumentieren.
-2. Live-Deployment weiter untersuchen: GitHub-App hat Repository-Zugriff, Render ist auf Branch `main` und Auto-Deploy `commit` gestellt, aber nach den Connector-Commits ist kein neuer Build sichtbar.
-3. Ergebnis-Differenzen zur historischen Pabulib-Auswahl anhand der Projektlisten fachlich interpretieren, nicht nur als aggregierte Prozentwerte.
-4. Vor öffentlicher Nutzung Persistenz und Identitäts-/Missbrauchsschutz ergänzen; aktueller Stand bleibt Demo-Prototyp.
+1. Den aktuellen GitHub-HEAD nach dem Dokumentationsupdate deployen und den API-Smoke-Test für `/health`, `/docs` sowie einen vollständigen Prozessablauf durchführen.
+2. Ergebnis-Differenzen zur historischen Pabulib-Auswahl anhand konkreter Projektlisten fachlich interpretieren, nicht nur als aggregierte Prozentwerte.
+3. Vor öffentlicher Nutzung Persistenz und Identitäts-/Missbrauchsschutz ergänzen; aktueller Stand bleibt Demo-Prototyp.
 
 
 ## 2026-12-02 – Render-Runtimeprüfung
