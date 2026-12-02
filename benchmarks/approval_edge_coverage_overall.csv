@@ -1,0 +1,4 @@
+dataset,voters,projects,selected_projects,budget,budget_used,budget_utilization_pct,approval_edges,selected_approval_edges,edge_coverage_pct,voters_reached,voter_reach_pct,top_10_project_edge_share_pct
+Poland_Warszawa_2021,95899,106,64,24933409,24895168,99.8466,793661,576470,72.6343,93211,97.1971,35.8281
+Poland_Warszawa_2023,78904,138,67,30339246,30320996,99.9398,648967,377386,58.1518,75427,95.5934,31.3278
+Netherlands_Amsterdam_2022_West,11519,62,30,300000,295068,98.356,172658,118551,68.6623,11460,99.4878,31.3435
