@@ -35,3 +35,14 @@ MES+ADD1U übernimmt jeweils 16/18, 20/22 und 22/24 der historisch markierten Pr
 5. **Keine Kausalbehauptung ohne Gegenanalyse.** Die Differenz beweist weder, dass MES+ADD1U gerechter ist, noch dass die historische Auswahl schlechter ist. Für eine belastbare Bewertung müssen unter anderem Gruppenrepräsentation, Verteilungseffekte, Kostenstruktur, Robustheit und strategisches Abstimmungsverhalten untersucht werden.
 
 Die Zahlen sind eine algorithmische Neuberechnung historischer Stimmzettel. Die historischen `selected`-Markierungen sind ein Vergleichsmaßstab, keine Ground Truth für MES+ADD1U.
+
+
+## Reihenfolge-Robustheit
+
+Zusätzliche deterministische Perturbationstests wurden auf allen drei Originaldatensätzen ausgeführt:
+
+- Zwei unabhängige Projekt-Reihenfolgen-Permutationen (Seeds 7 und 19) je Datensatz.
+- Eine zusätzliche Permutation der Wählerreihenfolge und der Reihenfolge der Zustimmungslisten je Datensatz.
+- Ergebnis: In allen neun kontrollierten Läufen blieb die ausgewählte Projektmenge identisch zur Baseline; Gesamtausgaben blieben ebenfalls gleich.
+
+Das ist ein begrenzter Robustheitstest, kein Beweis allgemeiner Reihenfolgeunabhängigkeit. Er zeigt aber, dass die konkreten Ergebnisse dieser drei Datensätze nicht von den getesteten Eingabereihenfolgen abhängen.
