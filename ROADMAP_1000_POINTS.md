@@ -5,8 +5,8 @@ Verbindliche Roadmap für den Demonstrator und die Vorbereitung eines kommunalen
 ## Fortschritt
 
 - Gesamt: **1.000 Punkte**
-- Dokumentiert erledigt: **167 Punkte**
-- Offen: **833 Punkte**
+- Dokumentiert erledigt: **175 Punkte**
+- Offen: **825 Punkte**
 - Erledigt bedeutet: Ergebnis vorhanden und Abnahmekriterium nachweislich erfüllt. Ein lokaler Test ist nicht automatisch eine Live-Abnahme.
 - Arbeitsgrundlage: **MES+ADD1U**. Ein Algorithmuswechsel erfordert einen dokumentierten Beschluss und erneute Vergleichstests.
 
@@ -42,7 +42,7 @@ Verbindliche Roadmap für den Demonstrator und die Vorbereitung eines kommunalen
 
 ## Aktueller Arbeitsschritt
 
-**DE-026 – Randfälle für leere und triviale Eingaben prüfen: abgeschlossen (8 Punkte).**
+**DE-016 – Randfälle für leere und triviale Eingaben prüfen: abgeschlossen (8 Punkte).**
 
 Ergänzt wurden Validierung und Regressionstests für:
 - leeres Projektportfolio (wird abgewiesen),
@@ -54,3 +54,16 @@ Ergänzt wurden Validierung und Regressionstests für:
 Lokaler Testlauf: **17 bestanden**. Remote-HEAD wurde aktualisiert; eine vollständige Remote-CI-/Live-Abnahme steht noch aus.
 
 **Nächster Arbeitspunkt:** DE-027 – Gleichstände deterministisch behandeln.
+
+
+## Weitere abgeschlossene Arbeitspakete
+
+**DE-017 – Gleichstände deterministisch behandeln: abgeschlossen (8 Punkte).**
+
+- Gleiche MES-Scores werden stabil anhand der eingefrorenen Projekt-Reihenfolge aufgelöst.
+- Gleiche Zustimmungszahlen in der utilitaristischen Ergänzung werden ebenfalls stabil aufgelöst.
+- Ein Regressionstest bestätigt die Regel und zeigt, dass eine geänderte Projekt-Reihenfolge bei einem echten Gleichstand die Auswahl verändert.
+- Native C++-Engine und Python-Fallback wurden für diesen Fall direkt verglichen.
+- README erklärt die Regel und weist darauf hin, dass stabile Tie-Auflösung Reproduzierbarkeit, aber keine Fairnessgarantie bedeutet.
+
+**Aktueller dokumentierter Stand: 175 / 1.000 Punkte.**
