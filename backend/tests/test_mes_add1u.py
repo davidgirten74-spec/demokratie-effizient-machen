@@ -206,4 +206,20 @@ def test_merging_two_projects_changes_selection_when_supporters_are_unioned():
     assert before.selected_project_ids==["p1","p3","p2"]
     assert after.selected_project_ids==["p3","p0+p1"]
     assert before.total_cost==37 and after.total_cost==41
+def test_medium_portfolio_scale_is_reproducible_and_within_budget():
+    import random
+    voters=[f"v{i:04d}" for i in range(500)]
+    rng=random.Random(2701)
+    projects=[ProjectInput(f"p{i:03d}",rng.randint(100,900)) for i in range(30)]
+    approvals={p.project_id:[] for p in projects}
+    for i,p in enumerate(projects): approvals[p.project_id].append(voters[i])
+    for voter in voters:
+        for project in projects:
+            if rng.random()<0.18 and voter not in approvals[project.project_id]:
+                approvals[project.project_id].append(voter)
+    first=run_mes_add1u(voters,projects,approvals,9000)
+    second=run_mes_add1u(voters,projects,approvals,9000)
+    assert first.selected_project_ids==second.selected_project_ids
+    assert first.total_cost==second.total_cost
+    assert first.total_cost<=9000
 
