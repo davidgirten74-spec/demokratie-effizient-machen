@@ -151,4 +151,22 @@ def test_selective_and_overinclusive_approval_strategies_can_change_selection():
     assert baseline.selected_project_ids == ["p3","p0","p2"]
     assert allocate(selective).selected_project_ids == ["p0","p1","p2"]
     assert allocate(over).selected_project_ids == ["p1","p0","p2"]
+def test_coordinated_existing_voter_coalition_can_change_selected_projects():
+    projects=[ProjectInput("p0",30),ProjectInput("p1",30),ProjectInput("p2",30)]
+    voters=[]
+    approvals={"p0":[],"p1":[],"p2":[]}
+    for group,count in enumerate([40,35,25]):
+        for index in range(count):
+            voter=f"g{group}-v{index}"
+            voters.append(voter)
+            approvals[f"p{group}"].append(voter)
+    baseline=run_mes_add1u(voters,projects,approvals,60)
+    coordinated={pid:list(ids) for pid,ids in approvals.items()}
+    for voter in approvals["p1"][:6]:
+        coordinated["p1"].remove(voter)
+        coordinated["p2"].append(voter)
+    result=run_mes_add1u(voters,projects,coordinated,60)
+    assert baseline.selected_project_ids == ["p0","p1"]
+    assert result.selected_project_ids == ["p0","p2"]
+    assert result.total_cost == baseline.total_cost == 60
 
