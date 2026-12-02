@@ -169,4 +169,22 @@ def test_coordinated_existing_voter_coalition_can_change_selected_projects():
     assert baseline.selected_project_ids == ["p0","p1"]
     assert result.selected_project_ids == ["p0","p2"]
     assert result.total_cost == baseline.total_cost == 60
+def test_splitting_one_project_into_two_subprojects_can_change_selection():
+    ballots={"v0":["p0","p2","p3"],"v1":["p1"],"v2":["p0","p2"],"v3":["p2","p3"],
+    "v4":["p0","p3"],"v5":["p0","p3"],"v6":["p0","p1","p3"],"v7":["p0","p3"],
+    "v8":[],"v9":[],"v10":["p3"],"v11":[],"v12":["p3"],"v13":["p0"],"v14":["p1"],
+    "v15":["p2","p3"],"v16":[],"v17":["p1"],"v18":["p0","p3"],"v19":["p0","p2"],
+    "v20":["p3"],"v21":[],"v22":["p2"],"v23":["p0","p3"],"v24":["p2","p3"],
+    "v25":["p0","p1"],"v26":["p0","p2"],"v27":["p0"],"v28":["p0","p1"],"v29":[]}
+    voters=list(ballots)
+    original=[ProjectInput("p0",23),ProjectInput("p1",26),ProjectInput("p2",27),ProjectInput("p3",32)]
+    original_approvals={p.project_id:[v for v in voters if p.project_id in ballots[v]] for p in original}
+    baseline=run_mes_add1u(voters,original,original_approvals,90)
+    split=[ProjectInput("p0",23),ProjectInput("p2",27),ProjectInput("p3",32),ProjectInput("p1a",13),ProjectInput("p1b",13)]
+    split_ballots={v:[p for p in ballot if p!="p1"]+(["p1a","p1b"] if "p1" in ballot else []) for v,ballot in ballots.items()}
+    split_approvals={p.project_id:[v for v in voters if p.project_id in split_ballots[v]] for p in split}
+    split_result=run_mes_add1u(voters,split,split_approvals,90)
+    assert baseline.selected_project_ids==["p0","p3","p2"]
+    assert split_result.selected_project_ids==["p0","p3","p1a","p1b"]
+    assert baseline.total_cost==82 and split_result.total_cost==81
 
