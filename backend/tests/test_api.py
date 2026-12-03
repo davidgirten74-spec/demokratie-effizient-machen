@@ -493,3 +493,33 @@ def test_simulation_and_close_are_serialized_without_long_sqlite_busy_wait():
 
     with engine.connect() as connection:
         assert connection.exec_driver_sql("PRAGMA busy_timeout").scalar_one() == 250
+
+
+def test_manual_voter_key_is_trimmed_before_reserved_prefix_and_duplicate_checks():
+    process = client.post("/processes", json={
+        "title": "Voter-Key-Normalisierung", "budget": "10000", "currency": "EUR"
+    })
+    pid = process.json()["id"]
+    project = client.post(f"/processes/{pid}/projects", json={
+        "title": "Testprojekt", "cost": "1000"
+    })
+    project_id = project.json()["id"]
+    assert client.post(f"/processes/{pid}/open").status_code == 200
+
+    accepted = client.post(f"/processes/{pid}/ballots", json={
+        "voter_key": "  manual-key-001  ",
+        "approved_project_ids": [project_id],
+    })
+    assert accepted.status_code == 201
+
+    duplicate = client.post(f"/processes/{pid}/ballots", json={
+        "voter_key": "manual-key-001",
+        "approved_project_ids": [project_id],
+    })
+    assert duplicate.status_code == 409
+
+    reserved = client.post(f"/processes/{pid}/ballots", json={
+        "voter_key": "  SIM-manual-key-001  ",
+        "approved_project_ids": [project_id],
+    })
+    assert reserved.status_code == 422
