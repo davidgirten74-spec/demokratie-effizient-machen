@@ -360,7 +360,7 @@ def test_mass_simulation_accepts_more_than_5000_ballots_in_atomic_batches():
     payload = simulated.json()
     assert payload["simulated_ballots_added"] == 5001
     assert payload["seed"] == 12345
-    assert payload["batch_size"] == 1000
+    assert payload["batch_size"] == 250
     assert payload["total_ballots_now"] == 5001
     dashboard = client.get(f"/processes/{pid}/results").json()
     assert dashboard["total_ballots"] == 5001
@@ -421,21 +421,35 @@ def test_simulation_accepts_10000_ballots_at_free_tier_limit():
     })
     assert process.status_code == 201
     pid = process.json()["id"]
-    project = client.post(f"/processes/{pid}/projects", json={
-        "title": "Einfaches Limitprojekt", "cost": "1000"
+    bulk = client.post(f"/processes/{pid}/projects/bulk", json={
+        "projects": [
+            {
+                "title": f"Testprojekt {index:03d}",
+                "description": "Speicherlast-Test",
+                "cost": "1000",
+                "category": "other",
+                "size_class": "small",
+            }
+            for index in range(100)
+        ]
     })
-    assert project.status_code == 201
+    assert bulk.status_code == 201
+    assert len(bulk.json()) == 100
     assert client.post(f"/processes/{pid}/open").status_code == 200
 
     simulated = client.post(
-        f"/processes/{pid}/simulate?count=10000&approval_probability=0.5&seed=123"
+        f"/processes/{pid}/simulate?count=10000&approval_probability=0.25&seed=123"
     )
     assert simulated.status_code == 200
-    assert simulated.json()["simulated_ballots_added"] == 10000
-    assert simulated.json()["total_ballots_now"] == 10000
+    payload = simulated.json()
+    assert payload["simulated_ballots_added"] == 10000
+    assert payload["total_ballots_now"] == 10000
+    assert payload["approval_edges_added"] == 249637
+    assert payload["batch_size"] == 250
     dashboard = client.get(f"/processes/{pid}/results").json()
     assert dashboard["total_ballots"] == 10000
     assert dashboard["simulated_ballots"] == 10000
+    assert dashboard["approval_edges"] == 249637
 
 
 
