@@ -188,9 +188,9 @@ def test_bulk_project_import_is_atomic_and_preserves_input_order():
     })
     pid = process.json()["id"]
     payload = {"projects": [
-        {"title": "Schul-Tablets", "description": "Digitale Ausstattung", "cost": "85000"},
-        {"title": "Radweg", "description": "Sichere Verbindung", "cost": "230000"},
-        {"title": "Jugendzentrum", "description": "Offener Treffpunkt", "cost": "280000"},
+        {"title": "Schul-Tablets", "description": "Digitale Ausstattung", "cost": "85000", "category": "education", "size_class": "medium"},
+        {"title": "Radweg", "description": "Sichere Verbindung", "cost": "230000", "category": "mobility", "size_class": "large"},
+        {"title": "Jugendzentrum", "description": "Offener Treffpunkt", "cost": "280000", "category": "social", "size_class": "large"},
     ]}
     response = client.post(f"/processes/{pid}/projects/bulk", json=payload)
     assert response.status_code == 201
@@ -201,6 +201,7 @@ def test_bulk_project_import_is_atomic_and_preserves_input_order():
     listed = client.get(f"/processes/{pid}/projects").json()
     assert [p["title"] for p in listed] == ["Schul-Tablets", "Radweg", "Jugendzentrum"]
     assert len(listed) == 3
+    assert [(p["category"], p["size_class"]) for p in listed] == [("education", "medium"), ("mobility", "large"), ("social", "large")]
 
 
 def test_bulk_project_import_rejects_duplicate_titles_without_partial_write():
@@ -262,3 +263,17 @@ def test_project_title_cannot_be_only_whitespace():
     ]})
     assert response.status_code == 422
     assert client.get(f"/processes/{pid}/projects").json() == []
+
+
+def test_project_taxonomy_defaults_and_invalid_values():
+    process = client.post("/processes", json={"title": "Taxonomie", "budget": "100000"})
+    pid = process.json()["id"]
+    defaulted = client.post(f"/processes/{pid}/projects", json={"title": "Ohne Metadaten", "cost": "1000"})
+    assert defaulted.status_code == 201
+    assert defaulted.json()["category"] == "other"
+    assert defaulted.json()["size_class"] == "medium"
+    invalid_category = client.post(f"/processes/{pid}/projects", json={"title": "Falsche Kategorie", "cost": "1000", "category": "politics"})
+    invalid_size = client.post(f"/processes/{pid}/projects", json={"title": "Falsche Größe", "cost": "1000", "size_class": "huge"})
+    assert invalid_category.status_code == 422
+    assert invalid_size.status_code == 422
+    assert len(client.get(f"/processes/{pid}/projects").json()) == 1
