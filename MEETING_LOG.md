@@ -1002,3 +1002,11 @@ Die Stimmenquellen-Trennung wird auf einem neuen Branch direkt vom aktuellen Mai
 - Korrektur: fehlenden deterministischen Kostensensitivitäts-Regressionstest gemäß Fixture-Szenario ergänzt. Der Test vergleicht unveränderte Stimmprofile bei Projektkosten 22 und 23 und prüft die erwartete MES+ADD1U-Auswahl; Algorithmuscode wurde nicht verändert.
 - Zweiter GitHub-Actions-Lauf `47047785976` auf Commit `60f7deb81251efde4b08d4464e8bb11dd92dae16`: zum letzten Prüfzeitpunkt `in_progress`; Checkout und Python-Setup erfolgreich, Dependency-Installation lief, Pytest noch ausstehend. Ergebnis deshalb noch offen.
 - Das Review-Protokoll wurde nach dem zweiten Laufstatus aktualisiert. Kein Merge und kein Deployment, solange der zweite Testlauf nicht erfolgreich abgeschlossen ist.
+
+
+### Abschließende CI-Auswertung (03.12.2026)
+- Der korrigierte GitHub-Actions-Lauf `47047785976` auf Code-/Test-Commit `60f7deb81251efde4b08d4464e8bb11dd92dae16` wurde abgeschlossen: **45 passed, 1 warning, 0 failed** in 5,63 s.
+- Die Warnung betrifft die Deprecation der Starlette-TestClient-Nutzung mit httpx; sie ist nicht testblockierend und wird als separates Wartungsthema geführt.
+- Der vorherige Lauf `47047691305` bleibt als dokumentierter Fehllauf sichtbar (43 passed, 1 failed); Ursache war der fehlende, im Fixture-Katalog referenzierte Kostensensitivitätstest. Der fehlende Test wurde ergänzt und der vollständige Lauf danach erfolgreich wiederholt.
+- CI-Erfolg ist für den Code-/Test-Commit `60f7deb81251efde4b08d4464e8bb11dd92dae16` verifiziert. Der anschließende reine Protokoll-Commit löste einen weiteren Lauf aus; dieser war bei der letzten Statusabfrage noch in Bearbeitung.
+- Deployment weiterhin nicht ausgelöst. Es bleibt erforderlich, den neuen Branch über einen Pull Request zu integrieren und danach den tatsächlichen Render-Deploy sowie Live-Smoke-Test zu prüfen.
