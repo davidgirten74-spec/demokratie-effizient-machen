@@ -103,6 +103,37 @@ def create_projects_bulk(process_id: str, payload: ProjectBulkCreate, db: Sessio
     return projects
 
 
+@router.post("/{process_id}/projects/generate")
+def generate_project_suggestions(
+    process_id: str,
+    count: int = Query(default=24, ge=1, le=100),
+    seed: int | None = Query(default=None),
+    db: Session = Depends(get_db),
+):
+    """Return a varied, reproducible project package for review; do not persist it."""
+    from app.services.project_generator import generate_project_suggestions as build_suggestions
+
+    process = db.get(Process, process_id)
+    if process is None:
+        raise HTTPException(404, "Process not found")
+    if process.status != "draft":
+        raise HTTPException(409, "Projects can only be generated while draft")
+    actual_seed = seed if seed is not None else random.SystemRandom().randrange(1, 2**31)
+    existing_titles = db.scalars(
+        select(Project.title).where(Project.process_id == process_id)
+    ).all()
+    try:
+        suggestions = build_suggestions(count=count, seed=actual_seed, existing_titles=existing_titles)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc))
+    return {
+        "seed": actual_seed,
+        "synthetic_suggestions": True,
+        "projects": suggestions,
+        "notice": "Generated demo proposals and costs are illustrative assumptions; review them before importing.",
+    }
+
+
 @router.get("/{process_id}/projects", response_model=list[ProjectRead])
 def list_projects(process_id: str, db: Session = Depends(get_db)):
     if db.get(Process, process_id) is None:
@@ -161,11 +192,12 @@ def submit_ballot(process_id: str, payload: BallotCreate, db: Session = Depends(
 @router.post("/{process_id}/simulate")
 def simulate_ballots(
     process_id: str,
-    count: int = Query(default=1000, ge=1, le=5000),
+    count: int = Query(default=1000, ge=1),
     approval_probability: float = Query(default=0.25, ge=0.05, le=0.95),
+    seed: int | None = Query(default=None),
     db: Session = Depends(get_db),
 ):
-    """Create clearly marked synthetic ballots in one database transaction."""
+    """Create synthetic ballots in bounded ORM batches within one atomic transaction."""
     process = db.get(Process, process_id)
     if process is None:
         raise HTTPException(404, "Process not found")
@@ -177,23 +209,36 @@ def simulate_ballots(
     if not projects:
         raise HTTPException(409, "No projects are available for this process")
 
-    rng = random.Random()
-    ballots = []
+    actual_seed = seed if seed is not None else random.SystemRandom().randrange(1, 2**31)
+    rng = random.Random(actual_seed)
+    project_ids = [project.id for project in projects]
+    existing_simulated = db.scalar(
+        select(func.count(Ballot.id)).where(
+            Ballot.process_id == process_id, Ballot.voter_key.like("SIM-%")
+        )
+    ) or 0
+    seed_tag = f"{actual_seed & ((1 << 64) - 1):016x}"
     approval_edges = 0
-    for _ in range(count):
-        selected = [p.id for p in projects if rng.random() < approval_probability]
-        if not selected:
-            selected = [rng.choice(projects).id]
-        approval_edges += len(selected)
-        ballots.append(Ballot(
-            id=str(uuid4()),
-            process_id=process_id,
-            voter_key=f"SIM-{uuid4()}",
-            approvals=[Approval(project_id=project_id) for project_id in selected],
-        ))
-
-    db.add_all(ballots)
+    batch_size = 1000
     try:
+        # Keep ORM memory bounded while retaining one all-or-nothing transaction.
+        for offset in range(0, count, batch_size):
+            batch = []
+            for _ in range(min(batch_size, count - offset)):
+                selected = [project_id for project_id in project_ids if rng.random() < approval_probability]
+                if not selected:
+                    selected = [rng.choice(project_ids)]
+                approval_edges += len(selected)
+                global_index = existing_simulated + offset + len(batch)
+                batch.append(Ballot(
+                    id=str(uuid4()),
+                    process_id=process_id,
+                    voter_key=f"SIM-{seed_tag}-{global_index:012d}",
+                    approvals=[Approval(project_id=project_id) for project_id in selected],
+                ))
+            db.add_all(batch)
+            db.flush()
+            db.expunge_all()
         db.commit()
     except Exception:
         db.rollback()
@@ -201,9 +246,11 @@ def simulate_ballots(
     total = db.scalar(select(func.count(Ballot.id)).where(Ballot.process_id == process_id)) or 0
     return {
         "status": "simulation_completed",
+        "seed": actual_seed,
         "simulated_ballots_added": count,
         "approval_edges_added": approval_edges,
         "total_ballots_now": total,
+        "batch_size": batch_size,
         "notice": "All generated ballots are synthetic and marked with the reserved SIM- prefix.",
     }
 

@@ -298,3 +298,95 @@ def test_single_project_creation_rejects_case_insensitive_duplicate_title():
     projects = client.get(f"/processes/{pid}/projects").json()
     assert len(projects) == 1
     assert projects[0]["title"] == "Sicherer Radweg"
+
+
+def test_project_generator_returns_varied_reproducible_preview_without_persisting():
+    process = client.post("/processes", json={
+        "title": "Generator-Demo", "budget": "1000000", "currency": "EUR"
+    })
+    pid = process.json()["id"]
+    first = client.post(f"/processes/{pid}/projects/generate?count=36&seed=20261203")
+    second = client.post(f"/processes/{pid}/projects/generate?count=36&seed=20261203")
+    assert first.status_code == second.status_code == 200
+    payload = first.json()
+    assert payload == second.json()
+    assert payload["synthetic_suggestions"] is True
+    assert payload["seed"] == 20261203
+    projects = payload["projects"]
+    assert len(projects) == 36
+    assert len({p["title"].casefold() for p in projects}) == 36
+    assert len({p["category"] for p in projects}) >= 6
+    assert all(p["cost"] > 0 and p["cost"] % 1000 == 0 for p in projects)
+    assert client.get(f"/processes/{pid}/projects").json() == []
+    imported = client.post(f"/processes/{pid}/projects/bulk", json={"projects": projects})
+    assert imported.status_code == 201
+    assert len(client.get(f"/processes/{pid}/projects").json()) == 36
+
+
+def test_project_generator_rejects_non_draft_process_and_respects_existing_titles():
+    process = client.post("/processes", json={
+        "title": "Generator-Duplikate", "budget": "1000000", "currency": "EUR"
+    })
+    pid = process.json()["id"]
+    first = client.post(f"/processes/{pid}/projects/generate?count=1&seed=17").json()
+    title = first["projects"][0]["title"]
+    created = client.post(f"/processes/{pid}/projects", json={
+        "title": title, "cost": "1000"
+    })
+    assert created.status_code == 201
+    regenerated = client.post(f"/processes/{pid}/projects/generate?count=1&seed=17")
+    assert regenerated.status_code == 200
+    assert regenerated.json()["projects"][0]["title"] != title
+    assert client.post(f"/processes/{pid}/open").status_code == 200
+    assert client.post(f"/processes/{pid}/projects/generate?count=1").status_code == 409
+
+
+def test_mass_simulation_accepts_more_than_5000_ballots_in_atomic_batches():
+    process = client.post("/processes", json={
+        "title": "Skalierungstest", "budget": "100000", "currency": "EUR"
+    })
+    pid = process.json()["id"]
+    project = client.post(f"/processes/{pid}/projects", json={
+        "title": "Skalierungsprojekt", "cost": "1000"
+    })
+    assert project.status_code == 201
+    assert client.post(f"/processes/{pid}/open").status_code == 200
+    simulated = client.post(
+        f"/processes/{pid}/simulate?count=5001&approval_probability=0.5&seed=12345"
+    )
+    assert simulated.status_code == 200
+    payload = simulated.json()
+    assert payload["simulated_ballots_added"] == 5001
+    assert payload["seed"] == 12345
+    assert payload["batch_size"] == 1000
+    assert payload["total_ballots_now"] == 5001
+    dashboard = client.get(f"/processes/{pid}/results").json()
+    assert dashboard["total_ballots"] == 5001
+    assert dashboard["simulated_ballots"] == 5001
+    assert dashboard["real_ballots"] == 0
+
+
+
+def test_seeded_mass_simulation_reproduces_approval_distribution_and_voter_order():
+    def run_seeded_process(title):
+        process = client.post("/processes", json={
+            "title": title, "budget": "100000", "currency": "EUR"
+        })
+        pid = process.json()["id"]
+        project_ids = []
+        for title in ("Radweg", "Spielplatz", "Trinkbrunnen", "Schulhof"):
+            project = client.post(f"/processes/{pid}/projects", json={
+                "title": title, "cost": "1000"
+            })
+            project_ids.append(project.json()["id"])
+        assert client.post(f"/processes/{pid}/open").status_code == 200
+        response = client.post(
+            f"/processes/{pid}/simulate?count=250&approval_probability=0.35&seed=8675309"
+        )
+        assert response.status_code == 200
+        result = client.get(f"/processes/{pid}/results").json()
+        return [row["approvals"] for row in result["projects"]], response.json()["approval_edges_added"]
+
+    first = run_seeded_process("Seed-Reproduzierbarkeit A")
+    second = run_seeded_process("Seed-Reproduzierbarkeit B")
+    assert first == second
