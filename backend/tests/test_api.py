@@ -390,3 +390,47 @@ def test_seeded_mass_simulation_reproduces_approval_distribution_and_voter_order
     first = run_seeded_process("Seed-Reproduzierbarkeit A")
     second = run_seeded_process("Seed-Reproduzierbarkeit B")
     assert first == second
+
+
+def test_simulation_rejects_more_than_10000_ballots_without_partial_writes():
+    process = client.post("/processes", json={
+        "title": "Free-Tier-Limit", "budget": "100000", "currency": "EUR"
+    })
+    assert process.status_code == 201
+    pid = process.json()["id"]
+    project = client.post(f"/processes/{pid}/projects", json={
+        "title": "Limitprojekt", "cost": "1000"
+    })
+    assert project.status_code == 201
+    assert client.post(f"/processes/{pid}/open").status_code == 200
+
+    rejected = client.post(
+        f"/processes/{pid}/simulate?count=10001&approval_probability=0.5&seed=123"
+    )
+    assert rejected.status_code == 422
+    dashboard = client.get(f"/processes/{pid}/results").json()
+    assert dashboard["total_ballots"] == 0
+    assert dashboard["simulated_ballots"] == 0
+
+
+def test_simulation_accepts_10000_ballots_at_free_tier_limit():
+    process = client.post("/processes", json={
+        "title": "Free-Tier-Maximum", "budget": "100000", "currency": "EUR"
+    })
+    assert process.status_code == 201
+    pid = process.json()["id"]
+    project = client.post(f"/processes/{pid}/projects", json={
+        "title": "Einfaches Limitprojekt", "cost": "1000"
+    })
+    assert project.status_code == 201
+    assert client.post(f"/processes/{pid}/open").status_code == 200
+
+    simulated = client.post(
+        f"/processes/{pid}/simulate?count=10000&approval_probability=0.5&seed=123"
+    )
+    assert simulated.status_code == 200
+    assert simulated.json()["simulated_ballots_added"] == 10000
+    assert simulated.json()["total_ballots_now"] == 10000
+    dashboard = client.get(f"/processes/{pid}/results").json()
+    assert dashboard["total_ballots"] == 10000
+    assert dashboard["simulated_ballots"] == 10000
