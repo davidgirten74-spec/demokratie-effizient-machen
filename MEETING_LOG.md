@@ -994,3 +994,11 @@ Die Stimmenquellen-Trennung wird auf einem neuen Branch direkt vom aktuellen Mai
 1. GitHub-Actions-Run `47047691305` bis zum Abschluss beobachten.
 2. Bei Fehlern Job-Logs auswerten und nur die Ursache korrigieren; bei Erfolg den neuen Branch gegen aktuellen Main als PR zur Prüfung öffnen.
 3. Erst nach grünen Tests und erfolgreicher Integration den Main-Branch deployen; anschließend Render-Deploy-ID, deployed SHA und Live-Smoke-Test verifizieren.
+
+
+### Nachtrag – CI-Validierung und gefundener Fixture-Fehler (03.12.2026)
+- Erster GitHub-Actions-Lauf `47047691305` auf Commit `8cba800c97bdf92dfd320d0d87b209c82aee51d5`: Dependency-Installation erfolgreich; Pytest **43 bestanden, 1 fehlgeschlagen**.
+- Fehler: `tests/test_mes_add1u.py::test_versioned_adversarial_fixture_catalog_is_complete_and_linked`. Das versionierte Fixture `tests/fixtures/adversarial_scenarios.json` referenziert `test_small_project_cost_estimation_change_can_change_selection`, die im Testmodul fehlte. Das ist ein vorhandener Katalog-/Regressionstest-Widerspruch, kein Fehler in MES+ADD1U oder der neuen Quellen-Sperre.
+- Korrektur: fehlenden deterministischen Kostensensitivitäts-Regressionstest gemäß Fixture-Szenario ergänzt. Der Test vergleicht unveränderte Stimmprofile bei Projektkosten 22 und 23 und prüft die erwartete MES+ADD1U-Auswahl; Algorithmuscode wurde nicht verändert.
+- Zweiter GitHub-Actions-Lauf `47047785976` auf Commit `60f7deb81251efde4b08d4464e8bb11dd92dae16`: zum letzten Prüfzeitpunkt `in_progress`; Checkout und Python-Setup erfolgreich, Dependency-Installation lief, Pytest noch ausstehend. Ergebnis deshalb noch offen.
+- Das Review-Protokoll wurde nach dem zweiten Laufstatus aktualisiert. Kein Merge und kein Deployment, solange der zweite Testlauf nicht erfolgreich abgeschlossen ist.
