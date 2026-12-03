@@ -215,6 +215,11 @@ def process_results(process_id: str, db: Session = Depends(get_db)):
             "real_approval_share_percent": round(100 * real_approvals / real_ballots, 2) if real_ballots else 0,
         })
 
+    import json
+    from app.models import AuditRun
+    audit = db.scalar(select(AuditRun).where(AuditRun.process_id == process_id))
+    allocation = json.loads(audit.result_json) if audit is not None else None
+
     return {
         "process_id": process.id,
         "title": process.title,
@@ -231,8 +236,16 @@ def process_results(process_id: str, db: Session = Depends(get_db)):
         "real_approval_edges": real_edges,
         "requested_project_volume": float(requested_cost),
         "budget_minus_requested_volume": float(process.budget - requested_cost),
-        "allocation_status": "not_run",
-        "allocation_notice": "This dashboard reports approval data only. No project funding decision has been calculated.",
+        "allocation_status": "calculated" if allocation is not None else "not_run",
+        "allocation_notice": None if allocation is not None else "MES+ADD1U has not been calculated for this process.",
+        "allocation": allocation,
+        "allocation_audit": ({
+            "audit_run_id": audit.id,
+            "algorithm_id": audit.algorithm_id,
+            "algorithm_version": audit.algorithm_version,
+            "snapshot_sha256": audit.snapshot_sha256,
+            "result_sha256": audit.result_sha256,
+        } if audit is not None else None),
         "projects": project_rows,
     }
 
