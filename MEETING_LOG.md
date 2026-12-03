@@ -784,3 +784,44 @@ PR #1 ist inhaltlich der richtige Entwicklungsschritt, aber noch nicht merge- od
 3. Mixed-Test auf HTTP 409 ohne Audit-Datensatz beibehalten.
 4. Gesamte Suite auf dem PR-Branch in einer reproduzierbaren CI-Umgebung ausführen.
 5. Erst nach grüner CI PR mergen und Render-Deploy/Live-Smoke-Test verifizieren.
+
+
+## 2026-12-03 03:06 CET – Review zur Stimmenquellen-Trennung
+
+### Ausgangsprüfung
+- GitHub `main`: HEAD `d67ff4536223df1515219dec39c6dd3f3c4d3abb`.
+- Verfügbare Branches: `main` und `automation/ballot-source-separation-20261202`.
+- Letzter Render-Deploy: `dep-dc88m3mq1p3s73cvu8cg`, Status `live`; deployed Commit `160877877dc7f0403d2de03faa69c2dc0862c8e6`. Build und Deploy-Ereignisse waren erfolgreich. Render Auto-Deploy steht auf Commits nach `main`.
+- GitHub Actions für Push auf den geprüften HEAD: keine Workflow-Runs zurückgegeben.
+- Der vorherige PR-Review dokumentiert einen Konflikt: Ein E2E-Test mischt 250 SIM-Stimmen und eine manuelle Teststimme und erwartet HTTP 200, während die neue Berechnungsroute gemischte Quellen mit HTTP 409 ablehnen soll.
+- Der Remote-Code der Berechnungsroute klassifiziert weiterhin anhand des reservierten `SIM-`-Präfixes. Das ist nur Demo-Klassifikation, keine Identitäts- oder Wahlberechtigungsprüfung.
+
+### Rollenreview
+- **Software Engineer (Architektur/API/Sicherheit):** Die Sperre muss vor dem MES+ADD1U-Aufruf liegen. Der Präfixmechanismus ist für die Demo transparent, aber keine belastbare Authentifizierung. Empfehlung: Im nächsten Schritt die vorhandene Sperre durch explizite API-Tests absichern; persistente Quellenfelder erst separat planen.
+- **Implementierungsentwickler (Code/Algorithmus/Tests/Performance):** Der Testkonflikt ist konkret und weiterhin ungelöst. Erforderlich sind getrennte manual-only und synthetic-only Erfolgsfälle sowie ein mixed-Fall mit HTTP 409 und ohne Audit-Datensatz. MES+ADD1U darf nicht verändert oder angenähert werden.
+- **Produktentwickler (Bürgerprozess/UX/Anforderungen):** Manuelle Teststimmen sind keine echten Bürgerstimmen. Demo-Prozesse müssen eine eindeutige Stimmenquelle haben; synthetische und manuelle Stimmen dürfen nicht gemeinsam ein Verteilungsergebnis erzeugen.
+
+### Gemeinsame Entscheidung
+Höchste Priorität bleibt die Korrektur des widersprüchlichen Integrationstests im Branch `automation/ballot-source-separation-20261202` und die Ergänzung eines erfolgreichen manual-only Berechnungs-/Audit-Tests. Der synthetic-only Fall bleibt separat. Der gemischte Fall muss HTTP 409 liefern und darf keinen Audit-Datensatz erzeugen.
+
+### Umsetzung und Blockade in diesem Durchlauf
+- Es wurde keine Anwendungscodeänderung vorgenommen.
+- Die verfügbare GitHub-Integration kann Dateien lesen und bestehende Dateien ersetzen, stellt in diesem Durchlauf aber keinen ausführbaren Checkout/Test-Runner bereit. Ohne Tests auszuführen wäre ein Code-Commit entgegen der Freigaberegel unsicher.
+- Für den geprüften Main-HEAD wurden keine GitHub-Actions-Runs gefunden. Daher sind weder die PR-Aussage zu 35 bestandenen Tests noch der aktuelle Teststatus unabhängig bestätigt.
+- Ein sicherer, abgeschlossener Code-/Testschritt war unter diesen Bedingungen nicht möglich. Es wurde deshalb kein spekulativer Code geändert und kein Deployment ausgelöst.
+
+### Testergebnisse
+- GitHub Actions: keine Runs für Push auf `d67ff4536223df1515219dec39c6dd3f3c4d3abb`.
+- Lokale/Remote-Tests in diesem Durchlauf: nicht ausführbar, da kein Checkout/Test-Runner bereitgestellt wurde.
+- Statischer Befund: Der dokumentierte gemischte E2E-Test widerspricht der HTTP-409-Sperre.
+
+### Commit und Deployment
+- Nur dieses Meeting-Protokoll wird aktualisiert; kein Anwendungscode-Commit.
+- Render bleibt auf Deploy `dep-dc88m3mq1p3s73cvu8cg` / Commit `1608778`. Kein neues Deployment ausgelöst.
+
+### Nächster konkreter Schritt
+1. Schreibbaren Checkout des Branches `automation/ballot-source-separation-20261202` in einer CI- oder lokalen Python-Umgebung bereitstellen.
+2. Den bisherigen gemischten E2E-Test in getrennte synthetic-only und manual-only Prozesse aufteilen.
+3. Manual-only Berechnung und Audit, synthetic-only Berechnung sowie mixed HTTP 409 ohne Audit mit Regressionstests absichern.
+4. Gesamte Testsuite ausführen und Ergebnisse im PR veröffentlichen.
+5. Erst nach grünen Tests committen/mergen; danach Render-Build, Deploy und Live-Smoke-Test verifizieren.
