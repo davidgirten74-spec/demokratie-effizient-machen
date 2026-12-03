@@ -34,18 +34,14 @@ def test_full_demo_flow_with_bulk_simulation_and_audited_allocation():
     assert simulated.status_code == 200
     assert simulated.json()["simulated_ballots_added"] == 250
 
-    manual = client.post(f"/processes/{pid}/ballots", json={
-        "voter_key": "manual-test-0001", "approved_project_ids": [p1]
-    })
-    assert manual.status_code == 201
     assert client.post(f"/processes/{pid}/ballots", json={
         "voter_key": "SIM-forbidden-manual", "approved_project_ids": [p1]
     }).status_code == 422
 
     dashboard = client.get(f"/processes/{pid}/results").json()
-    assert dashboard["total_ballots"] == 251
+    assert dashboard["total_ballots"] == 250
     assert dashboard["simulated_ballots"] == 250
-    assert dashboard["real_ballots"] == 1
+    assert dashboard["real_ballots"] == 0
 
     assert client.post(f"/processes/{pid}/close").status_code == 200
     calculated = client.post(f"/processes/{pid}/result")
@@ -58,7 +54,10 @@ def test_full_demo_flow_with_bulk_simulation_and_audited_allocation():
     assert result["result"]["parameters"]["tie_break_rule"] == "stable_input_order"
     assert result["result"]["parameters"]["money_unit"] == "integer_currency_units"
     assert result["result"]["total_cost"] <= 10000
-    assert result["result"]["voters"] == 251
+    assert result["result"]["ballot_source"]["classification"] == "synthetic_simulation"
+    assert result["result"]["ballot_source"]["manual_test_ballots"] == 0
+    assert result["result"]["ballot_source"]["synthetic_simulation_ballots"] == 250
+    assert result["result"]["voters"] == 250
 
     again = client.post(f"/processes/{pid}/result").json()
     assert again["reused_existing_run"] is True
@@ -81,3 +80,93 @@ def test_fractional_currency_values_are_rejected_at_input():
         f"/processes/{pid}/projects", json={"title": "Fractional cost", "cost": "10.25"}
     )
     assert fractional_project.status_code == 422
+
+
+def test_mixed_manual_and_synthetic_ballots_are_rejected_for_allocation():
+    created = client.post("/processes", json={
+        "title": "Getrennte Quellen", "budget": "100", "currency": "EUR"
+    })
+    pid = created.json()["id"]
+    project_id = client.post(
+        f"/processes/{pid}/projects",
+        json={"title": "Demo-Projekt", "cost": "50"},
+    ).json()["id"]
+    assert client.post(f"/processes/{pid}/open").status_code == 200
+    assert client.post(f"/processes/{pid}/ballots", json={
+        "voter_key": "manual-test-001", "approved_project_ids": [project_id]
+    }).status_code == 201
+    assert client.post(f"/processes/{pid}/simulate?count=3&approval_probability=0.5").status_code == 200
+    assert client.post(f"/processes/{pid}/close").status_code == 200
+
+    response = client.post(f"/processes/{pid}/result")
+    assert response.status_code == 409
+    assert "cannot be mixed" in response.json()["detail"]
+    assert client.get(f"/processes/{pid}/audit").status_code == 404
+
+
+def test_synthetic_only_allocation_is_explicitly_labelled_in_audit():
+    created = client.post("/processes", json={
+        "title": "Nur synthetische Demo", "budget": "100", "currency": "EUR"
+    })
+    pid = created.json()["id"]
+    client.post(
+        f"/processes/{pid}/projects",
+        json={"title": "Simulations-Projekt", "cost": "50"},
+    )
+    assert client.post(f"/processes/{pid}/open").status_code == 200
+    simulated = client.post(
+        f"/processes/{pid}/simulate?count=5&approval_probability=0.5"
+    )
+    assert simulated.status_code == 200
+    assert client.post(f"/processes/{pid}/close").status_code == 200
+
+    result = client.post(f"/processes/{pid}/result")
+    assert result.status_code == 200
+    source = result.json()["result"]["ballot_source"]
+    assert source == {
+        "classification": "synthetic_simulation",
+        "manual_test_ballots": 0,
+        "synthetic_simulation_ballots": 5,
+        "mixed_sources_allowed": False,
+    }
+    audit = client.get(f"/processes/{pid}/audit")
+    assert audit.status_code == 200
+    assert audit.json()["snapshot"]["ballot_source"] == source
+
+
+def test_manual_only_allocation_is_successfully_calculated_and_audited():
+    process = client.post("/processes", json={
+        "title": "Manuelle Teststimmen", "budget": "10000", "currency": "EUR"
+    })
+    assert process.status_code == 201
+    pid = process.json()["id"]
+    project = client.post(f"/processes/{pid}/projects", json={
+        "title": "Manuelles Demo-Projekt", "cost": "4000"
+    })
+    assert project.status_code == 201
+    project_id = project.json()["id"]
+
+    assert client.post(f"/processes/{pid}/open").status_code == 200
+    ballot = client.post(f"/processes/{pid}/ballots", json={
+        "voter_key": "manual-test-only-001", "approved_project_ids": [project_id]
+    })
+    assert ballot.status_code == 201
+    assert client.post(f"/processes/{pid}/close").status_code == 200
+
+    calculated = client.post(f"/processes/{pid}/result")
+    assert calculated.status_code == 200
+    payload = calculated.json()
+    assert payload["algorithm_id"] == "MES+ADD1U"
+    source = payload["result"]["ballot_source"]
+    assert source == {
+        "classification": "manual_test",
+        "manual_test_ballots": 1,
+        "synthetic_simulation_ballots": 0,
+        "mixed_sources_allowed": False,
+    }
+    audit = client.get(f"/processes/{pid}/audit")
+    assert audit.status_code == 200
+    assert audit.json()["snapshot"]["ballot_source"] == source
+    assert audit.json()["integrity"] == {
+        "snapshot_hash_valid": True, "result_hash_valid": True
+    }
