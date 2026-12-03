@@ -745,3 +745,42 @@ Höchste Priorität ist die serverseitige Quellen-Trennung am Berechnungsendpunk
 
 ### Nächster konkreter Schritt
 Beschreibbaren Checkout/CI-Ausführung für `main` herstellen; danach `calculate_result` so ändern, dass manuelle und synthetische Ballots vor dem MES+ADD1U-Aufruf klassifiziert werden und gemischte Quellen HTTP 409 erhalten. Den bestehenden End-to-End-Test auf getrennte Prozesse umstellen und Tests für manual-only, SIM-only und mixed ausführen. Erst nach erfolgreichem vollständigem Testlauf committen und anschließend Render-Deploy samt API-Smoke-Test verifizieren.
+
+
+## 2026-12-03 02:11 CET – PR-Review zur Trennung manueller und synthetischer Stimmen
+
+### Ausgangsprüfung
+- GitHub `main`: HEAD `8d93c83d6b75597218e770f1f26319c54f74fe85` (letzter Commit: Review-Protokoll).
+- Offener PR #1: „Enforce strict separation of manual and synthetic ballot sources“; Branch `automation/ballot-source-separation-20261202`.
+- Render-Service: Auto-Deploy bei Commits auf `main`; letzter Deploy `dep-dc88m3mq1p3s73cvu8cg`, Status `live`, Build erfolgreich, deployed Commit `160877877dc7f0403d2de03faa69c2dc0862c8e6`. Der PR-Branch ist nicht live.
+- GitHub Actions: Für den geprüften main-HEAD und die verfügbare PR-Ausführung wurden keine Workflow-Runs gefunden.
+- Die Remote-Testdatei im PR-Branch enthält weiterhin den alten End-to-End-Test `test_full_demo_flow_with_bulk_simulation_and_audited_allocation`: Er erzeugt 250 synthetische SIM-Stimmen und danach eine manuelle Teststimme im selben Prozess und erwartet anschließend HTTP 200 für `POST /result`. Die neue Route im selben Branch weist genau diese Mischung vorher mit HTTP 409 ab. Damit widersprechen sich Test und Implementierung; die im PR-Text genannten 35 bestandenen Tests sind durch keinen GitHub-Actions-Lauf dieses Branches bestätigt.
+
+### Rollenreview
+- **Software Engineer (Architektur/API/Sicherheit):** Positiv: `calculate_result` klassifiziert die Quellen vor dem Engine-Aufruf und blockiert gemischte Bestände mit HTTP 409. Audit-Snapshot und Ergebnis enthalten Quelltyp und getrennte Zähler. Risiko: Die Klassifikation basiert weiterhin auf dem reservierten `SIM-`-Präfix statt einem persistierten Quellfeld; für den ausdrücklich begrenzten Demo-Betrieb ist das dokumentiert, aber keine belastbare Identitätskontrolle. Vorschlag: Später persistentes `source`-Attribut ergänzen, nicht in diesem Schritt.
+- **Implementierungsentwickler (Code/Algorithmus/Tests/Performance):** Der MES+ADD1U-Aufruf selbst bleibt unverändert. Kritischer Befund: Der bestehende End-to-End-Test auf dem PR-Branch ist jetzt logisch inkompatibel mit der neuen Sperre und muss in zwei getrennte Prozesse aufgeteilt werden. Zusätzlich fehlt ein expliziter erfolgreicher manual-only Allocation-Test. Vorschlag: Simulation-only Test beibehalten, manual-only Erfolg ergänzen, mixed 409 ohne Audit nachweisen; dann vollständige Suite in CI ausführen.
+- **Produktentwickler (Bürgerprozess/UX/Anforderungen):** Ein Prozess darf nur eine Quellart für eine Ergebnisberechnung enthalten. Nutzer benötigen getrennte Demo-Prozesse für manuelle Teststimmen und synthetische Simulation. UI-Hinweise müssen klarstellen, dass auch manuelle Stimmen keine echten Bürgerstimmen sind.
+
+### Gemeinsame Entscheidung
+PR #1 ist inhaltlich der richtige Entwicklungsschritt, aber noch nicht merge- oder deploy-fähig. Vorrang hat die Korrektur des widersprüchlichen End-to-End-Tests und die Ergänzung eines manual-only Regressionstests. MES+ADD1U bleibt unverändert. Das Produkt bleibt Demo ohne echte Identitäts- oder Wahlberechtigungsprüfung.
+
+### In diesem Durchlauf abgeschlossener Schritt
+- PR #1 wurde fachlich geprüft; eine Änderung an Anwendungscode wurde bewusst nicht vorgenommen.
+- Ein Review mit `REQUEST_CHANGES` wurde eingereicht und fordert die Trennung des alten gemischten E2E-Flows in manual-only und synthetic-only sowie den zusätzlichen manual-only Erfolgstest.
+- Dieser Reviewbefund wurde in diesem Protokoll festgehalten.
+
+### Testergebnisse
+- Kein Testlauf in dieser Ausführung: Es steht kein beschreibbarer lokaler Checkout/Remote-Runner zur Verfügung.
+- Kein GitHub Actions Workflow-Run für den geprüften PR-Stand gefunden.
+- Statischer Testbefund: Der vorhandene PR-End-to-End-Test erwartet 200 für einen gemischten Prozess, während die implementierte Route 409 zurückgibt. PR-Tests sind daher bis zur Korrektur als nicht freigegeben zu behandeln.
+
+### Commit und Deployment
+- Dieser Protokollnachtrag wird auf `main` committed.
+- Kein Deployment ausgelöst: Es wurde kein Anwendungscode geändert; Render bleibt auf `1608778`.
+
+### Nächster konkreter Schritt
+1. PR-Test `test_full_demo_flow_with_bulk_simulation_and_audited_allocation` auf einen rein synthetischen Prozess umstellen.
+2. Separaten manual-only Prozess mit erfolgreicher MES+ADD1U-Auswertung und Audit-Klassifikation testen.
+3. Mixed-Test auf HTTP 409 ohne Audit-Datensatz beibehalten.
+4. Gesamte Suite auf dem PR-Branch in einer reproduzierbaren CI-Umgebung ausführen.
+5. Erst nach grüner CI PR mergen und Render-Deploy/Live-Smoke-Test verifizieren.
