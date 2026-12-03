@@ -1,5 +1,35 @@
 # Entwicklungstagebuch – Demokratie effizient machen
 
+## 2026-12-03 – DE-020: Manuelle Testschlüssel kanonisieren
+
+### Rollenreview
+- **Software Engineer:** Der manuelle Ballot-Endpunkt prüfte das reservierte Präfix `SIM-` und die Eindeutigkeit auf dem rohen Schlüssel. Umgebende Leerzeichen konnten denselben sichtbaren Schlüssel unter einer zweiten Kennung speichern oder das reservierte Präfix verdecken.
+- **Implementierungsentwickler:** Pydantic normalisiert den Schlüssel nun vor der Endpunktlogik mit `strip()`. Damit laufen Präfixprüfung und Datenbank-Unique-Constraint auf demselben kanonischen Wert. MES+ADD1U, synthetische Kennungen und die Trennung der Quellen bleiben unverändert.
+- **Produktentwickler:** Die Demo soll keine doppelten manuellen Testkennungen durch versehentliche Leerzeichen erzeugen. Die UI/API nimmt den Schlüssel weiterhin als pseudonyme Testkennung an; das ist ausdrücklich keine Identitätsprüfung.
+
+### Entscheidung
+Ein einzelner Härtungsschritt: äußere Leerzeichen bei manuellen Testschlüsseln vor Reservierungs- und Duplikatprüfung entfernen. Keine Änderung am Verteilungsalgorithmus.
+
+### Änderungen
+- `backend/app/schemas/process.py`: `BallotCreate.voter_key` wird getrimmt.
+- `backend/tests/test_api.py`: Regressionstest für getrimmte Speicherung, Duplikaterkennung und das abgepolsterte `SIM-`-Präfix.
+- `README.md`: Normalisierungsverhalten dokumentiert.
+
+### Prüfung
+- Vorherige Main-CI: GitHub Actions Run 47100581842, Backend pytest erfolgreich.
+- Neue Regression und vollständige Suite: PR-CI ausstehend; Ergebnis wird nach Ausführung ergänzt.
+
+### Commit und Deployment
+- Branch: `fix/normalize-manual-voter-keys`.
+- PR und Commit: ausstehend.
+- Render: aktueller Live-Deploy `dep-dc8livjrjlhs73fn8aj0` auf Commit `9162c41`; kein neuer Deploy vor erfolgreicher CI.
+
+### Nächster konkreter Schritt
+PR-CI für die Regression abwarten; nur bei erfolgreichem vollständigem Pytest-Lauf mergen und Render-Auto-Deploy anschließend verifizieren.
+
+---
+
+
 ## 2026-12-02 – Autonomer Entwicklungsschritt
 
 ### Rollenreview
