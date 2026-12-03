@@ -79,6 +79,8 @@ def test_full_demo_flow_with_bulk_simulation_and_audited_allocation():
     assert audit["integrity"] == {"snapshot_hash_valid": True, "result_hash_valid": True}
     assert audit["snapshot"]["algorithm"]["parameters"]["tie_break_rule"] == "stable_input_order"
     assert audit["snapshot"]["algorithm"]["parameters"]["budget_currency_units"] == 10000
+    assert audit["snapshot"]["projects"][0]["category"] == "other"
+    assert audit["snapshot"]["projects"][0]["size_class"] == "medium"
 
 
 def test_fractional_currency_values_are_rejected_at_input():
