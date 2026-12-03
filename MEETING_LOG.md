@@ -1303,3 +1303,13 @@ CI vollständig abwarten. Bei Erfolg PR integrieren, Render-Deploy für den neue
 - Dadurch sind bei identischem Ausgangszustand, Projektbestand und Seed auch die sortierte Stimmenreihenfolge und die Zustimmungsverteilung reproduzierbar. Wiederholte Simulationen im selben Prozess erhalten fortlaufende, kollisionsfreie SIM-Kennungen.
 - Regressionstest vergleicht die Zustimmungsverteilung und Kantenanzahl zweier identischer Seed-Läufe.
 - Der vorherige CI-Lauf für den ersten Feature-Commit war erfolgreich: 55 passed, 1 warning, 6.38 s. Der Nachtrag erhält einen eigenen CI-Lauf; kein weiterer Teststatus wird vor Abschluss behauptet.
+
+
+### Abschlussnachtrag – 03.12.2026, 11:28 CET
+- PR #6 wurde nach erfolgreichem PR-CI-Lauf in `main` integriert. Merge-Commit: `a4e0366b2889669dec50fdba46aa19239f3d9d7a`.
+- Feature-Head-CI für `39b4a52cb0dd093189dd1e322bebf541cab6a374`: **56 passed, 1 warning, 9.25 s**, conclusion success.
+- Main-CI für Merge-Commit `a4e0366b2889669dec50fdba46aa19239f3d9d7a`: **56 passed, 1 warning, 7.64 s**, conclusion success.
+- Render-Service `srv-dc887l15efls73dgqt40` ist weiterhin auf `main` mit `autoDeploy=yes` konfiguriert. In der Deploy-Liste erschien nach Merge und erfolgreicher Main-CI jedoch kein Deploy für `a4e0366`.
+- Letzter bestätigter Live-Deploy bleibt `dep-dc8jq1afngtc7399238g`, Status `live`, deployed Commit `632d64b`. Die neue Generator-/Massensimulationsversion ist deshalb **noch nicht als live bestätigt**.
+- Kein manueller Deploy wurde ausgelöst, da der Service weiterhin Auto-Deploy aktiviert meldet und ein neuer Deploy nach dem Push nicht in der Render-Liste auftauchte. Nächster konkreter Schritt: Render-GitHub-Verknüpfung/Webhook und Ereignisprotokoll prüfen; erst nach bestätigtem Deploy-Commit Live-Smoke-Test für Projektgenerator und >5.000 Simulationen durchführen.
+- Algorithmus MES+ADD1U unverändert; Quellenisolierung und Demo-Grenzen unverändert.
