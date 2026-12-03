@@ -197,7 +197,7 @@ def test_bulk_project_import_is_atomic_and_preserves_input_order():
     assert [p["title"] for p in response.json()] == [
         "Schul-Tablets", "Radweg", "Jugendzentrum"
     ]
-    assert [p["cost"] for p in response.json()] == ["85000", "230000", "280000"]
+    assert [p["cost"] for p in response.json()] == ["85000.00", "230000.00", "280000.00"]
     listed = client.get(f"/processes/{pid}/projects").json()
     assert [p["title"] for p in listed] == ["Schul-Tablets", "Radweg", "Jugendzentrum"]
     assert len(listed) == 3
