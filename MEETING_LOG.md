@@ -1212,3 +1212,9 @@ Genau ein Entwicklungsschritt: den bereits persistierten MES+ADD1U-Output über 
 
 ### Validierung
 - CI soll nach Commit laufen; kein Testergebnis wird vor Abschluss behauptet.
+
+
+### CI-Korrektur
+- Der erste CI-Lauf für den Bulk-Import ergab 48 bestandene und 1 fehlgeschlagenen Test.
+- Ursache war ausschließlich die Testannahme zum JSON-Format von SQLAlchemy Numeric: Die API serialisiert Kosten konsistent mit zwei Dezimalstellen (z. B. `85000.00`), während der Test Ganzzahlstrings erwartete.
+- Erwartungswert korrigiert; Produktivcode nicht geändert. Neuer CI-Lauf wird geprüft.
