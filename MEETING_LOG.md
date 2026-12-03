@@ -1313,3 +1313,34 @@ CI vollständig abwarten. Bei Erfolg PR integrieren, Render-Deploy für den neue
 - Letzter bestätigter Live-Deploy bleibt `dep-dc8jq1afngtc7399238g`, Status `live`, deployed Commit `632d64b`. Die neue Generator-/Massensimulationsversion ist deshalb **noch nicht als live bestätigt**.
 - Kein manueller Deploy wurde ausgelöst, da der Service weiterhin Auto-Deploy aktiviert meldet und ein neuer Deploy nach dem Push nicht in der Render-Liste auftauchte. Nächster konkreter Schritt: Render-GitHub-Verknüpfung/Webhook und Ereignisprotokoll prüfen; erst nach bestätigtem Deploy-Commit Live-Smoke-Test für Projektgenerator und >5.000 Simulationen durchführen.
 - Algorithmus MES+ADD1U unverändert; Quellenisolierung und Demo-Grenzen unverändert.
+
+
+## 2026-12-03 – Review-Meeting (12:11 CET)
+
+### Geprüfter Ausgangsstand
+- GitHub-Default-Branch: `main`; README und Backend-Testdatei sind vorhanden. `backend/tests/test_api.py` enthält unter anderem End-to-End-Abdeckung für manuelle Teststimmen, synthetische `SIM-`-Stimmen, das Verbot gemischter Quellen, reproduzierbare Simulationen, Bulk-Projektimporte und MES+ADD1U-Auditresultate.
+- Der aktuelle Simulationsendpunkt in `backend/app/routers/processes.py` hat auf `main` weiterhin `count: Query(default=1000, ge=1)` ohne obere Request-Grenze. Er schreibt ORM-Batches zu 1.000 Ballots in einer gemeinsamen Transaktion. Der README-Text behauptet ebenfalls weiterhin, es gebe kein festes 5.000-Stimmen-Limit.
+- MES+ADD1U ist als versionierte Engine integriert; die Berechnung ist vom Simulationsendpunkt getrennt. Der NumPy-Fallback ist laut README auf 2.500 Stimmen begrenzt; größere Auswertungen benötigen den nativen C++-Pfad.
+- Stimmenquellen sind bereits klar getrennt: manuelle Teststimmen dürfen nicht mit synthetischen `SIM-`-Stimmen in einer Allokation gemischt werden. Das System bleibt ausdrücklich eine Demo ohne Identitäts- oder Wahlberechtigungsprüfung.
+- Render-Service `srv-dc887l15efls73dgqt40`: Free-Plan, eine Instanz, Branch `main`, Auto-Deploy aktiviert. Letzter gelisteter Deploy `dep-dc8kla6c6qcc73fap78g`, Status `live`, Commit `a93db5f4835ab070e39a1c732388addfb7e38c0b`. Render-Logs zeigen erfolgreichen App-Start und `GET /` mit HTTP 200. Ein erfolgreicher direkter `/health`-Aufruf wurde in diesem Review nicht nachgewiesen; die aktuelle Service-Konfiguration meldet keinen gesetzten Health-Check-Pfad.
+- Für den aktuellen Default-Branch-HEAD wurde kein zugehöriger GitHub-Actions-Lauf gefunden. Die zuvor dokumentierten 56 erfolgreichen Tests beziehen sich auf den früheren PR-#6-Merge, nicht auf einen neu gestarteten Testlauf dieses Reviews. Die bekannte Pfadabfrage `.github/workflows/tests.yml` liefert 404; ein ausführbarer CI-/Testworkflow konnte mit den verfügbaren Repository-Funktionen nicht verifiziert werden.
+- Ein früherer, noch nicht integrierter PR #7 betrifft SQLite-/Free-Tier-Änderungen und ein 10.000-Stimmen-Request-Limit. Diese Änderungen sind nicht Bestandteil des geprüften `main`-Heads und werden hier nicht als live oder getestet gewertet.
+
+### Rollenbeiträge
+- **Software Engineer (Architektur/API/Sicherheit):** Die Architektur trennt API, persistente Modelle, MES+ADD1U-Engine und Audit bereits sinnvoll. Das größte Betriebsrisiko bleibt SQLite auf einem ephemeren Free-Web-Service: Neustarts können Daten verlieren. Zusätzlich fehlt im aktuellen Render-Service ein explizit konfigurierter Health-Check-Pfad. Keine echten Bürger- oder Wahldaten verwenden; die Pseudonymkennung ist keine Identitätsprüfung.
+- **Implementierungsentwickler (Code/Algorithmus/Tests/Performance):** Die vorhandenen API-Tests decken wesentliche Prozess- und Quelltrennungsfälle ab; der aktuelle Main-Stand enthält außerdem einen Test für 5.001 simulierte Stimmen. Der Simulationsrequest hat jedoch keine obere Schranke, obwohl der Free-Dienst begrenzte Ressourcen hat. MES+ADD1U darf nicht durch eine Näherung ersetzt werden. Vor einer Änderung an der Request-Grenze müssen Grenzwerte, reproduzierbare Seeds und die bestehende Batch-/Transaktionssemantik getestet werden.
+- **Produktentwickler (Bürgerprozess/UX/Anforderungen):** Der Prozess von Projekterfassung über Abstimmungsschluss bis zur Ergebnis- und Auditansicht ist im Prototyp abgebildet. Die UX muss synthetische Vorschläge und Simulationsstimmen deutlich als künstliche Daten kennzeichnen. Für den kostenlosen Demo-Betrieb sind begrenzte, wiederholbare Simulationsläufe transparenter als ein unbeschränktes Eingabefeld.
+
+### Gemeinsame Entscheidung
+Die fachlich wichtigste nächste Codeaufgabe ist eine explizite, dokumentierte Obergrenze für die Anzahl synthetischer Stimmen je API-Aufruf, einschließlich Grenzwerttests und UI-Hinweis. Das reduziert das Risiko unkontrollierter Speicher-/Transaktionslast auf Render Free, ohne MES+ADD1U, die Stimmenquellentrennung oder das Datenmodell zu verändern.
+
+### Umsetzung und Blockade
+- In diesem Review wurde **kein funktionaler Code geändert**. Die vorhandene Testdatei konnte aus GitHub gelesen werden, aber es steht kein lokaler Checkout des Repositories zur Verfügung; die Containerumgebung enthält kein Repository. Die GitHub-Connector-Funktionen bieten in diesem Lauf keinen Test-Runner und für den aktuellen HEAD wurde kein CI-Workflow-Lauf gefunden.
+- Ohne einen ausführbaren Testlauf wäre es nicht verantwortbar, die API-Grenze samt Regressionstests als abgeschlossenen Code-Schritt zu committen oder zu deployen. Insbesondere wäre ein bloßer Dokumentations-/UI-Limit-Patch ohne verifizierte Backend-Grenze unsicher.
+- **Abgeschlossener Entwicklungsschritt dieses Meetings:** aktueller Architektur-, Test- und Deploy-Stand wurde geprüft und dieser Review samt konkreter Entscheidung und Blockade in diesem Log dokumentiert.
+- Testergebnis dieses Meetings: keine Tests ausgeführt; daher kein Pass/Fail behauptet.
+- Commit: wird durch diesen Log-Commit dokumentiert.
+- Deploy: keiner ausgelöst. Der bestehende Deploy bleibt `dep-dc8kla6c6qcc73fap78g` (`live`); kein neuer Build nach dieser Dokumentation.
+
+### Nächste konkrete Aufgabe
+Einen ausführbaren Checkout oder GitHub-Actions-Testworkflow für den aktuellen `main`-HEAD bereitstellen bzw. wiederherstellen. Danach die 10.000-Stimmen-Grenze im Backend (nicht nur im UI) einführen, Tests für 1, 10.000 und 10.001 Stimmen ergänzen, README/API-Vertrag aktualisieren und die vollständige Suite ausführen. Erst bei erfolgreichem Testlauf mergen und den tatsächlichen Render-Deploy-Commit samt API-Smoke-Tests prüfen.
