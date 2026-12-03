@@ -711,3 +711,37 @@ Priorität ist die serverseitige Erzwingung einer einheitlichen Stimmenquelle pr
 2. calculate_result muss gemischte Quellen vor MES+ADD1U mit HTTP 409 zurückweisen.
 3. Tests für manuell-only, SIM-only und mixed ergänzen; Audit-Snapshot um ballot_source und getrennte Zähler erweitern.
 4. Gesamte Testsuite ausführen, erst danach Code committen und Auto-Deploy/Live-Status prüfen.
+
+
+## 2026-12-03 01:05 CET – Automatisches Review-Meeting
+
+### Ausgangsprüfung
+- GitHub-Default-Branch `main`: HEAD `a1bd31f1791b5e51ca86cfd68f4614df4195c60a` (Commit: „Document mixed ballot source review and implementation blocker“, 2026-12-02 23:11:46 UTC).
+- Letzter Render-Deploy: `dep-dc88m3mq1p3s73cvu8cg`, Status `live`, Commit `160877877dc7f0403d2de03faa69c2dc0862c8e6` (2026-12-02 21:19 UTC). Damit ist der aktuelle GitHub-HEAD nicht live.
+- Render-Service: Auto-Deploy bei Commits aktiviert, Branch `main`, Runtime Python, Build `pip install -e ./backend`, Start `cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
+- Backend-API-Testdatei vorhanden: `backend/tests/test_api.py`. Sie deckt den gemischten Fall derzeit nicht ab: Der vorhandene End-to-End-Test legt 250 SIM-Ballots und danach einen manuellen Ballot im selben Prozess an, schließt den Prozess und erwartet eine erfolgreiche MES+ADD1U-Auswertung mit 251 Stimmen. Die aktuelle Route `POST /{process_id}/result` liest sämtliche Ballots gemeinsam ein. Das ist ein konkreter Widerspruch zur geforderten strikten Quellen-Trennung.
+- Workflow-Ausführung für HEAD `a1bd31f`: keine GitHub Actions Runs gefunden. Die erwarteten Test-/Requirements-Dateien unter den geprüften Pfaden waren nicht vorhanden; ein vollständiger Checkout oder Remote-Test-Runner steht in dieser Ausführung nicht zur Verfügung.
+
+### Rollenreview
+- **Software Engineer (Architektur/API/Sicherheit):** Die Ergebnisroute aggregiert aktuell alle Ballots, ohne Quelle zu trennen. Die Unterscheidung im Dashboard ist keine serverseitige Integritätsgrenze. Risiko: synthetische Simulationsdaten können gemeinsam mit manuellen Teststimmen als ein Abstimmungsergebnis ausgewertet werden. Empfehlung: Quellenklassifikation als persistentes Feld statt alleiniger Präfix-Konvention; bis zur Migration muss der Mischfall fail-closed abgewiesen werden.
+- **Implementierungsentwickler (Code/Algorithmus/Tests/Performance):** MES+ADD1U selbst bleibt unverändert. Der aktuelle API-Test bestätigt unbeabsichtigt gerade das Mischen. Empfehlung: Tests für manual-only, SIM-only und mixed; Mischfall muss vor Engine-Aufruf mit HTTP 409 enden. Der SIM-only-Demo-Pfad darf als ausdrücklich synthetischer Lauf bestehen bleiben.
+- **Produktentwickler (Bürgerprozess/UX/Anforderungen):** Ein Prozesslauf braucht eine eindeutig ausgewiesene Datenquelle. Empfehlung: UI zeigt vor Berechnung den Modus und die Zahl der manuellen bzw. synthetischen Stimmen; Mischprozesse können nicht als ein Ergebnis dargestellt werden. Das Produkt bleibt ausdrücklich Demo ohne Identitäts- oder Wahlberechtigungsprüfung.
+
+### Gemeinsame Entscheidung
+Höchste Priorität ist die serverseitige Quellen-Trennung am Berechnungsendpunkt. Der bestehende MES+ADD1U-Algorithmus wird nicht verändert oder angenähert. Der Demo-Modus muss weiterhin synthetische Tests erlauben, aber ein gemeinsamer Lauf aus manuellen und synthetischen Stimmen ist zu blockieren.
+
+### In diesem Durchlauf abgeschlossener Schritt
+- Dieses Review und der reproduzierbare Befund wurden in `MEETING_LOG.md` dokumentiert.
+- Keine Code- oder Testdatei wurde verändert: Ohne beschreibbaren Checkout und ausführbare Testumgebung wäre eine sichere Änderung mit anschließender Testausführung nicht belegbar.
+
+### Testergebnisse
+- Repository-Testbestand wurde geprüft, aber in diesem Durchlauf **nicht ausgeführt**.
+- Für HEAD `a1bd31f` wurden keine GitHub Actions Runs gefunden.
+- Daher gibt es keine neue Testpass-/Fail-Aussage. Der vorhandene Test, der manuelle und SIM-Stimmen gemeinsam berechnet, ist als zu ändernder Regressionstest identifiziert.
+
+### Commit und Deployment
+- Dokumentationsänderung: folgt mit diesem Commit.
+- Kein Deployment ausgelöst: Es wurde kein Anwendungscode geändert und der letzte Live-Deploy ist älter als der aktuelle `main`-HEAD.
+
+### Nächster konkreter Schritt
+Beschreibbaren Checkout/CI-Ausführung für `main` herstellen; danach `calculate_result` so ändern, dass manuelle und synthetische Ballots vor dem MES+ADD1U-Aufruf klassifiziert werden und gemischte Quellen HTTP 409 erhalten. Den bestehenden End-to-End-Test auf getrennte Prozesse umstellen und Tests für manual-only, SIM-only und mixed ausführen. Erst nach erfolgreichem vollständigem Testlauf committen und anschließend Render-Deploy samt API-Smoke-Test verifizieren.
