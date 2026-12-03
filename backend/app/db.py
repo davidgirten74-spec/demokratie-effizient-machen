@@ -1,4 +1,6 @@
 import os
+from threading import Lock
+
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
@@ -9,15 +11,32 @@ elif DATABASE_URL.startswith("postgresql://"):
     DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg://", 1)
 
 is_sqlite = DATABASE_URL.startswith("sqlite")
-connect_args = {"check_same_thread": False, "timeout": 30} if is_sqlite else {}
+# SQLite has one writer at a time. Serialize every application write request
+# instead of making each connection wait for an arbitrary 30-second busy timeout.
+_SQLITE_WRITE_LOCK = Lock()
+connect_args = {"check_same_thread": False, "timeout": 0.25} if is_sqlite else {}
 engine = create_engine(DATABASE_URL, connect_args=connect_args, future=True)
+
+
+def sqlite_write_lock():
+    """FastAPI dependency that serializes SQLite mutations in this app process."""
+    if not is_sqlite:
+        yield
+        return
+    _SQLITE_WRITE_LOCK.acquire()
+    try:
+        yield
+    finally:
+        _SQLITE_WRITE_LOCK.release()
+
 
 if is_sqlite:
     @event.listens_for(engine, "connect")
     def configure_sqlite_connection(dbapi_connection, _connection_record):
-        # Wait briefly for concurrent writers instead of failing immediately.
         cursor = dbapi_connection.cursor()
-        cursor.execute("PRAGMA busy_timeout=30000")
+        # A short emergency fallback only; normal in-process contention is queued
+        # by sqlite_write_lock before a write transaction starts.
+        cursor.execute("PRAGMA busy_timeout=250")
         cursor.execute("PRAGMA foreign_keys=ON")
         cursor.execute("PRAGMA synchronous=NORMAL")
         cursor.close()
@@ -28,8 +47,10 @@ if is_sqlite:
 
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, future=True)
 
+
 class Base(DeclarativeBase):
     pass
+
 
 def get_db():
     db = SessionLocal()
