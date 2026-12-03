@@ -1218,3 +1218,41 @@ Genau ein Entwicklungsschritt: den bereits persistierten MES+ADD1U-Output über 
 - Der erste CI-Lauf für den Bulk-Import ergab 48 bestandene und 1 fehlgeschlagenen Test.
 - Ursache war ausschließlich die Testannahme zum JSON-Format von SQLAlchemy Numeric: Die API serialisiert Kosten konsistent mit zwei Dezimalstellen (z. B. `85000.00`), während der Test Ganzzahlstrings erwartete.
 - Erwartungswert korrigiert; Produktivcode nicht geändert. Neuer CI-Lauf wird geprüft.
+
+
+## 2026-12-03 11:04 CET – Rollenreview: konsistenter Duplikatschutz bei Einzelanlage
+
+### Ausgangsprüfung
+- GitHub Main-HEAD: `632d64bd15ff6eee56480d8779a20447691b8777`.
+- Letzter Render-Deploy: `dep-dc8jq1afngtc7399238g`, Status `live`, Commit `632d64b` (03.12.2026, 09:58 CET).
+- GitHub Actions für Main-HEAD: Run `47079391376`, abgeschlossen mit `success`; vorherige Suite meldete 51 bestanden, 1 Warnung.
+- API-Tests decken bereits MES+ADD1U-Audit, Manual-only, Synthetic-only, Mixed-source-409, Bulk-Import und Projektmetadaten ab.
+- Befund: Der Bulk-Endpunkt verhindert bereits case-insensitive doppelte Projekttitel. Der Einzelprojekt-Endpunkt ließ dagegen doppelte Titel zu. Damit hing Datenqualität davon ab, welchen UI-Weg Bürger-/Projektverantwortliche verwendeten.
+
+### Rollenbeiträge
+- **Software Engineer (Architektur/API/Sicherheit):** Unterschiedliches Duplikatverhalten der beiden Schreibwege ist ein API-Konsistenzfehler. Ein Konflikt muss vor dem Insert geprüft werden; der Prozessstatus bleibt weiterhin draft-only. Kein Eingriff in Stimm- oder Identitätslogik.
+- **Implementierungsentwickler (Code/Algorithmus/Tests/Performance):** Die vorhandene Bulk-Regel lässt sich mit einer gezielten Abfrage plus casefold-Vergleich für den Einzelweg spiegeln. Ein Regressionstest muss Groß-/Kleinschreibung und äußere Leerzeichen abdecken und sicherstellen, dass kein zweiter Datensatz entsteht. MES+ADD1U bleibt unverändert.
+- **Produktentwickler (Bürgerprozess/UX/Anforderungen):** Gleiche Titel sollen unabhängig davon, ob einzeln oder gesammelt angelegt, nicht doppelt in der Projektliste erscheinen. Die API liefert eine verständliche 422-Validierungsantwort; die UI kann sie direkt anzeigen.
+
+### Gemeinsame Entscheidung
+Genau ein Entwicklungsschritt: Duplikatschutz für die Einzelprojektanlage an die bereits vorhandene Bulk-Import-Regel angleichen. Kein Ausbau von Abhängigkeiten/Ausschlüssen in diesem Schritt. MES+ADD1U bleibt die festgelegte Verteilungsgrundlage; manuelle Teststimmen und synthetische SIM-Stimmen bleiben getrennt. Das Produkt bleibt ausdrücklich eine Demo ohne Identitäts- oder Wahlberechtigungsprüfung.
+
+### Änderungen
+- `backend/app/routers/processes.py`: Einzelanlage prüft vorhandene Titel im selben Prozess case-insensitive und ignoriert äußere Leerzeichen; Duplikate werden mit HTTP 422 abgewiesen.
+- `backend/tests/test_api.py`: Regressionstest für unterschiedliche Groß-/Kleinschreibung, äußere Leerzeichen und unveränderte Projektanzahl ergänzt.
+- `README.md`: Duplikatregel für Einzelanlage und Bulk-Import dokumentiert.
+- `MEETING_LOG.md`: Dieses Review und die Ergebnisse dokumentiert.
+
+### Testergebnisse
+- Vorhandene Main-CI: Run `47079391376` erfolgreich (51 Tests bestanden, 1 Warnung).
+- Neuer Regressionstest: zur Ausführung durch GitHub Actions nach PR-Merge vorgesehen; Ergebnis wird erst nach Abschluss behauptet.
+- Keine Änderung an Engine, Algorithmusparametern, Audit-Snapshot, Stimmenquellen oder Simulationserzeugung.
+
+### Commit und Deployment
+- Feature-Branch: `fix/single-project-duplicate-guard-20261203`.
+- Änderungen werden als PR zur Main-Branch-Prüfung eingereicht.
+- Render-Deploy bei Meetingstart: `dep-dc8jq1afngtc7399238g`, `live`, Commit `632d64b`.
+- Neuer Deploy nur nach erfolgreicher CI und Merge; Auto-Deploy-Verhalten wird anhand der echten Deploy-ID kontrolliert.
+
+### Nächste konkrete Aufgabe
+Projektbearbeitung über die UI (Ändern/Löschen im Entwurfsstatus) inklusive konsistenter Abhängigkeits-/Ausschlussmodellierung und klarer Trennung zwischen Metadaten und tatsächlich algorithmisch erzwungenen Nebenbedingungen.

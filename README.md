@@ -106,3 +106,8 @@ Draft processes support `POST /processes/{id}/projects/bulk` with a `projects` a
 ## Projektkategorien und Größenklassen
 
 Jedes Projekt speichert eine fachliche Kategorie (`education`, `mobility`, `social`, `environment`, `culture`, `health`, `housing`, `digital`, `public_space`, `other`) sowie eine explizit angegebene Größenklasse (`small`, `medium`, `large`). Die Größenklasse ist bewusst keine automatische Kostenschwelle: identische Kosten können je nach Kommune, Standort und Leistungsumfang unterschiedliche Projektgrößen bedeuten. Bestehende Datenbankeinträge erhalten bei der additiven Startmigration die neutralen Werte `other` und `medium`. Diese Metadaten ändern die MES+ADD1U-Berechnung nicht.
+
+
+## Duplikatschutz bei Projekten
+
+Sowohl die Einzelanlage als auch der Mehrfachimport weisen Projekttitel zurück, die innerhalb desselben Entwurfsprozesses bereits vorhanden sind. Der Vergleich ignoriert Groß-/Kleinschreibung und äußere Leerzeichen. Ein abgewiesener Einzel- oder Batch-Request erzeugt keine zusätzlichen Projekte.
