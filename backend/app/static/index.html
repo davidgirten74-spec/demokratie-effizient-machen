@@ -60,7 +60,17 @@ footer{color:#8396ab;font-size:12px;padding:10px 0 0}
 <button id="addProjectBtn" onclick="addProject()">Projekt zum Prozess hinzufügen</button>
 </section>
 <section class="panel">
-<h2>03 · Abstimmen</h2>
+<h2>03 · Projektpaket importieren</h2>
+<p class="muted">Bis zu 100 Projekte auf einmal. Eine Zeile pro Projekt, drei Spalten mit Tabulator getrennt: Titel, Kosten in ganzen Währungseinheiten, Beschreibung. Der gesamte Import wird gemeinsam geprüft und gespeichert.</p>
+<div class="row"><button type="button" class="secondary" onclick="loadExampleProjects()">Beispielpaket laden</button><button type="button" class="secondary" onclick="$('bulkProjects').value=''">Eingabe leeren</button></div>
+<label for="bulkProjects">Projektliste (Tab-getrennt)</label>
+<textarea id="bulkProjects" rows="9" placeholder="Sichere Fahrradabstellplätze&#9;15000&#9;Überdachte und beleuchtete Abstellanlagen&#10;Schulhofbegrünung&#9;45000&#9;Entsiegelung und klimaangepasste Bepflanzung"></textarea>
+<div id="bulkPreview" class="muted" style="font-size:12px;margin-top:8px">Noch kein Projektpaket vorbereitet.</div>
+<button id="bulkImportBtn" onclick="importProjectsBulk()">Alle Projekte gemeinsam hinzufügen</button>
+<p class="muted" style="font-size:12px">Beispielkosten sind unverbindliche Modellannahmen, keine kommunalen Kostenschätzungen. Du kannst jeden Eintrag vor dem Import bearbeiten.</p>
+</section>
+<section class="panel">
+<h2>04 · Abstimmen</h2>
 <p class="muted">Wähle unten in der Projektliste die Projekte aus, denen deine Teststimme gelten soll.</p>
 <label for="voterKey">Pseudonyme Testkennung</label><input id="voterKey" maxlength="128">
 <button class="blue" onclick="submitVote()">Ausgewählte Projekte unterstützen</button>
@@ -113,6 +123,54 @@ async function loadProcesses(selectId){try{const list=await api("/processes");co
 $("processSelect").addEventListener("change",async()=>{const id=$("processSelect").value;activeProcess=id?await api("/processes/"+encodeURIComponent(id)).catch(e=>{notify(e.message);return null}):null;await refreshDashboard()});
 async function createProcess(){try{const p=await api("/processes","POST",{title:$("processTitle").value.trim(),description:$("processDescription").value,budget:$("processBudget").value,currency:$("processCurrency").value});activeProcess=p;await loadProcesses(p.id);notify("Budgetprozess angelegt.")}catch(e){notify(e.message)}}
 async function addProject(){try{if(!activeProcess)throw new Error("Bitte zuerst einen Prozess auswählen.");const p=await api(processPath("/projects"),"POST",{title:$("projectTitle").value.trim(),description:$("projectDescription").value,cost:$("projectCost").value});$("projectTitle").value="";$("projectCost").value="";$("projectDescription").value="";await refreshDashboard();notify("Projekt wurde hinzugefügt.")}catch(e){notify(e.message)}}
+const exampleProjectRows=[
+ ["Digitale Schulausstattung",85000,"Tablets und Präsentationstechnik für kommunale Schulen"],
+ ["Schulhofbegrünung",45000,"Entsiegelung, Schattenplätze und klimaangepasste Bepflanzung"],
+ ["Energetische Schulsanierung",450000,"Modellprojekt zur energetischen Modernisierung eines Schulgebäudes"],
+ ["Fahrradabstellanlagen",15000,"Überdachte, beleuchtete und sichere Fahrradstellplätze"],
+ ["Radwegverbindung",230000,"Lückenschluss einer kommunalen Radwegeverbindung"],
+ ["Barrierefreie Bushaltestellen",95000,"Umbau mehrerer Haltestellen für barrierearmen Zugang"],
+ ["Jugendzentrum",280000,"Modernisierung und Ausstattung eines offenen Jugendtreffs"],
+ ["Mobile Sozialberatung",65000,"Beratungsangebot mit mobilen Sprechstunden im Stadtgebiet"],
+ ["Quartiersbegegnungsraum",120000,"Multifunktionaler Treffpunkt für Nachbarschaft und Vereine"],
+ ["Stadtpark aufwerten",160000,"Sitzgelegenheiten, Wege und klimaresiliente Bepflanzung"],
+ ["Reparatur- und Tauschcafé",25000,"Werkzeug, Ausstattung und Startbetrieb eines offenen Reparaturtreffs"],
+ ["Trinkbrunnen im Stadtgebiet",40000,"Installation öffentlicher Trinkwasserbrunnen"]
+];
+function loadExampleProjects(){
+ $("bulkProjects").value=exampleProjectRows.map(row=>row.join("\\t")).join("\\n");
+ updateBulkPreview();
+}
+function parseBulkProjects(){
+ const raw=$("bulkProjects").value.trim();
+ if(!raw)return [];
+ return raw.split(/\\r?\\n/).map((line,index)=>{
+  const cells=line.split("\\t");
+  if(cells.length!==3)throw new Error("Zeile "+(index+1)+": Bitte genau drei Tab-getrennte Spalten verwenden.");
+  const [title,cost,description]=cells.map(x=>x.trim());
+  if(!title||!cost)throw new Error("Zeile "+(index+1)+": Titel und Kosten sind Pflicht.");
+  if(!/^\\d+$/.test(cost))throw new Error("Zeile "+(index+1)+": Kosten müssen ganze Zahlen ohne Tausendertrennzeichen sein.");
+  return {title,description,cost};
+ });
+}
+function updateBulkPreview(){
+ try{const rows=parseBulkProjects();$("bulkPreview").textContent=rows.length+" Projekte vorbereitet · Summe: "+money(rows.reduce((sum,row)=>sum+Number(row.cost),0),activeProcess?.currency||"EUR");}
+ catch(e){$("bulkPreview").textContent=e.message;}
+}
+$("bulkProjects").addEventListener("input",updateBulkPreview);
+async function importProjectsBulk(){
+ try{
+  if(!activeProcess)throw new Error("Bitte zuerst einen Budgetprozess auswählen.");
+  if(activeProcess.status!=="draft")throw new Error("Projektimporte sind nur im Entwurfsstatus möglich.");
+  const projects=parseBulkProjects();
+  if(!projects.length)throw new Error("Bitte zuerst Projekte eintragen.");
+  if(projects.length>100)throw new Error("Maximal 100 Projekte pro Import.");
+  const result=await api(processPath("/projects/bulk"),"POST",{projects});
+  $("bulkProjects").value="";updateBulkPreview();await refreshDashboard();
+  notify(result.length+" Projekte wurden gemeinsam hinzugefügt.");
+ }catch(e){notify(e.message);}
+}
+
 function renderProjectRows(rows,editable){if(!rows.length)return '<p class="muted">Noch keine Projekte eingetragen.</p>';return rows.map(p=>{const share=Number(p.approval_share_percent||0);return '<article class="project"><div class="project-head"><div><h3>'+esc(p.title)+'</h3><p>'+esc(p.description||"Keine Beschreibung")+'</p></div><div class="cost">'+money(p.cost,activeProcess?.currency||"EUR")+'</div></div><div class="bar"><i style="width:'+Math.min(100,share)+'%"></i></div><div class="topline"><small>'+Number(p.approvals||0).toLocaleString("de-DE")+' Zustimmungen · '+share.toLocaleString("de-DE")+' % aller Stimmen</small><span class="pill">'+Number(p.real_approvals||0)+' manuell</span></div>'+(editable?'<div class="checkline"><input class="approval-check" type="checkbox" id="vote-'+esc(p.id)+'" value="'+esc(p.id)+'"><label for="vote-'+esc(p.id)+'">Dieses Projekt unterstützen</label></div>':"")+'</article>'}).join("")}
 async function refreshDashboard(){if(!activeProcess){$("processMeta").textContent="Noch kein Prozess ausgewählt.";$("projectList").innerHTML='<p class="muted">Wähle einen Prozess aus.</p>';return}try{const [p,res]=await Promise.all([api("/processes/"+encodeURIComponent(activeProcess.id)),api(processPath("/results"))]);activeProcess=p;lastResults=res;currentProjects=await api(processPath("/projects"));$("processSelect").value=p.id;$("processMeta").innerHTML='<b>'+esc(p.title)+'</b> · '+esc(p.status)+' · '+money(p.budget,p.currency);$("kpiVotes").textContent=Number(res.total_ballots).toLocaleString("de-DE");$("kpiReal").textContent=Number(res.real_ballots).toLocaleString("de-DE");$("kpiSim").textContent=Number(res.simulated_ballots).toLocaleString("de-DE");$("kpiEdges").textContent=Number(res.approval_edges).toLocaleString("de-DE");$("kpiBudget").textContent=money(res.budget,res.currency);$("kpiRequested").textContent=money(res.requested_project_volume,res.currency);$("statusPill").textContent=p.status==="open"?"Abstimmung geöffnet":p.status==="closed"?"Abgeschlossen":"Entwurf";$("statusPill").className="pill "+(p.status==="open"?"green":p.status==="closed"?"amber":"");$("reachText").textContent=res.real_ballots+" manuelle · "+res.simulated_ballots+" simulierte Teilnehmende";$("projectList").innerHTML=renderProjectRows(res.projects,p.status==="open");const allocation=res.allocation;$("allocationNote").textContent=allocation?"MES+ADD1U wurde ausgeführt; Snapshot und Ergebnis sind mit SHA-256-Prüfsummen auditierbar.":"Nach dem Schließen kannst du MES+ADD1U auf dem eingefrorenen Stimmensatz ausführen.";const calcBtn=$("calculateBtn");calcBtn.disabled=p.status!=="closed"||!!allocation;calcBtn.textContent=allocation?"MES + ADD1U abgeschlossen":"MES + ADD1U berechnen";if(allocation){const rows=allocation.projects||[];const selected=rows.filter(x=>x.selected);const audit=res.allocation_audit||{};$("allocationResult").innerHTML='<div class="project"><h3>MES+ADD1U-Verteilung · '+esc(allocation.algorithm_id)+' · '+esc(allocation.algorithm_version)+'</h3><div class="kpis"><div class="kpi"><strong>'+selected.length+'</strong><span>Ausgewählte Projekte</span></div><div class="kpi"><strong>'+money(allocation.total_cost,p.currency)+'</strong><span>Verteiltes Budget</span></div><div class="kpi"><strong>'+money(allocation.budget_left,p.currency)+'</strong><span>Restbudget</span></div><div class="kpi"><strong>'+Number(allocation.voter_reach_pct||0).toFixed(1)+' %</strong><span>Stimmenreichweite</span></div></div><p>'+Number(allocation.voters_reached||0).toLocaleString("de-DE")+' von '+Number(allocation.voters||0).toLocaleString("de-DE")+' Stimmen unterstützen mindestens ein ausgewähltes Projekt. '+Number(allocation.budget_utilization_pct||0).toFixed(1)+' % des Budgets ausgeschöpft.</p><h3>Alle Projekte im Ergebnis</h3>'+rows.map(x=>{const pr=currentProjects.find(y=>y.id===x.project_id);return '<div class="project"><div class="project-head"><div><b>'+esc(pr?.title||x.project_id)+'</b><p>'+Number(x.supporters||0).toLocaleString("de-DE")+' Zustimmungen · '+(x.selected?('Auswahl Nr. '+x.selection_order):'Nicht ausgewählt')+'</p></div><span class="cost">'+money(x.cost,p.currency)+'</span></div><span class="pill '+(x.selected?'green':'amber')+'">'+(x.selected?'Ausgewählt · '+esc(x.selected_by||'MES+ADD1U'):'Nicht ausgewählt')+'</span></div>'}).join("")+'<p class="muted">MES-Auswahl: '+(allocation.mes_selected_project_ids||[]).length+' · ADD1U-Ergänzungen: '+(allocation.utilitarian_added_project_ids||[]).length+' · Reichweite basiert auf dem eingefrorenen Stimmensatz.</p><p class="muted">Audit: '+esc(audit.result_sha256||'Hash nicht verfügbar')+'</p><a href="/processes/'+encodeURIComponent(p.id)+'/audit" target="_blank" rel="noopener">Vollständiges Audit-Protokoll öffnen</a></div>'}else{$("allocationResult").innerHTML="";}const canEdit=p.status==="draft";$("addProjectBtn").disabled=!canEdit;$("openBtn").disabled=!canEdit;$("closeBtn").disabled=p.status!=="open";$("simulateBtn").disabled=p.status!=="open";$("voteHint").textContent=p.status==="open"?"Wähle ein oder mehrere Projekte in der Liste rechts aus.":"Manuelle Teststimmen sind nur während einer geöffneten Abstimmung möglich."}catch(e){notify(e.message)}}
 async function submitVote(){try{if(!activeProcess||activeProcess.status!=="open")throw new Error("Die Abstimmung ist nicht geöffnet.");const ids=[...document.querySelectorAll(".approval-check:checked")].map(x=>x.value);if(!ids.length)throw new Error("Bitte mindestens ein Projekt auswählen.");let key=$("voterKey").value.trim();if(!key){key="test-"+crypto.randomUUID();$("voterKey").value=key}await api(processPath("/ballots"),"POST",{voter_key:key,approved_project_ids:ids});$("voterKey").value="";await refreshDashboard();notify("Teststimme gespeichert.")}catch(e){notify(e.message)}}
