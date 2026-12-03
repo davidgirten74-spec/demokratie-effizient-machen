@@ -47,3 +47,7 @@ class BallotCreate(BaseModel):
     # Test-only pseudonymous identifier; not identity verification.
     voter_key: str = Field(min_length=8, max_length=128)
     approved_project_ids: list[str] = Field(min_length=1, max_length=500)
+
+
+class ProjectBulkCreate(BaseModel):
+    projects: list[ProjectCreate] = Field(min_length=1, max_length=100)
