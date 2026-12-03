@@ -6,14 +6,14 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.db import get_db
+from app.db import get_db, sqlite_write_lock
 from app.models import Process, Project, Ballot, Approval
 from app.schemas.process import ProcessCreate, ProcessRead, ProjectCreate, ProjectBulkCreate, ProjectRead, BallotCreate
 
 router = APIRouter()
 
 
-@router.post("", response_model=ProcessRead, status_code=201)
+@router.post("", response_model=ProcessRead, status_code=201, dependencies=[Depends(sqlite_write_lock)])
 def create_process(payload: ProcessCreate, db: Session = Depends(get_db)):
     item = Process(
         id=str(uuid4()), title=payload.title, description=payload.description,
@@ -38,7 +38,7 @@ def get_process(process_id: str, db: Session = Depends(get_db)):
     return item
 
 
-@router.post("/{process_id}/projects", response_model=ProjectRead, status_code=201)
+@router.post("/{process_id}/projects", response_model=ProjectRead, status_code=201, dependencies=[Depends(sqlite_write_lock)])
 def create_project(process_id: str, payload: ProjectCreate, db: Session = Depends(get_db)):
     process = db.get(Process, process_id)
     if process is None:
@@ -61,7 +61,7 @@ def create_project(process_id: str, payload: ProjectCreate, db: Session = Depend
     return project
 
 
-@router.post("/{process_id}/projects/bulk", response_model=list[ProjectRead], status_code=201)
+@router.post("/{process_id}/projects/bulk", response_model=list[ProjectRead], status_code=201, dependencies=[Depends(sqlite_write_lock)])
 def create_projects_bulk(process_id: str, payload: ProjectBulkCreate, db: Session = Depends(get_db)):
     """Atomically add up to 100 validated projects to a draft process."""
     process = db.get(Process, process_id)
@@ -143,7 +143,7 @@ def list_projects(process_id: str, db: Session = Depends(get_db)):
     ).all()
 
 
-@router.post("/{process_id}/open", response_model=ProcessRead)
+@router.post("/{process_id}/open", response_model=ProcessRead, dependencies=[Depends(sqlite_write_lock)])
 def open_process(process_id: str, db: Session = Depends(get_db)):
     process = db.get(Process, process_id)
     if process is None:
@@ -158,7 +158,7 @@ def open_process(process_id: str, db: Session = Depends(get_db)):
     return process
 
 
-@router.post("/{process_id}/ballots", status_code=201)
+@router.post("/{process_id}/ballots", status_code=201, dependencies=[Depends(sqlite_write_lock)])
 def submit_ballot(process_id: str, payload: BallotCreate, db: Session = Depends(get_db)):
     process = db.get(Process, process_id)
     if process is None:
@@ -189,7 +189,7 @@ def submit_ballot(process_id: str, payload: BallotCreate, db: Session = Depends(
     return {"status": "accepted", "ballot_id": ballot.id, "simulated": False}
 
 
-@router.post("/{process_id}/simulate")
+@router.post("/{process_id}/simulate", dependencies=[Depends(sqlite_write_lock)])
 def simulate_ballots(
     process_id: str,
     count: int = Query(default=1000, ge=1, le=10000),
@@ -351,7 +351,7 @@ def process_results(process_id: str, db: Session = Depends(get_db)):
     }
 
 
-@router.post("/{process_id}/close", response_model=ProcessRead)
+@router.post("/{process_id}/close", response_model=ProcessRead, dependencies=[Depends(sqlite_write_lock)])
 def close_process(process_id: str, db: Session = Depends(get_db)):
     process = db.get(Process, process_id)
     if process is None:
@@ -364,7 +364,7 @@ def close_process(process_id: str, db: Session = Depends(get_db)):
     return process
 
 
-@router.post("/{process_id}/result")
+@router.post("/{process_id}/result", dependencies=[Depends(sqlite_write_lock)])
 def calculate_result(process_id: str, db: Session = Depends(get_db)):
     """Freeze a closed ballot set, calculate MES+ADD1U once, and persist hashes."""
     import hashlib
