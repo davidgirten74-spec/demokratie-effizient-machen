@@ -47,7 +47,8 @@ def create_project(process_id: str, payload: ProjectCreate, db: Session = Depend
         raise HTTPException(409, "Projects can only be added while draft")
     project = Project(
         id=str(uuid4()), process_id=process_id, title=payload.title,
-        description=payload.description, cost=payload.cost, position=len(process.projects)
+        description=payload.description, cost=payload.cost, category=payload.category,
+        size_class=payload.size_class, position=len(process.projects)
     )
     db.add(project)
     db.commit()
@@ -81,8 +82,8 @@ def create_projects_bulk(process_id: str, payload: ProjectBulkCreate, db: Sessio
     projects = [
         Project(
             id=str(uuid4()), process_id=process_id, title=item.title.strip(),
-            description=item.description.strip(), cost=item.cost,
-            position=first_position + index,
+            description=item.description.strip(), cost=item.cost, category=item.category,
+            size_class=item.size_class, position=first_position + index,
         )
         for index, item in enumerate(payload.projects)
     ]
@@ -251,6 +252,8 @@ def process_results(process_id: str, db: Session = Depends(get_db)):
             "title": project.title,
             "description": project.description,
             "cost": float(project.cost),
+            "category": project.category,
+            "size_class": project.size_class,
             "approvals": approvals,
             "real_approvals": real_approvals,
             "approval_share_percent": round(100 * approvals / total_ballots, 2) if total_ballots else 0,
