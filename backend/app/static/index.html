@@ -96,7 +96,7 @@ footer{color:#8396ab;font-size:12px;padding:10px 0 0}
 <div id="allocationNote" class="notice" style="margin-top:14px">Nach dem Schließen kannst du MES+ADD1U auf dem eingefrorenen Stimmensatz ausführen.</div><button id="calculateBtn" class="blue" onclick="calculateAllocation()" disabled>MES + ADD1U berechnen</button><div id="allocationResult" style="margin-top:12px"></div>
 </section>
 <section class="panel">
-<h2>04 · Massensimulation</h2>
+<h2>05 · Massensimulation</h2>
 <p>Erzeuge hunderte oder tausende synthetische Bürgerstimmen in einem einzigen Vorgang. Die Datenbank speichert sie gesammelt; du musst nicht jede Stimme einzeln eingeben.</p>
 <div class="two"><div><label for="simCount">Anzahl Bürger</label><input id="simCount" type="number" min="1" max="5000" value="1000"></div><div><label for="simProbability">Zustimmungswahrscheinlichkeit je Projekt</label><select id="simProbability"><option value="0.10">10 % · zurückhaltend</option><option value="0.25" selected>25 % · ausgewogen</option><option value="0.40">40 % · hoch</option><option value="0.60">60 % · sehr hoch</option></select></div></div>
 <button id="simulateBtn" onclick="simulate()" class="blue">⚡ Stimmen simulieren</button>
@@ -138,18 +138,18 @@ const exampleProjectRows=[
  ["Trinkbrunnen im Stadtgebiet",40000,"Installation öffentlicher Trinkwasserbrunnen"]
 ];
 function loadExampleProjects(){
- $("bulkProjects").value=exampleProjectRows.map(row=>row.join("\\t")).join("\\n");
+ $("bulkProjects").value=exampleProjectRows.map(row=>row.join("\t")).join("\n");
  updateBulkPreview();
 }
 function parseBulkProjects(){
  const raw=$("bulkProjects").value.trim();
  if(!raw)return [];
- return raw.split(/\\r?\\n/).map((line,index)=>{
-  const cells=line.split("\\t");
+ return raw.split(/\r?\n/).map((line,index)=>{
+  const cells=line.split("\t");
   if(cells.length!==3)throw new Error("Zeile "+(index+1)+": Bitte genau drei Tab-getrennte Spalten verwenden.");
   const [title,cost,description]=cells.map(x=>x.trim());
   if(!title||!cost)throw new Error("Zeile "+(index+1)+": Titel und Kosten sind Pflicht.");
-  if(!/^\\d+$/.test(cost))throw new Error("Zeile "+(index+1)+": Kosten müssen ganze Zahlen ohne Tausendertrennzeichen sein.");
+  if(!/^\d+$/.test(cost))throw new Error("Zeile "+(index+1)+": Kosten müssen ganze Zahlen ohne Tausendertrennzeichen sein.");
   return {title,description,cost};
  });
 }
