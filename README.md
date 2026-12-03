@@ -86,3 +86,8 @@ Projektzusammenlegung: [synthetischer Bericht](benchmarks/project_merging_scenar
 Kostenschätzungs-Sensitivität: [Bericht](benchmarks/cost_estimation_sensitivity.md) und [Sweep-CSV](benchmarks/cost_estimation_sensitivity.csv).
 
 Skalierung kleiner/mittlerer/großer Portfolios: [Benchmark-Bericht](benchmarks/portfolio_scale_benchmark.md) und [CSV](benchmarks/portfolio_scale_benchmark.csv).
+
+
+## Ballot-source separation (demo safety)
+
+A process may contain either manual test ballots or synthetic `SIM-` simulation ballots, but never both when calculating an allocation. `POST /processes/{id}/result` returns HTTP 409 for a mixed-source process. Create separate demo processes for manual test ballots and synthetic simulation runs. The audit snapshot and result record the source classification and source-specific counts. This is a demo safeguard only: manual test ballots are not identity-checked, and synthetic ballots are never real votes.
