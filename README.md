@@ -22,9 +22,10 @@ Dies ist eine technische Demo, **kein Wahl- oder Bürgerentscheid-System**. Es g
 - `GET /docs` – interaktive API-Dokumentation
 - `POST /processes` – Prozess anlegen
 - `POST /processes/{id}/projects` – Projekt anlegen
+- `POST /processes/{id}/projects/generate?count=24&seed=123` – reproduzierbare, zufällige Projektvorschläge (1–100) als nicht gespeicherte Vorschau
 - `POST /processes/{id}/open` – Abstimmung öffnen
 - `POST /processes/{id}/ballots` – manuelle Teststimme
-- `POST /processes/{id}/simulate?count=1000&approval_probability=0.25` – Massensimulation (max. 5.000 pro Aufruf)
+- `POST /processes/{id}/simulate?count=10000&approval_probability=0.25&seed=123` – Massensimulation ohne festes 5.000-Stimmen-Limit; optionale Seeds machen Läufe reproduzierbar
 - `GET /processes/{id}/results` – Dashboard-Daten
 - `POST /processes/{id}/close` – Stimmensatz schließen
 - `POST /processes/{id}/result` – MES+ADD1U einmalig berechnen und Audit-Datensatz speichern
@@ -111,3 +112,10 @@ Jedes Projekt speichert eine fachliche Kategorie (`education`, `mobility`, `soci
 ## Duplikatschutz bei Projekten
 
 Sowohl die Einzelanlage als auch der Mehrfachimport weisen Projekttitel zurück, die innerhalb desselben Entwurfsprozesses bereits vorhanden sind. Der Vergleich ignoriert Groß-/Kleinschreibung und äußere Leerzeichen. Ein abgewiesener Einzel- oder Batch-Request erzeugt keine zusätzlichen Projekte.
+
+
+## Zufallsgenerierte Projektpakete und skalierte Massensimulation
+
+Das Dashboard kann 1–100 unterschiedliche, synthetische Projektvorschläge aus mehreren kommunalen Themenfeldern und Quartiersvarianten erzeugen. Die Vorschläge werden zunächst nur als Vorschau in den tab-getrennten Editor geladen; erst nach Prüfung und Klick auf den Sammelimport werden sie gespeichert. Ein Seed kann über die API zur Reproduktion angegeben werden. Titel vorhandener Projekte werden bei der Generierung ausgeschlossen. Beispielkosten sind ausschließlich Modellannahmen und müssen fachlich geprüft werden.
+
+Die Massensimulation besitzt kein festes 5.000-Stimmen-Limit mehr. Ein optionaler Seed erlaubt reproduzierbare Stimmensätze. Ballots werden intern in 1.000er-Paketen geflusht und in einer einzigen Datenbanktransaktion gespeichert; bei Fehlern wird die gesamte Simulation zurückgerollt. Die Paketgröße begrenzt den temporären ORM-Speicher, nicht die Stimmenzahl. Die Ressourcen des Render-Dienstes und der Datenbank bleiben die praktische Grenze. Für die spätere MES+ADD1U-Auswertung größerer Stimmensätze ist weiterhin der native C++-Compiler erforderlich; der NumPy-Fallback bleibt bewusst auf 2.500 Stimmen begrenzt. MES+ADD1U selbst wird nicht verändert.

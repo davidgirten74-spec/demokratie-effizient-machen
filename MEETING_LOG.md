@@ -1256,3 +1256,43 @@ Genau ein Entwicklungsschritt: Duplikatschutz für die Einzelprojektanlage an di
 
 ### Nächste konkrete Aufgabe
 Projektbearbeitung über die UI (Ändern/Löschen im Entwurfsstatus) inklusive konsistenter Abhängigkeits-/Ausschlussmodellierung und klarer Trennung zwischen Metadaten und tatsächlich algorithmisch erzwungenen Nebenbedingungen.
+
+
+## 2026-12-03 11:21 CET – Review: Projektgenerator und Massensimulation ohne 5.000er-Cap
+
+### Ausgangsprüfung
+- Repository: `davidgirten74-spec/demokratie-effizient-machen`, Default-Branch `main`; Schreibberechtigung vorhanden.
+- Vorheriger offener PR #5 (Einzelprojekt-Duplikatschutz) hatte erfolgreichen GitHub-Actions-Check `pytest` (Run 47082584579, Conclusion success) und wurde vor Beginn dieser Änderung per Squash-Merge integriert: `94fe3a1b84454f8a50dd7b2150407818a361013e`.
+- Aktueller API-Befund: `POST /projects/bulk` akzeptiert 1–100 Projekte; UI bietet nur ein statisches 12er-Beispielpaket bzw. manuelle Tab-Eingabe. Kein Generator für variantenreiche, plausible Vorschläge.
+- Kritischer Simulationsbefund: Backend-Query und UI setzten `count <= 5000`; Backend hielt sämtliche ORM-Ballots samt Approval-Objekten bis zum Commit im Speicher.
+- Algorithmusbefund: MES+ADD1U-Adapter verwendet nativ C++ ohne entsprechende 5.000-Grenze; der NumPy-Fallback hat weiterhin eine separate Grenze von 2.500 Stimmen und verlangt darüber einen C++-Compiler. Diese Engine-Grenze wird nicht als Simulationseingabegrenze missverstanden und nicht verändert.
+- Render-Service `srv-dc887l15efls73dgqt40`: Branch `main`, Auto-Deploy `yes`, Region Frankfurt. Letzter vor Umsetzung gelisteter Live-Deploy: `dep-dc8jq1afngtc7399238g`, Commit `632d64b`. Nach dem Merge von PR #5 war zum Zeitpunkt der Umsetzung noch kein Deploy für `94fe3a1` bestätigt.
+
+### Rollenbeiträge
+- **Software Engineer (Architektur/API/Sicherheit):** Projektvorschläge sollen zunächst als nicht persistierte Vorschau zurückgegeben werden. Erst der bestehende atomare Bulk-Endpunkt schreibt nach Nutzerprüfung. Generator bleibt draft-only und respektiert vorhandene Titel. Massensimulation ohne 5.000er-Validierungslimit, aber mit begrenzten ORM-Batches innerhalb genau einer Transaktion; keine Teilpersistenz bei Fehlern.
+- **Implementierungsentwickler (Code/Algorithmus/Tests/Performance):** Zufallsgenerator mit Seed, Themen-/Quartierskombinationen und ganzzahligen Modellkosten liefert bis zu 100 eindeutige Vorschläge. Simulation flush't 1.000 Ballots pro Batch und gibt Seed sowie Batchgröße zurück. Regressionstests decken reproduzierbare Vorschau, Duplikatvermeidung, draft-Sperre und 5.001 simulierte Stimmen ab. MES+ADD1U-Engine, C++-Port und Parameter bleiben unangetastet.
+- **Produktentwickler (Bürgerprozess/UX/Anforderungen):** Eine Anzahl wählen, Paket generieren, Vorschläge im vorhandenen Editor prüfen und anschließend gesammelt importieren. Generierte Inhalte und Kosten sind sichtbar als synthetische Modellannahmen markiert. Simulationsoberfläche erlaubt größere Stimmenzahlen und optionalen Seed; manuelle Teststimmen bleiben davon getrennt.
+
+### Gemeinsame Entscheidung
+Ein zusammenhängender Entwicklungsschritt: die vorhandene Projektmassenanlage um einen reproduzierbaren Vorschau-Generator ergänzen und die Massensimulation vom willkürlichen 5.000er-Limit befreien, dabei ORM-Speicher durch 1.000er-Batches begrenzen und Transaktionsatomarität erhalten. Keine Änderung an MES+ADD1U, an der Stimmenquellentrennung oder am Demo-Status.
+
+### Änderungen
+- Neu: `backend/app/services/project_generator.py` mit 30 kommunalen Projektvorlagen, Quartiersvarianten, zufälligen ganzzahligen Modellkosten, Seed und Ausschluss bereits vorhandener Titel.
+- `backend/app/routers/processes.py`: neuer draft-only Endpunkt `POST /{process_id}/projects/generate`; Vorschläge werden nicht automatisch persistiert. Simulation hat kein festes maximales `count`, optionalen Seed und speichert in 1.000er-Batches in einer gemeinsamen Transaktion.
+- `backend/app/static/index.html`: UI-Generator (1–100 Projekte), Vorschau im editierbaren Bulk-Editor, Import erst nach Prüfung; Stimmenlimit aus Eingabefeld und Client-Validierung entfernt, optionaler Simulations-Seed ergänzt.
+- `backend/tests/test_api.py`: Tests für Generator-Reproduzierbarkeit/Vielfalt/Preview-only/Import, vorhandene Titel und draft-Sperre sowie 5.001 Stimmen in mehreren Batches.
+- `README.md`: API-Verträge, Generatorvorschau, Batch-Verhalten und verbleibende NumPy-Fallback-Grenze dokumentiert.
+- MES+ADD1U bleibt die festgelegte Verteilungsgrundlage. Manuelle Teststimmen und synthetische `SIM-`-Stimmen bleiben strikt getrennt. Demo ohne Identitäts- oder Wahlberechtigungsprüfung.
+
+### Testergebnisse
+- Änderungen werden als einzelner Git-Commit auf dem Feature-Branch veröffentlicht; GitHub Actions führt die vollständige Backend-Testsuite aus.
+- Kein lokaler Testlauf möglich: GitHub-Repository konnte aus der verfügbaren Containerumgebung nicht geklont werden (DNS-Auflösung für github.com fehlgeschlagen). Daher wird kein lokaler Pytest-Pass behauptet.
+- CI-Ergebnis und Render-Build/Deploy werden nach Push anhand der tatsächlichen Statusdaten geprüft.
+
+### Commit und Deployment
+- Branch: `feature/project-generator-unlimited-simulation-20261203`.
+- Basis: `94fe3a1b84454f8a50dd7b2150407818a361013e`.
+- Render wird nicht manuell ausgelöst. Deploy nur nach erfolgreicher CI und Integration; tatsächlicher Commit/Status werden anschließend geprüft.
+
+### Nächste konkrete Aufgabe
+CI vollständig abwarten. Bei Erfolg PR integrieren, Render-Deploy für den neuen Main-Commit prüfen und Live-Smoke-Test ausführen. Für MES+ADD1U-Auswertungen über 2.500 Stimmen sicherstellen, dass der native C++-Compiler verfügbar ist; der NumPy-Fallback bleibt begrenzt.
