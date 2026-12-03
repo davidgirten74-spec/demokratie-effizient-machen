@@ -1010,3 +1010,47 @@ Die Stimmenquellen-Trennung wird auf einem neuen Branch direkt vom aktuellen Mai
 - Der vorherige Lauf `47047691305` bleibt als dokumentierter Fehllauf sichtbar (43 passed, 1 failed); Ursache war der fehlende, im Fixture-Katalog referenzierte Kostensensitivitätstest. Der fehlende Test wurde ergänzt und der vollständige Lauf danach erfolgreich wiederholt.
 - CI-Erfolg ist für den Code-/Test-Commit `60f7deb81251efde4b08d4464e8bb11dd92dae16` verifiziert. Der anschließende reine Protokoll-Commit löste einen weiteren Lauf aus; dieser war bei der letzten Statusabfrage noch in Bearbeitung.
 - Deployment weiterhin nicht ausgelöst. Es bleibt erforderlich, den neuen Branch über einen Pull Request zu integrieren und danach den tatsächlichen Render-Deploy sowie Live-Smoke-Test zu prüfen.
+
+
+## 2026-12-03 08:03 CET – Review: Stimmenquellen-Isolation, CI und Release-Gate
+
+### Ausgangsprüfung (Remote-Quellen)
+- GitHub-Branches: main, fix/ballot-source-isolation-20261203, automation/ballot-source-separation-20261202.
+- Offene Pull Requests: PR #2 „Enforce ballot source separation on current main“ sowie der ältere PR #1. PR #2 ist der aktuelle Kandidat; PR #1 bleibt historisch/veraltet und soll nicht als Integrationsbasis verwendet werden.
+- main/backend/tests/test_api.py enthält weiterhin den alten gemischten E2E-Fall (250 synthetische + 1 manuelle Stimme, danach HTTP 200). Das zeigt, dass der Schutz noch nicht in main angekommen ist.
+- Im Branch fix/ballot-source-isolation-20261203 ist der E2E-Test auf synthetic-only umgestellt; separate Tests decken mixed → HTTP 409 ohne Audit, synthetic-only mit Audit-Klassifikation und manual-only mit erfolgreichem Audit ab.
+- Die Branch-Implementierung in backend/app/routers/processes.py prüft die Stimmenquelle vor run_mes_add1u; Audit-Snapshot und Ergebnis enthalten Klassifikation und getrennte Zähler.
+- .github/workflows/backend-tests.yml führt bei Push auf main und dem Fix-Branch sowie bei Pull Requests die vollständige Backend-Pytest-Suite aus.
+- MES+ADD1U-Engine, Referenz, Algorithmusversion und Parameter sind im geprüften Branch nicht verändert.
+
+### Rollenreview
+- Software Engineer (Architektur/API/Sicherheit): Die API-Grenze im Fix-Branch ist korrekt positioniert: gemischte Quellen werden vor dem Algorithmusaufruf abgewiesen. Das SIM-Präfix bleibt eine Demo-Klassifikation und bietet keinerlei Identitäts- oder Wahlberechtigungsprüfung. Hauptrisiko: main ist weiterhin der ungeschützte Live-Stand, bis PR #2 integriert und deployed ist.
+- Implementierungsentwickler (Code/Algorithmus/Tests/Performance): Der Testbestand im Fix-Branch trennt Manual-only, Synthetic-only und Mixed. GitHub Actions Run 47047785976 ist abgeschlossen; Job pytest und der Schritt Run backend test suite haben Conclusion success. Das vorherige Protokoll dokumentiert 45 passed, 1 nicht blockierende Warnung, 0 failed und 5,63 s. Der vorherige CI-Lauf 47047691305 hatte 43 passed/1 failed; die fehlende Kostensensitivitäts-Regression wurde danach ergänzt. Die Warnung betrifft die Starlette-TestClient/httpx-Deprecation.
+- Produktentwickler (Bürgerprozess/UX/Anforderungen): Ein Prozess repräsentiert genau eine Quelle. Manuelle Stimmen sind manuelle Teststimmen; SIM-Stimmen sind synthetische Simulationen. Beide bleiben klar als Testdaten bezeichnet. Die Anwendung darf nicht als echte Bürgerbeteiligungs- oder Wahlplattform präsentiert werden.
+
+### Gemeinsame Entscheidung
+PR #2 ist die richtige Integrationsbasis. Nächster Freigabeschritt ist die Prüfung des aktuellen PR-Head-Checks und anschließend die Integration ausschließlich bei grünem Pflichtstatus. Kein Algorithmuswechsel und keine Vermischung von Stimmenquellen.
+
+### Genau ein abgeschlossener Schritt in diesem Meeting
+- Dieses Review samt Rollenbeiträgen, aktuellem CI-Nachweis, Deployment-Befund und konkretem Release-Gate wird in diesem Protokoll festgehalten.
+- Keine Anwendungscodeänderung und keine neue Teständerung in diesem Meeting: Die vorhandenen Remote-Tests im Fix-Branch decken die drei Quellenfälle bereits ab; es wurde keine zusätzliche Testlücke festgestellt.
+
+### Testergebnisse
+- GitHub Actions Run: https://github.com/davidgirten74-spec/demokratie-effizient-machen/actions/runs/47047785976
+- Job pytest: completed / success; alle Job-Schritte einschließlich Dependency-Installation und Backend-Testschritt erfolgreich.
+- Ergebnis laut CI-Protokoll: 45 passed, 1 warning, 0 failed, 5,63 s.
+- Dieser Testnachweis gilt für Code-/Test-Commit 60f7deb81251efde4b08d4464e8bb11dd92dae16. Der zusätzliche Dokumentationscommit wurde nicht als neuer Anwendungstestlauf ausgegeben.
+- Für den verkürzten SHA 81e1cab wurde kein eigener Push-Workflow-Run zurückgegeben. Daher wird kein zusätzlicher CI-Pass für diesen späteren Dokumentationsstand behauptet.
+
+### Commit und Deployment
+- Protokolländerung wird auf fix/ballot-source-isolation-20261203 committed; keine Änderung an main.
+- Render-Service demokratie-effizient-machen: Branch main, Auto-Deploy yes, Frankfurt, nicht suspendiert.
+- Neuester Render-Deploy im abgefragten Verlauf: dep-dc88m3mq1p3s73cvu8cg, Status live, Build beendet; deployed Commit 160877877dc7f0403d2de03faa69c2dc0862c8e6.
+- Kein Deploy für PR #2 oder den aktuellen Fix-Branch. Es wurde kein manueller Deploy ausgelöst.
+- Da PR #2 noch nicht integriert ist, bleibt der Live-Service auf dem alten Main-Stand.
+
+### Nächster konkreter Schritt
+1. PR #2 und seinen aktuellen Head-Status in GitHub prüfen; nur bei erfolgreichem erforderlichem CI-Status integrieren.
+2. Nach Merge den Render-Auto-Deploy abwarten und Deploy-ID sowie deployed Commit-SHA erneut abrufen.
+3. Erst danach Live-Smoke-Test für /health, /docs, Manual-only, Synthetic-only und Mixed (HTTP 409, kein Audit) ausführen.
+4. Vor jeder echten Bürgerbeteiligung bleiben Identitäts-/Teilnahmeprüfung, Datenschutz, Persistenz und unabhängige Sicherheitsprüfung separate Blocker.
