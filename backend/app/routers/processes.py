@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.models import Process, Project, Ballot, Approval
-from app.schemas.process import ProcessCreate, ProcessRead, ProjectCreate, ProjectRead, BallotCreate
+from app.schemas.process import ProcessCreate, ProcessRead, ProjectCreate, ProjectBulkCreate, ProjectRead, BallotCreate
 
 router = APIRouter()
 
@@ -53,6 +53,48 @@ def create_project(process_id: str, payload: ProjectCreate, db: Session = Depend
     db.commit()
     db.refresh(project)
     return project
+
+
+@router.post("/{process_id}/projects/bulk", response_model=list[ProjectRead], status_code=201)
+def create_projects_bulk(process_id: str, payload: ProjectBulkCreate, db: Session = Depends(get_db)):
+    """Atomically add up to 100 validated projects to a draft process."""
+    process = db.get(Process, process_id)
+    if process is None:
+        raise HTTPException(404, "Process not found")
+    if process.status != "draft":
+        raise HTTPException(409, "Projects can only be added while draft")
+
+    titles = [item.title.strip().casefold() for item in payload.projects]
+    if len(titles) != len(set(titles)):
+        raise HTTPException(422, "Bulk import contains duplicate project titles")
+    existing_titles = {
+        title.strip().casefold()
+        for title in db.scalars(select(Project.title).where(Project.process_id == process_id)).all()
+    }
+    duplicates = sorted(set(titles) & existing_titles)
+    if duplicates:
+        raise HTTPException(422, "Project title already exists in this process: " + ", ".join(duplicates))
+
+    first_position = db.scalar(
+        select(func.count(Project.id)).where(Project.process_id == process_id)
+    ) or 0
+    projects = [
+        Project(
+            id=str(uuid4()), process_id=process_id, title=item.title.strip(),
+            description=item.description.strip(), cost=item.cost,
+            position=first_position + index,
+        )
+        for index, item in enumerate(payload.projects)
+    ]
+    try:
+        db.add_all(projects)
+        db.commit()
+        for project in projects:
+            db.refresh(project)
+    except Exception:
+        db.rollback()
+        raise
+    return projects
 
 
 @router.get("/{process_id}/projects", response_model=list[ProjectRead])
@@ -215,6 +257,11 @@ def process_results(process_id: str, db: Session = Depends(get_db)):
             "real_approval_share_percent": round(100 * real_approvals / real_ballots, 2) if real_ballots else 0,
         })
 
+    import json
+    from app.models import AuditRun
+    audit = db.scalar(select(AuditRun).where(AuditRun.process_id == process_id))
+    allocation = json.loads(audit.result_json) if audit is not None else None
+
     return {
         "process_id": process.id,
         "title": process.title,
@@ -231,8 +278,16 @@ def process_results(process_id: str, db: Session = Depends(get_db)):
         "real_approval_edges": real_edges,
         "requested_project_volume": float(requested_cost),
         "budget_minus_requested_volume": float(process.budget - requested_cost),
-        "allocation_status": "not_run",
-        "allocation_notice": "This dashboard reports approval data only. No project funding decision has been calculated.",
+        "allocation_status": "calculated" if allocation is not None else "not_run",
+        "allocation_notice": None if allocation is not None else "MES+ADD1U has not been calculated for this process.",
+        "allocation": allocation,
+        "allocation_audit": ({
+            "audit_run_id": audit.id,
+            "algorithm_id": audit.algorithm_id,
+            "algorithm_version": audit.algorithm_version,
+            "snapshot_sha256": audit.snapshot_sha256,
+            "result_sha256": audit.result_sha256,
+        } if audit is not None else None),
         "projects": project_rows,
     }
 

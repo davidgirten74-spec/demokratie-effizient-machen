@@ -28,6 +28,14 @@ class ProjectCreate(BaseModel):
     description: str = Field(default="", max_length=4000)
     cost: Decimal = Field(gt=0, max_digits=16, decimal_places=2)
 
+    @field_validator("title")
+    @classmethod
+    def title_must_contain_text(cls, value: str) -> str:
+        value = value.strip()
+        if len(value) < 3:
+            raise ValueError("Project title must contain at least 3 non-whitespace characters")
+        return value
+
     @field_validator("cost")
     @classmethod
     def cost_uses_whole_currency_units(cls, value: Decimal) -> Decimal:
@@ -47,3 +55,7 @@ class BallotCreate(BaseModel):
     # Test-only pseudonymous identifier; not identity verification.
     voter_key: str = Field(min_length=8, max_length=128)
     approved_project_ids: list[str] = Field(min_length=1, max_length=500)
+
+
+class ProjectBulkCreate(BaseModel):
+    projects: list[ProjectCreate] = Field(min_length=1, max_length=100)

@@ -1151,3 +1151,70 @@ Als nächstes muss die bereits getestete Main-Version tatsächlich auf Render au
 - Der Deploy enthält den gemergten Anwendungscode aus `22dc3c6` sowie das Review-Protokoll. Render bestätigt den neuen Commit als live.
 - Live-Smoke-Test konnte nicht abgeschlossen werden: Der verfügbare HTTP/Web-Abruf erreicht die Render-URL nicht (Root, `/health`, `/docs` nicht abrufbar). Daher werden keine Aussagen über erfolgreich getestete Live-API-Routen oder End-to-End-Prozesse getroffen.
 - Nächster Schritt: Runtime-Logs bzw. ein geeigneter direkter HTTP-Testzugang verwenden und Root/Health/OpenAPI sowie Manual-only, Synthetic-only und Mixed (HTTP 409 ohne Audit) auf dem Live-Service prüfen.
+
+
+## 2026-12-03 10:22 CET – Review: Simulationsergebnis sichtbar machen
+
+### Ausgangsprüfung
+- Repository: davidgirten74-spec/demokratie-effizient-machen, Default-Branch main; Schreibberechtigung vorhanden.
+- README beschreibt den Ablauf und Ergebnis-/Audit-Endpunkte.
+- POST /processes/{id}/result speichert das vollständige MES+ADD1U-Ergebnis unveränderlich in AuditRun.result_json.
+- Kritischer UI/API-Befund: Das Dashboard erwartet in GET /processes/{id}/results ein Feld allocation, die Route lieferte jedoch dauerhaft allocation_status: not_run und kein Ergebnisobjekt. Dadurch blieb die Ergebnisanzeige nach erfolgreicher Berechnung leer, obwohl das Audit-Ergebnis gespeichert war.
+- Render-Service Branch main, Auto-Deploy bei Commits aktiv. Letzter bestätigter Deploy: dep-dc8j39ifngtc73979s4g, Status live, Commit c7799cb2da5bc0ffcf6b7f54fb180336c5370684.
+- Backend-Tests decken MES+ADD1U-Berechnung, Manual-only, Synthetic-only, Mixed-Source-409 und Audit-Hashes ab. Der Ergebnis-Endpunkt nach Berechnung war nicht getestet.
+
+### Rollenreview
+- Software Engineer: Ergebnis ist bereits korrekt im AuditRun persistiert. Der Ergebnis-Read-Endpunkt muss denselben gespeicherten Datensatz ausliefern, statt eine zweite Berechnung oder abweichende Kennzahlen abzuleiten.
+- Implementierungsentwickler: GET /results ergänzt das gespeicherte JSON-Ergebnis und Audit-Metadaten. Ein Regressionstest gleicht Auswahlzeilen, Gesamtkosten, Restbudget, Reichweite und Result-Hash mit POST /result ab.
+- Produktentwickler: Nach Berechnung müssen alle Projekte sichtbar sein, einschließlich nicht ausgewählter Vorhaben, Auswahlreihenfolge und Auswahlpfad. Budgetverbrauch, Restbudget, Reichweite und Audit-Link gehören in die Ergebnisansicht.
+
+### Gemeinsame Entscheidung
+Genau ein Entwicklungsschritt: den bereits persistierten MES+ADD1U-Output über GET /results verfügbar machen und im bestehenden Dashboard vollständig darstellen. Mehrfach-Projekterstellung wird als nächster separater Schritt vorgemerkt. Manuelle Teststimmen und synthetische Simulationsstimmen bleiben strikt getrennt; die Anwendung bleibt eine Demo ohne Identitäts-/Wahlberechtigungsprüfung.
+
+### Änderungen
+- backend/app/routers/processes.py: GET /results liest den vorhandenen AuditRun und liefert allocation, allocation_status und Hash-/Audit-Metadaten zurück. Keine Neuberechnung.
+- backend/app/static/index.html: Ergebnisbereich zeigt alle Projekte, Auswahlstatus, Reihenfolge, MES-/ADD1U-Pfad, Budgetverbrauch, Restbudget, Stimmenreichweite und Audit-Hash.
+- backend/tests/test_api.py: Regressionstest ergänzt, der Dashboard-Ausgabe gegen den gespeicherten POST /result-Output abgleicht.
+- README.md: Ergebnisdatenvertrag und Anzeige dokumentiert.
+- MES+ADD1U-Engine, Version, Parameter und Stimmensatz wurden nicht geändert.
+
+### Testergebnisse
+- Teständerung committed; GitHub Actions wird nach Push ausgeführt.
+- Kein lokaler pytest-Lauf in dieser Ausführung.
+- Kein Testergebnis wird vor Abschluss der CI behauptet.
+
+### Commit und Deployment
+- Änderungen auf Feature-Branch feature/simulation-results-dashboard-20261203.
+- Render wird nicht manuell deployed; Auto-Deploy ist auf main konfiguriert. Erst nach Merge und erfolgreicher CI ist ein Live-Deploy zulässig.
+- Letzter bestätigter Render-Deploy zum Reviewstart: dep-dc8j39ifngtc73979s4g, Status live, Commit c7799cb2da5bc0ffcf6b7f54fb180336c5370684.
+
+### Nächster konkreter Schritt
+1. GitHub Actions für diesen Branch vollständig erfolgreich abschließen.
+2. PR öffnen und mergen.
+3. Render-Auto-Deploy anhand Deploy-ID und Commit-SHA verifizieren.
+4. Live-Ergebnisanzeige mit isoliertem Synthetic-only-Demoprozess testen.
+5. Separater Folgeauftrag: Mehrfach-Projekterstellung mit validierter Batch-Eingabe und realistischen kleinen, mittleren und großen Projektvorschlägen.
+
+
+## 2026-12-03 – Entwicklungsschritt: atomarer Mehrfach-Projektimport
+
+### Rollenreview
+- **Software Engineer:** Ein eigener Bulk-Endpunkt ist gegenüber mehreren Einzelrequests vorzuziehen: gemeinsame Validierung, feste Obergrenze von 100, Statusprüfung auf draft, Duplikatprüfung und eine Datenbanktransaktion. Fehler dürfen keine Teilmenge speichern.
+- **Implementierungsentwickler:** Wiederverwendung des bestehenden ProjectCreate-Schemas stellt sicher, dass auch Bulk-Einträge positive ganzzahlige Kosten und dieselben Titel-/Beschreibungslimits einhalten. Positionswerte folgen der Eingabereihenfolge.
+- **Produktentwickler:** Ein Tab-getrennter Editor erlaubt Copy/Paste aus Tabellenkalkulationen. Ein editierbares Beispielpaket deckt Bildung, Mobilität, Soziales und Umwelt ab; Modellkosten werden klar als unverbindliche Annahmen gekennzeichnet.
+
+### Änderungen
+- `backend/app/schemas/process.py`: ProjectBulkCreate mit 1–100 Projekten.
+- `backend/app/routers/processes.py`: `POST /{process_id}/projects/bulk`, nur im Entwurfsstatus; case-insensitive Duplikatprüfung und atomarer Commit/Rollback.
+- `backend/app/static/index.html`: Tab-getrennter Mehrfachimport, Vorschau, Summe und editierbares Beispielpaket mit zwölf Projekten.
+- `backend/tests/test_api.py`: Tests für Reihenfolge, erfolgreiche Einfügung, Duplikate ohne Teilimport, ungültige Beträge, Statussperre und 100er-Grenze.
+- MES+ADD1U-Engine und Algorithmusparameter unverändert.
+
+### Validierung
+- CI soll nach Commit laufen; kein Testergebnis wird vor Abschluss behauptet.
+
+
+### CI-Korrektur
+- Der erste CI-Lauf für den Bulk-Import ergab 48 bestandene und 1 fehlgeschlagenen Test.
+- Ursache war ausschließlich die Testannahme zum JSON-Format von SQLAlchemy Numeric: Die API serialisiert Kosten konsistent mit zwei Dezimalstellen (z. B. `85000.00`), während der Test Ganzzahlstrings erwartete.
+- Erwartungswert korrigiert; Produktivcode nicht geändert. Neuer CI-Lauf wird geprüft.
