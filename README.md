@@ -96,3 +96,8 @@ A process may contain either manual test ballots or synthetic `SIM-` simulation 
 ## Simulationsergebnis im Dashboard
 
 Nach dem Schließen eines Prozesses und dem einmaligen Aufruf von POST /processes/{id}/result liefert GET /processes/{id}/results das gespeicherte MES+ADD1U-Ergebnis unter allocation zurück. Das Dashboard zeigt alle Projekte mit Auswahlstatus, Reihenfolge, Zustimmungen und Auswahlpfad (MES oder ADD1U), außerdem Budgetverbrauch, Restbudget, Stimmenreichweite und den Audit-Hash. Vor einer Berechnung ist allocation null und allocation_status gleich not_run. Die Ergebnisanzeige verwendet ausschließlich den unveränderten, gespeicherten Engine-Output.
+
+
+## Bulk project import
+
+Draft processes support `POST /processes/{id}/projects/bulk` with a `projects` array containing 1–100 entries. Each entry uses the same validation as the single-project endpoint: title, description and positive whole-unit cost. Duplicate titles within the batch or against existing projects are rejected case-insensitively. All rows are inserted in one transaction; the request either adds the complete ordered batch or adds nothing. The dashboard offers a tab-separated editor and an editable example package. Example costs are illustrative only and are not municipal cost estimates.
