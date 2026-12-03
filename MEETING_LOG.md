@@ -1450,3 +1450,34 @@ Konkurrierende Schreibzugriffe auf demselben Prozess gezielt reproduzieren und a
 - Die verfügbare Repository-Integration meldet für den neuen Head derzeit keine Workflow-Runs oder Statuschecks; die üblichen Workflow-Dateien waren auf dem Main-Branch nicht auffindbar. Daher wurde kein Pytest-Ergebnis behauptet.
 - Kein Merge und kein Render-Deploy ausgelöst. Die Änderung bleibt bis zu einer ausführbaren Testverifikation außerhalb des Live-Dienstes.
 - Nächster Schritt: Tests für 10.000 Stimmen mit 100 Projekten auf einem ausführbaren CI-/Checkout ausführen; danach PR integrieren und erst dann Render deployen. Nach Deploy RAM-Spitze und tatsächliche 10.000er-Simulation erneut messen.
+
+
+## 2026-12-03 14:10 CET – DE-020: Review manuelle Testschlüssel und Live-Speicherfehler
+
+### Rollenreview
+- **Software Engineer (Architektur/API/Sicherheit):** PR #9 normalisiert `voter_key` bereits im Pydantic-Eingabemodell mit `strip()`. Dadurch laufen Reservierung des `SIM-`-Präfixes und Datenbank-Duplikatprüfung auf dem kanonischen Wert. Das bleibt eine pseudonyme Testkennung, keine Identitäts- oder Wahlberechtigungsprüfung. Der Service ist weiterhin eine einzelne Render-Free-Instanz mit 512 MiB.
+- **Implementierungsentwickler (Code/Algorithmus/Tests/Performance):** PR #9 enthält die Normalisierung, einen API-Regressionstest für getrimmte Kennungen, Duplikate und ein mit Leerzeichen umgebenes `SIM-`-Präfix sowie eine README-Ergänzung. MES+ADD1U ist nicht geändert. Der letzte nachweisbare erfolgreiche CI-Lauf ist Backend tests #47 für den Main-Stand vor PR #9; er validiert die PR-Änderung nicht. Für den PR-Head konnte in dieser Prüfung kein zugehöriger Testlauf nachgewiesen werden; ein lokaler Checkout zum Ausführen von pytest stand nicht zur Verfügung.
+- **Produktentwickler (Bürgerprozess/UX/Anforderungen):** Manuelle Teststimmen und synthetische `SIM-`-Stimmen bleiben strikt getrennt. Die Eingabenormalisierung macht das Verhalten bei Leerzeichen vorhersehbar. Das Produkt bleibt ausdrücklich eine Demo ohne echte Identitäts- oder Wahlberechtigungsprüfung.
+
+### Gemeinsame Entscheidung
+- Die Normalisierung manueller Testschlüssel ist der abgegrenzte nächste Integritätsschritt. PR #9 bleibt offen, bis die vollständige Backend-Testsuite nachweislich für den PR-Head erfolgreich gelaufen ist.
+- Keine Änderung am MES+ADD1U-Verfahren, an bestehenden Stimmen oder an Audit-Datensätzen.
+
+### Änderungen
+- Bereits im PR-Branch `fix/normalize-manual-voter-keys` vorhanden: `backend/app/schemas/process.py`, `backend/tests/test_api.py`, `README.md`.
+- Diese Meetingnotiz ergänzt das Protokoll; keine weiteren Anwendungscodeänderungen in diesem Review.
+
+### Prüfungen
+- GitHub Main-Commit: `9162c41ee370f3cbd0771c3ee2bc0a08940dd122`.
+- GitHub Actions Backend tests Run **#47 / 47100581842**: erfolgreich für den damaligen Main-Stand; nicht als PR-Validierung zu werten.
+- PR #9: fünf Commits voraus gegenüber `main`; die geänderten Dateien sind `MEETING_LOG.md`, `README.md`, `backend/app/schemas/process.py` und `backend/tests/test_api.py`.
+- Vollständige Tests für den PR-Head: **nicht ausgeführt/nicht nachgewiesen**. Grund: In dieser Ausführung war kein lokaler Repository-Checkout bzw. ausführbarer Test-Runner verfügbar und es ließ sich kein CI-Lauf für den PR-Head verifizieren. Deshalb kein Merge und kein Deploy.
+
+### Render-Status
+- Letzter erfolgreicher Deploy: `dep-dc8livjrjlhs73fn8aj0`, Commit `9162c41`, Status `live`.
+- Render-Event um **2026-12-03 12:15:43 UTC** meldet `server_failed` mit `oomKilled.memoryLimit=512Mi`; der vorherige Instanzneustart war somit tatsächlich ein OOM-Kill.
+- Render meldete die Instanz um **12:16:10 UTC** wieder als verfügbar. Der Deploy selbst blieb der zuvor erfolgreiche Deploy auf `9162c41`; PR #9 wurde nicht deployed.
+
+### Commit und nächster Schritt
+- Meetingnotiz wird auf dem PR-Branch committed. Anwendungscode bleibt bis zur erfolgreichen PR-Testausführung unverändert.
+- Nächster konkreter Schritt: PR-Branch lokal auschecken oder CI-Lauf für dessen aktuellen Head herstellen und `cd backend && PYTHONPATH=. pytest -q` ausführen. Nur bei erfolgreichem vollständigem Lauf PR #9 mergen; danach Render-Deploy und tatsächlichen Live-Status prüfen.
