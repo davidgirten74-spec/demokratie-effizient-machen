@@ -28,6 +28,14 @@ class ProjectCreate(BaseModel):
     description: str = Field(default="", max_length=4000)
     cost: Decimal = Field(gt=0, max_digits=16, decimal_places=2)
 
+    @field_validator("title")
+    @classmethod
+    def title_must_contain_text(cls, value: str) -> str:
+        value = value.strip()
+        if len(value) < 3:
+            raise ValueError("Project title must contain at least 3 non-whitespace characters")
+        return value
+
     @field_validator("cost")
     @classmethod
     def cost_uses_whole_currency_units(cls, value: Decimal) -> Decimal:
