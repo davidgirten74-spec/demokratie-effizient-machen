@@ -180,3 +180,72 @@ def test_manual_only_allocation_is_successfully_calculated_and_audited():
     assert audit.json()["integrity"] == {
         "snapshot_hash_valid": True, "result_hash_valid": True
     }
+
+
+def test_bulk_project_import_is_atomic_and_preserves_input_order():
+    process = client.post("/processes", json={
+        "title": "Projektpaket", "budget": "1000000", "currency": "EUR"
+    })
+    pid = process.json()["id"]
+    payload = {"projects": [
+        {"title": "Schul-Tablets", "description": "Digitale Ausstattung", "cost": "85000"},
+        {"title": "Radweg", "description": "Sichere Verbindung", "cost": "230000"},
+        {"title": "Jugendzentrum", "description": "Offener Treffpunkt", "cost": "280000"},
+    ]}
+    response = client.post(f"/processes/{pid}/projects/bulk", json=payload)
+    assert response.status_code == 201
+    assert [p["title"] for p in response.json()] == [
+        "Schul-Tablets", "Radweg", "Jugendzentrum"
+    ]
+    assert [p["cost"] for p in response.json()] == ["85000", "230000", "280000"]
+    assert [p["position"] if "position" in p else i for i, p in enumerate(response.json())] == [0, 1, 2]
+    assert len(client.get(f"/processes/{pid}/projects").json()) == 3
+
+
+def test_bulk_project_import_rejects_duplicate_titles_without_partial_write():
+    process = client.post("/processes", json={
+        "title": "Duplikatprüfung", "budget": "100000", "currency": "EUR"
+    })
+    pid = process.json()["id"]
+    client.post(f"/processes/{pid}/projects", json={"title": "Vorhanden", "cost": "1000"})
+    response = client.post(f"/processes/{pid}/projects/bulk", json={"projects": [
+        {"title": "Neu", "cost": "2000"},
+        {"title": "vorhanden", "cost": "3000"},
+    ]})
+    assert response.status_code == 422
+    projects = client.get(f"/processes/{pid}/projects").json()
+    assert [p["title"] for p in projects] == ["Vorhanden"]
+
+
+def test_bulk_project_import_rejects_invalid_batch_and_non_draft_process():
+    process = client.post("/processes", json={
+        "title": "Validierung", "budget": "100000", "currency": "EUR"
+    })
+    pid = process.json()["id"]
+    invalid = client.post(f"/processes/{pid}/projects/bulk", json={"projects": [
+        {"title": "Gueltig", "cost": "1000"},
+        {"title": "Dezimalbetrag", "cost": "10.50"},
+    ]})
+    assert invalid.status_code == 422
+    assert client.get(f"/processes/{pid}/projects").json() == []
+
+    project = client.post(f"/processes/{pid}/projects", json={
+        "title": "Ein Projekt", "cost": "1000"
+    })
+    assert project.status_code == 201
+    assert client.post(f"/processes/{pid}/open").status_code == 200
+    locked = client.post(f"/processes/{pid}/projects/bulk", json={"projects": [
+        {"title": "Zu spaet", "cost": "1000"}
+    ]})
+    assert locked.status_code == 409
+
+
+def test_bulk_project_import_enforces_maximum_of_100_projects():
+    process = client.post("/processes", json={
+        "title": "Importlimit", "budget": "1000000", "currency": "EUR"
+    })
+    pid = process.json()["id"]
+    projects = [{"title": f"Projekt {i:03d}", "cost": "1000"} for i in range(101)]
+    response = client.post(f"/processes/{pid}/projects/bulk", json={"projects": projects})
+    assert response.status_code == 422
+    assert client.get(f"/processes/{pid}/projects").json() == []
