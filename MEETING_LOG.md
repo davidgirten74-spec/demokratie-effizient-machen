@@ -1144,3 +1144,10 @@ Als nächstes muss die bereits getestete Main-Version tatsächlich auf Render au
 3. Live-Smoke-Test für Root, Health und OpenAPI sowie getrennte Manual-only-, Synthetic-only- und Mixed-Prozesse durchführen; Mixed muss HTTP 409 liefern und darf keinen Audit-Datensatz erzeugen.
 4. Vor jeder echten Bürgerbeteiligung bleiben Identitäts-/Teilnahmeprüfung, Datenschutz, Persistenz und unabhängige Sicherheitsprüfung separate Blocker.
 
+
+### Deployment-Nachtrag (03.12.2026, 10:10 CET)
+- Nach erfolgreicher GitHub-Actions-Prüfung wurde der zuvor fehlende Render-Deploy für Main manuell angestoßen, da Auto-Deploy trotz Merge und Commit-Push keinen neuen Deploy erzeugt hatte.
+- Render-Deploy `dep-dc8j39ifngtc73979s4g` für Commit `c7799cb2da5bc0ffcf6b7f54fb180336c5370684`: Status **live**, Start 09:08:54 UTC, Abschluss 09:09:47 UTC am 03.12.2026.
+- Der Deploy enthält den gemergten Anwendungscode aus `22dc3c6` sowie das Review-Protokoll. Render bestätigt den neuen Commit als live.
+- Live-Smoke-Test konnte nicht abgeschlossen werden: Der verfügbare HTTP/Web-Abruf erreicht die Render-URL nicht (Root, `/health`, `/docs` nicht abrufbar). Daher werden keine Aussagen über erfolgreich getestete Live-API-Routen oder End-to-End-Prozesse getroffen.
+- Nächster Schritt: Runtime-Logs bzw. ein geeigneter direkter HTTP-Testzugang verwenden und Root/Health/OpenAPI sowie Manual-only, Synthetic-only und Mixed (HTTP 409 ohne Audit) auf dem Live-Service prüfen.
