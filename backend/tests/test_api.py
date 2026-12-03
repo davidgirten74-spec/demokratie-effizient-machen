@@ -360,7 +360,7 @@ def test_mass_simulation_accepts_more_than_5000_ballots_in_atomic_batches():
     payload = simulated.json()
     assert payload["simulated_ballots_added"] == 5001
     assert payload["seed"] == 12345
-    assert payload["batch_size"] == 1000
+    assert payload["batch_size"] == 250
     assert payload["total_ballots_now"] == 5001
     dashboard = client.get(f"/processes/{pid}/results").json()
     assert dashboard["total_ballots"] == 5001
