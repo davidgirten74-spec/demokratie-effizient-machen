@@ -1390,3 +1390,33 @@ Konkurrierende Schreibzugriffe auf demselben Prozess gezielt reproduzieren und a
 - GitHub Actions Run 47096299071: **59 passed, 1 warning, 6.12 s** (erfolgreich).
 - Render-Service: 1 Instanz, Startkommando `uvicorn app.main:app` ohne zusätzliche Worker; damit deckt die prozessweite Sperre die aktive App-Instanz ab.
 - Änderungen sind auf `main` committed. Render-Auto-Deploy ist aktiviert, hat den neuen Commit zum Zeitpunkt dieses Log-Eintrags aber noch nicht als Deploy übernommen. Produktionsverifikation und Smoke-Test stehen daher noch aus; keine erfolgreiche Live-Freigabe behauptet.
+
+
+
+## 2026-12-03 – DE-019: Spitzen-Speicherbedarf der Massensimulation reduziert
+
+### Produktionsbefund
+- Während des manuellen 10.000-Stimmen-Tests stieg der Render-RAM-Verbrauch der Free-Instanz auf rund 534 MB bei einem Limit von 512 MiB (nahezu 100 %).
+- Render meldete um 11:46:54 UTC einen Neustart der Instanz. Der App-Prozess startete anschließend wieder erfolgreich.
+- Im untersuchten Logfenster wurden keine 5xx- oder Python-Fehlermeldungen gefunden. Ein OOM-Kill ist aufgrund des RAM-Limits und des Neustarts plausibel, aber nicht abschließend bewiesen.
+- Im Logfenster war kein abgeschlossener 10.000er-Simulationsrequest protokolliert. Die Speicherung und der genaue Zustand des vom Nutzer gestarteten Testprozesses sind daher nicht verifiziert.
+- Die bisherige Implementierung erzeugte ORM-Objekte für jeden Ballot und jede Approval-Kante. Bei 10.000 Stimmen und 100 Projekten können dabei rund 250.000 Approval-Objekte entstehen. Das ist der zentrale vermeidbare Python-Speicherverbrauch.
+
+### Umsetzung im PR #8
+- Simulationsschreibvorgang auf SQLAlchemy-Core-Executemany umgestellt: Ballots und Approval-Kanten werden als einfache Mapping-Datensätze eingefügt, ohne vollständige ORM-Objektgraphen aufzubauen.
+- Batchgröße von 1.000 auf 250 Stimmen reduziert. Die Approval-Datensätze werden je Chunk geschrieben und die Python-Listen anschließend freigegeben.
+- Die gesamte Simulation bleibt eine einzige atomare Datenbanktransaktion. Bei einem Fehler wird der gesamte Lauf zurückgerollt; Seed-basierte SIM-Kennungen und die Stimmenquellentrennung bleiben erhalten.
+- 10.000-Stimmen-Regressionstest erweitert: 100 Projekte, 10.000 Stimmen und deterministisch erwartete 249.637 Approval-Kanten.
+- UI und README an die tatsächliche 250er-Core-Batch-Implementierung angepasst. Die veraltete README-Aussage zum 30-Sekunden-SQLite-Timeout korrigiert; tatsächlicher Notfall-Busy-Timeout ist 250 ms.
+- MES+ADD1U, seine Parameter und das Auditformat wurden nicht verändert.
+
+### Aufräumen und Datensicherheit
+- Keine Datenbankzeilen und keine bestehenden Prozesse wurden gelöscht. Ein unbekannter Testprozess darf nicht ohne verifizierte Prozess-ID und Prüfung der gespeicherten Stimmen entfernt werden.
+- Die Simulation arbeitet weiterhin atomar. Ein beim Instanzneustart nicht committeter Lauf sollte durch SQLite-Rollback vollständig verworfen werden; ob und wie viele Stimmen des konkreten UI-Prozesses bereits committed wurden, ist ohne direkten Datenbankzugriff nicht feststellbar.
+- Keine Löschung oder Bereinigung produktiver/benutzergenerierter Testdaten durchgeführt.
+
+### Verifikation und Deployment
+- PR: https://github.com/davidgirten74-spec/demokratie-effizient-machen/pull/8
+- Die verfügbare Repository-Integration meldet für den neuen Head derzeit keine Workflow-Runs oder Statuschecks; die üblichen Workflow-Dateien waren auf dem Main-Branch nicht auffindbar. Daher wurde kein Pytest-Ergebnis behauptet.
+- Kein Merge und kein Render-Deploy ausgelöst. Die Änderung bleibt bis zu einer ausführbaren Testverifikation außerhalb des Live-Dienstes.
+- Nächster Schritt: Tests für 10.000 Stimmen mit 100 Projekten auf einem ausführbaren CI-/Checkout ausführen; danach PR integrieren und erst dann Render deployen. Nach Deploy RAM-Spitze und tatsächliche 10.000er-Simulation erneut messen.
