@@ -17,15 +17,15 @@ Ein einzelner Härtungsschritt: äußere Leerzeichen bei manuellen Testschlüsse
 
 ### Prüfung
 - Vorherige Main-CI: GitHub Actions Run 47100581842, Backend pytest erfolgreich.
-- Neue Regression und vollständige Suite: PR-CI ausstehend; Ergebnis wird nach Ausführung ergänzt.
+- Neue Regression und vollständige Suite: **nicht ausgeführt**. Für PR #9 liefert die GitHub-Integration weder einen Pull-Request- noch einen Push-Workflow-Run; der vorhandene Run 47100581842 gehört zum vorherigen Main-Commit `9162c41` und validiert diese Änderung nicht. Der Repository-Workflow ist offenbar nicht für PR-/Branch-Commits verfügbar bzw. die Integration kann ihn nicht abrufen. Deshalb keine Testergebnisse erfunden und nicht gemergt.
 
 ### Commit und Deployment
 - Branch: `fix/normalize-manual-voter-keys`.
-- PR und Commit: ausstehend.
-- Render: aktueller Live-Deploy `dep-dc8livjrjlhs73fn8aj0` auf Commit `9162c41`; kein neuer Deploy vor erfolgreicher CI.
+- PR #9: https://github.com/davidgirten74-spec/demokratie-effizient-machen/pull/9 (offen); Branch-Head `4481d15184b5060098eefad90bafbebc720081ab`.
+- Render: aktueller Live-Deploy `dep-dc8livjrjlhs73fn8aj0` auf Commit `9162c41`, Status `live`. Kein neuer Deploy, da die PR-Änderung nicht durch die Tests verifiziert wurde.
 
 ### Nächster konkreter Schritt
-PR-CI für die Regression abwarten; nur bei erfolgreichem vollständigem Pytest-Lauf mergen und Render-Auto-Deploy anschließend verifizieren.
+CI für Branch-/PR-Commits aktivieren oder einen ausführbaren lokalen Checkout/Testlauf bereitstellen; danach `PYTHONPATH=. pytest -q` vollständig ausführen. Erst bei grünem Test mergen und den Render-Auto-Deploy verifizieren.
 
 ---
 
