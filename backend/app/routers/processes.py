@@ -192,12 +192,16 @@ def submit_ballot(process_id: str, payload: BallotCreate, db: Session = Depends(
 @router.post("/{process_id}/simulate")
 def simulate_ballots(
     process_id: str,
-    count: int = Query(default=1000, ge=1),
+    count: int = Query(default=1000, ge=1, le=10000),
     approval_probability: float = Query(default=0.25, ge=0.05, le=0.95),
     seed: int | None = Query(default=None),
     db: Session = Depends(get_db),
 ):
-    """Create synthetic ballots in bounded ORM batches within one atomic transaction."""
+    """Create up to 10,000 synthetic ballots per request in bounded atomic batches.
+    
+    The per-request ceiling keeps memory and lock duration bounded on low-resource hosts.
+    Larger experiments should be split into independently reproducible runs.
+    """
     process = db.get(Process, process_id)
     if process is None:
         raise HTTPException(404, "Process not found")
