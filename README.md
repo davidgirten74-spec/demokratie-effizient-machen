@@ -24,7 +24,7 @@ Dies ist eine technische Demo, **kein Wahl- oder Bürgerentscheid-System**. Es g
 - `POST /processes/{id}/projects` – Projekt anlegen
 - `POST /processes/{id}/projects/generate?count=24&seed=123` – reproduzierbare, zufällige Projektvorschläge (1–100) als nicht gespeicherte Vorschau
 - `POST /processes/{id}/open` – Abstimmung öffnen
-- `POST /processes/{id}/ballots` – manuelle Teststimme
+- `POST /processes/{id}/ballots` – manuelle Teststimme (äußere Leerzeichen im Testschlüssel werden vor Reservierungs- und Duplikatprüfung entfernt)
 - `POST /processes/{id}/simulate?count=10000&approval_probability=0.25&seed=123` – Massensimulation mit maximal 10.000 Stimmen pro Request; größere Experimente in getrennten, reproduzierbaren Läufen ausführen
 - `GET /processes/{id}/results` – Dashboard-Daten
 - `POST /processes/{id}/close` – Stimmensatz schließen
