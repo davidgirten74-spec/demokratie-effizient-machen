@@ -1344,3 +1344,30 @@ Die fachlich wichtigste nächste Codeaufgabe ist eine explizite, dokumentierte O
 
 ### Nächste konkrete Aufgabe
 Einen ausführbaren Checkout oder GitHub-Actions-Testworkflow für den aktuellen `main`-HEAD bereitstellen bzw. wiederherstellen. Danach die 10.000-Stimmen-Grenze im Backend (nicht nur im UI) einführen, Tests für 1, 10.000 und 10.001 Stimmen ergänzen, README/API-Vertrag aktualisieren und die vollständige Suite ausführen. Erst bei erfolgreichem Testlauf mergen und den tatsächlichen Render-Deploy-Commit samt API-Smoke-Tests prüfen.
+
+
+## 2026-12-03 12:27 CET – Verifikation der 10.000er-Simulationsgrenze und Live-Betriebsbefund
+
+### Rollenreview
+- **Software Engineer (Architektur/API/Sicherheit):** Der aktuelle Main-Commit begrenzt den Simulationsrequest serverseitig auf 10.000 Stimmen (ge=1, le=10000). Die SQLite-Konfiguration setzt 30 Sekunden Busy-Timeout, aktiviert Foreign Keys und WAL. Das reduziert typische Lock-Konflikte, garantiert aber keine parallelen Schreibzugriffe; SQLite erlaubt weiterhin nur einen Writer zur selben Zeit. Der Demo-Status ohne Identitäts-/Wahlberechtigungsprüfung bleibt unverändert.
+- **Implementierungsentwickler (Code/Algorithmus/Tests/Performance):** GitHub Actions Run 47094368163, Job pytest, ist abgeschlossen mit success: **58 passed, 1 warning, 7.84 s**. Die Regressionstests weisen 10.001 Stimmen mit HTTP 422 und ohne Teilpersistenz zurück und akzeptieren exakt 10.000 Stimmen. MES+ADD1U wurde nicht verändert; manuelle Teststimmen und synthetische SIM-Stimmen bleiben getrennt. Im Live-Log wurde allerdings sqlite3.OperationalError: database is locked beobachtet; die Test-Suite deckt diesen Produktionskonflikt zwischen konkurrierenden Schreiboperationen noch nicht ab.
+- **Produktentwickler (Bürgerprozess/UX/Anforderungen):** Das UI begrenzt Eingaben auf 10.000 und kommuniziert getrennte, reproduzierbare Simulationsläufe. Bei einem Fehler darf die UI einen Lauf nicht als erfolgreich darstellen. Ein geschlossener Prozess darf erst nach abgeschlossenem Simulationslauf verlässlich den eingefrorenen Stimmensatz bilden.
+
+### Entscheidung
+Der bereits integrierte 10.000er-Cap ist der abgeschlossene funktionale Schritt dieses Durchlaufs. Keine weitere spekulative Codeänderung oder ein zweiter Deploy wird vorgenommen, solange der konkrete SQLite-Lock-Konflikt nicht reproduziert und eingegrenzt ist. Nächste Priorität ist ein gezielter Regressionstest für konkurrierende Schreiboperationen (Simulation gegen Prozessabschluss bzw. weitere Simulation) und eine Entscheidung, ob die Demo auf SQLite mit serialisierten Writes bleiben kann oder eine persistente PostgreSQL-Datenbank benötigt. MES+ADD1U bleibt unverändert.
+
+### Änderungen und Testergebnisse
+- Bereits vorhandener Feature-Commit 4427e6ba6d22ca2c0c7f2c427c6ae01fb864e3b8: README.md, backend/app/db.py, backend/app/routers/processes.py, backend/app/static/index.html, backend/tests/test_api.py.
+- Serverseitige Grenze: count zwischen 1 und 10.000; 1.000er-Batches bleiben in einer gemeinsamen Transaktion.
+- SQLite: timeout=30, PRAGMA busy_timeout=30000, foreign_keys=ON, synchronous=NORMAL, WAL.
+- CI: GitHub Actions Run 47094368163, Job 144211290875: **58 passed, 1 warning, 7.84 s**. Warnung: StarletteDeprecationWarning zur Verwendung von httpx mit starlette.testclient.
+- Live-Logs: Prozess- und Bulk-Projektanlage für Prozess a4ca57a5-310b-4c1f-8898-d775e9900899 waren erfolgreich. Anschließende POST /close-Requests endeten am 03.12.2026 um 11:23:01Z, 11:23:14Z und 11:24:17Z mit HTTP 500. POST /simulate?count=1000&approval_probability=0.25 endete um 11:25:13Z mit HTTP 500. Der Trace enthält sqlite3.OperationalError: database is locked beim Insert in ballots um 11:25:18Z. Die genaue Ursache bzw. konkurrierende Gegenoperation ist mit den vorliegenden Logs noch nicht abschließend bewiesen; deshalb wird kein erfolgreicher Produktions-Simulationstest behauptet.
+
+### Commit und Deploy
+- Funktionaler Commit: 4427e6ba6d22ca2c0c7f2c427c6ae01fb864e3b8.
+- Render Build und Deploy erfolgreich: dep-dc8kv88m7kps73dmq3qg, Status live, Commit 4427e6ba6d22ca2c0c7f2c427c6ae01fb864e3b8.
+- Kein zusätzlicher Deploy nach diesem Verifikationsreview ausgelöst.
+- Ein direkter HTTP-Smoke-Test über den verfügbaren Webzugriff war nicht möglich; die öffentliche URL war dort nicht abrufbar. Render meldet den Deploy als live, aber die geloggten API-500er verhindern eine uneingeschränkte Betriebsfreigabe.
+
+### Nächster konkreter Schritt
+Konkurrierende Schreibzugriffe auf demselben Prozess gezielt reproduzieren und absichern: Simulation muss entweder vollständig committen oder ohne Teilpersistenz abbrechen; Prozessabschluss darf nicht parallel dazu den Status ändern. Regressionstests ergänzen, vollständige Suite ausführen und erst nach erfolgreicher Verifikation neu deployen.
