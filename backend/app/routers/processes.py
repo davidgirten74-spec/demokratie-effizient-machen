@@ -212,6 +212,12 @@ def simulate_ballots(
     actual_seed = seed if seed is not None else random.SystemRandom().randrange(1, 2**31)
     rng = random.Random(actual_seed)
     project_ids = [project.id for project in projects]
+    existing_simulated = db.scalar(
+        select(func.count(Ballot.id)).where(
+            Ballot.process_id == process_id, Ballot.voter_key.like("SIM-%")
+        )
+    ) or 0
+    seed_tag = f"{actual_seed & ((1 << 64) - 1):016x}"
     approval_edges = 0
     batch_size = 1000
     try:
@@ -223,10 +229,11 @@ def simulate_ballots(
                 if not selected:
                     selected = [rng.choice(project_ids)]
                 approval_edges += len(selected)
+                global_index = existing_simulated + offset + len(batch)
                 batch.append(Ballot(
                     id=str(uuid4()),
                     process_id=process_id,
-                    voter_key=f"SIM-{uuid4()}",
+                    voter_key=f"SIM-{seed_tag}-{global_index:012d}",
                     approvals=[Approval(project_id=project_id) for project_id in selected],
                 ))
             db.add_all(batch)

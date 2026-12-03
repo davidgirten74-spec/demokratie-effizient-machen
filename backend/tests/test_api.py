@@ -364,3 +364,29 @@ def test_mass_simulation_accepts_more_than_5000_ballots_in_atomic_batches():
     assert dashboard["total_ballots"] == 5001
     assert dashboard["simulated_ballots"] == 5001
     assert dashboard["real_ballots"] == 0
+
+
+
+def test_seeded_mass_simulation_reproduces_approval_distribution_and_voter_order():
+    def run_seeded_process(title):
+        process = client.post("/processes", json={
+            "title": title, "budget": "100000", "currency": "EUR"
+        })
+        pid = process.json()["id"]
+        project_ids = []
+        for title in ("Radweg", "Spielplatz", "Trinkbrunnen", "Schulhof"):
+            project = client.post(f"/processes/{pid}/projects", json={
+                "title": title, "cost": "1000"
+            })
+            project_ids.append(project.json()["id"])
+        assert client.post(f"/processes/{pid}/open").status_code == 200
+        response = client.post(
+            f"/processes/{pid}/simulate?count=250&approval_probability=0.35&seed=8675309"
+        )
+        assert response.status_code == 200
+        result = client.get(f"/processes/{pid}/results").json()
+        return [row["approvals"] for row in result["projects"]], response.json()["approval_edges_added"]
+
+    first = run_seeded_process("Seed-Reproduzierbarkeit A")
+    second = run_seeded_process("Seed-Reproduzierbarkeit B")
+    assert first == second

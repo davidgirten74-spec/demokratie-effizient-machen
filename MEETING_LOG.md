@@ -1296,3 +1296,10 @@ Ein zusammenhängender Entwicklungsschritt: die vorhandene Projektmassenanlage u
 
 ### Nächste konkrete Aufgabe
 CI vollständig abwarten. Bei Erfolg PR integrieren, Render-Deploy für den neuen Main-Commit prüfen und Live-Smoke-Test ausführen. Für MES+ADD1U-Auswertungen über 2.500 Stimmen sicherstellen, dass der native C++-Compiler verfügbar ist; der NumPy-Fallback bleibt begrenzt.
+
+
+### Nachtrag zur Seed-Reproduzierbarkeit (03.12.2026, 11:27 CET)
+- Simulationskennungen werden bei gesetztem Seed nun aus Seed und laufender SIM-Stimmenanzahl deterministisch abgeleitet (weiterhin mit reserviertem `SIM-`-Präfix); UUIDs bleiben interne Datenbank-IDs.
+- Dadurch sind bei identischem Ausgangszustand, Projektbestand und Seed auch die sortierte Stimmenreihenfolge und die Zustimmungsverteilung reproduzierbar. Wiederholte Simulationen im selben Prozess erhalten fortlaufende, kollisionsfreie SIM-Kennungen.
+- Regressionstest vergleicht die Zustimmungsverteilung und Kantenanzahl zweier identischer Seed-Läufe.
+- Der vorherige CI-Lauf für den ersten Feature-Commit war erfolgreich: 55 passed, 1 warning, 6.38 s. Der Nachtrag erhält einen eigenen CI-Lauf; kein weiterer Teststatus wird vor Abschluss behauptet.
