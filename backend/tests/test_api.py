@@ -198,8 +198,9 @@ def test_bulk_project_import_is_atomic_and_preserves_input_order():
         "Schul-Tablets", "Radweg", "Jugendzentrum"
     ]
     assert [p["cost"] for p in response.json()] == ["85000", "230000", "280000"]
-    assert [p["position"] if "position" in p else i for i, p in enumerate(response.json())] == [0, 1, 2]
-    assert len(client.get(f"/processes/{pid}/projects").json()) == 3
+    listed = client.get(f"/processes/{pid}/projects").json()
+    assert [p["title"] for p in listed] == ["Schul-Tablets", "Radweg", "Jugendzentrum"]
+    assert len(listed) == 3
 
 
 def test_bulk_project_import_rejects_duplicate_titles_without_partial_write():
@@ -247,5 +248,17 @@ def test_bulk_project_import_enforces_maximum_of_100_projects():
     pid = process.json()["id"]
     projects = [{"title": f"Projekt {i:03d}", "cost": "1000"} for i in range(101)]
     response = client.post(f"/processes/{pid}/projects/bulk", json={"projects": projects})
+    assert response.status_code == 422
+    assert client.get(f"/processes/{pid}/projects").json() == []
+
+
+def test_project_title_cannot_be_only_whitespace():
+    process = client.post("/processes", json={
+        "title": "Leere Titel", "budget": "10000", "currency": "EUR"
+    })
+    pid = process.json()["id"]
+    response = client.post(f"/processes/{pid}/projects/bulk", json={"projects": [
+        {"title": "   ", "cost": "1000"}
+    ]})
     assert response.status_code == 422
     assert client.get(f"/processes/{pid}/projects").json() == []
