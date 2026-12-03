@@ -1194,3 +1194,21 @@ Genau ein Entwicklungsschritt: den bereits persistierten MES+ADD1U-Output über 
 3. Render-Auto-Deploy anhand Deploy-ID und Commit-SHA verifizieren.
 4. Live-Ergebnisanzeige mit isoliertem Synthetic-only-Demoprozess testen.
 5. Separater Folgeauftrag: Mehrfach-Projekterstellung mit validierter Batch-Eingabe und realistischen kleinen, mittleren und großen Projektvorschlägen.
+
+
+## 2026-12-03 – Entwicklungsschritt: atomarer Mehrfach-Projektimport
+
+### Rollenreview
+- **Software Engineer:** Ein eigener Bulk-Endpunkt ist gegenüber mehreren Einzelrequests vorzuziehen: gemeinsame Validierung, feste Obergrenze von 100, Statusprüfung auf draft, Duplikatprüfung und eine Datenbanktransaktion. Fehler dürfen keine Teilmenge speichern.
+- **Implementierungsentwickler:** Wiederverwendung des bestehenden ProjectCreate-Schemas stellt sicher, dass auch Bulk-Einträge positive ganzzahlige Kosten und dieselben Titel-/Beschreibungslimits einhalten. Positionswerte folgen der Eingabereihenfolge.
+- **Produktentwickler:** Ein Tab-getrennter Editor erlaubt Copy/Paste aus Tabellenkalkulationen. Ein editierbares Beispielpaket deckt Bildung, Mobilität, Soziales und Umwelt ab; Modellkosten werden klar als unverbindliche Annahmen gekennzeichnet.
+
+### Änderungen
+- `backend/app/schemas/process.py`: ProjectBulkCreate mit 1–100 Projekten.
+- `backend/app/routers/processes.py`: `POST /{process_id}/projects/bulk`, nur im Entwurfsstatus; case-insensitive Duplikatprüfung und atomarer Commit/Rollback.
+- `backend/app/static/index.html`: Tab-getrennter Mehrfachimport, Vorschau, Summe und editierbares Beispielpaket mit zwölf Projekten.
+- `backend/tests/test_api.py`: Tests für Reihenfolge, erfolgreiche Einfügung, Duplikate ohne Teilimport, ungültige Beträge, Statussperre und 100er-Grenze.
+- MES+ADD1U-Engine und Algorithmusparameter unverändert.
+
+### Validierung
+- CI soll nach Commit laufen; kein Testergebnis wird vor Abschluss behauptet.
