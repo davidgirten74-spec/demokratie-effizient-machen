@@ -387,7 +387,8 @@ def calculate_result(process_id: str, db: Session = Depends(get_db)):
                     "budget": int(budget_decimal), "currency": process.currency, "status": process.status},
         "project_order_rule": "creation_order_position_ascending",
         "projects": [{"id": p.id, "position": p.position, "title": p.title,
-                      "description": p.description, "cost": int(Decimal(p.cost))} for p in project_rows],
+                      "description": p.description, "cost": int(Decimal(p.cost)),
+                      "category": p.category, "size_class": p.size_class} for p in project_rows],
         "ballots": ballot_snapshot,
         "ballot_source": {
             "classification": ballot_source,
