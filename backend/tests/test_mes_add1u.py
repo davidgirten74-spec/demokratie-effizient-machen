@@ -244,3 +244,37 @@ def test_versioned_adversarial_fixture_catalog_is_complete_and_linked():
         assert scenario["regression_test"] in source
         assert (repository_root / scenario["runner"]).is_file()
         assert all(cost > 0 for _, cost in scenario["projects"])
+
+
+def test_small_project_cost_estimation_change_can_change_selection():
+    ballots = {
+        "v0": ["p0", "p2", "p3"], "v1": ["p1"], "v2": ["p0", "p2"],
+        "v3": ["p2", "p3"], "v4": ["p0", "p3"], "v5": ["p0", "p3"],
+        "v6": ["p0", "p1", "p3"], "v7": ["p0", "p3"], "v8": [],
+        "v9": [], "v10": ["p3"], "v11": [], "v12": ["p3"],
+        "v13": ["p0"], "v14": ["p1"], "v15": ["p2", "p3"],
+        "v16": [], "v17": ["p1"], "v18": ["p0", "p3"],
+        "v19": ["p0", "p2"], "v20": ["p3"], "v21": [],
+        "v22": ["p2"], "v23": ["p0", "p3"], "v24": ["p2", "p3"],
+        "v25": ["p0", "p1"], "v26": ["p0", "p2"], "v27": ["p0"],
+        "v28": ["p0", "p1"], "v29": [],
+    }
+    voters = list(ballots)
+
+    def allocate(p1_cost):
+        projects = [
+            ProjectInput("p0", 23), ProjectInput("p1", p1_cost),
+            ProjectInput("p2", 27), ProjectInput("p3", 32),
+        ]
+        approvals = {
+            project.project_id: [
+                voter for voter in voters if project.project_id in ballots[voter]
+            ]
+            for project in projects
+        }
+        return run_mes_add1u(voters, projects, approvals, 90)
+
+    lower_cost = allocate(22)
+    higher_cost = allocate(23)
+    assert lower_cost.selected_project_ids == ["p0", "p3", "p1"]
+    assert higher_cost.selected_project_ids == ["p0", "p3", "p2"]
