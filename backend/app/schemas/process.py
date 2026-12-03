@@ -1,5 +1,9 @@
 from decimal import Decimal
+from typing import Literal
 from pydantic import BaseModel, Field, ConfigDict, field_validator
+
+ProjectCategory = Literal["education", "mobility", "social", "environment", "culture", "health", "housing", "digital", "public_space", "other"]
+ProjectSizeClass = Literal["small", "medium", "large"]
 
 class ProcessCreate(BaseModel):
     title: str = Field(min_length=3, max_length=160)
@@ -27,6 +31,8 @@ class ProjectCreate(BaseModel):
     title: str = Field(min_length=3, max_length=160)
     description: str = Field(default="", max_length=4000)
     cost: Decimal = Field(gt=0, max_digits=16, decimal_places=2)
+    category: ProjectCategory = "other"
+    size_class: ProjectSizeClass = "medium"
 
     @field_validator("title")
     @classmethod
@@ -50,6 +56,8 @@ class ProjectRead(BaseModel):
     title: str
     description: str
     cost: Decimal
+    category: ProjectCategory
+    size_class: ProjectSizeClass
 
 class BallotCreate(BaseModel):
     # Test-only pseudonymous identifier; not identity verification.

@@ -26,6 +26,8 @@ class Project(Base):
     title: Mapped[str] = mapped_column(String(160), nullable=False)
     description: Mapped[str] = mapped_column(Text, default="", nullable=False)
     cost: Mapped[Decimal] = mapped_column(Numeric(16, 2), nullable=False)
+    category: Mapped[str] = mapped_column(String(32), nullable=False, default="other")
+    size_class: Mapped[str] = mapped_column(String(16), nullable=False, default="medium")
     position: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     process: Mapped[Process] = relationship(back_populates="projects")
 
