@@ -62,6 +62,17 @@ class ProjectRead(BaseModel):
 class BallotCreate(BaseModel):
     # Test-only pseudonymous identifier; not identity verification.
     voter_key: str = Field(min_length=8, max_length=128)
+
+    @field_validator("voter_key")
+    @classmethod
+    def normalize_voter_key(cls, value: str) -> str:
+        # Canonicalize surrounding whitespace before reserved-prefix and
+        # uniqueness checks; this is not identity verification.
+        value = value.strip()
+        if not value:
+            raise ValueError("Voter key must contain non-whitespace characters")
+        return value
+
     approved_project_ids: list[str] = Field(min_length=1, max_length=500)
 
 
