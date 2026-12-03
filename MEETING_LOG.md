@@ -1054,3 +1054,44 @@ PR #2 ist die richtige Integrationsbasis. Nächster Freigabeschritt ist die Prü
 2. Nach Merge den Render-Auto-Deploy abwarten und Deploy-ID sowie deployed Commit-SHA erneut abrufen.
 3. Erst danach Live-Smoke-Test für /health, /docs, Manual-only, Synthetic-only und Mixed (HTTP 409, kein Audit) ausführen.
 4. Vor jeder echten Bürgerbeteiligung bleiben Identitäts-/Teilnahmeprüfung, Datenschutz, Persistenz und unabhängige Sicherheitsprüfung separate Blocker.
+
+## 2026-12-03 09:06 CET – Review: Stimmenquellen-Trennung in main integriert
+
+### Ausgangsprüfung
+- GitHub `main` vor Integration: `f77afcdb181371232cfa988a57abf94dd389a45f`.
+- Offener PR #2: „Enforce ballot source separation on current main“; Branch `fix/ballot-source-isolation-20261203`, 9 Commits vor `main`, kein Rückstand gegenüber `main`.
+- Remote-Dateiprüfung bestätigte: `main` hatte noch keine Sperre in `POST /{process_id}/result`; der PR-Branch prüft gemischte Quellen vor dem Engine-Aufruf und schreibt Quellklassifikation sowie getrennte Zähler in Audit-Snapshot und Ergebnis.
+- PR-Testdatei enthält getrennte Synthetic-only-, Manual-only- und Mixed-Source-Fälle. Mixed erwartet HTTP 409 und Audit-404; beide Einzelquellenfälle erwarten erfolgreiche MES+ADD1U-Berechnung und Audit.
+- GitHub Actions: Workflow `Backend tests`, Run 47047785976, Conclusion `success`; dokumentierter Lauf: 45 bestanden, 0 fehlgeschlagen, 1 Warnung, 5,63 s. Der Lauf ist dem Code-/Test-Commit `60f7deb81251efde4b08d4464e8bb11dd92dae16` zugeordnet. Für den späteren Squash-Merge-Commit wurde kein separater CI-Status gemeldet.
+- Render-Service `demokratie-effizient-machen`: Branch `main`, Auto-Deploy bei Commit aktiviert. Vor Integration letzter Live-Deploy `dep-dc88m3mq1p3s73cvu8cg`, Commit `160877877dc7f0403d2de03faa69c2dc0862c8e6`.
+
+### Rollenreview
+- **Software Engineer (Architektur/API/Sicherheit):** Die Quellenprüfung liegt vor `run_mes_add1u`; das ist die richtige Grenze. Die SIM-Präfixklassifikation ist ein Demo-Mechanismus, keine Identitäts- oder Wahlberechtigungsprüfung. Nach Merge bleibt die Live-Version bis zum erfolgreichen Render-Deploy separat zu verifizieren.
+- **Implementierungsentwickler (Code/Algorithmus/Tests/Performance):** Der alte widersprüchliche Mixed-Test wurde in den PR-Änderungen bereinigt; Synthetic-only, Manual-only und Mixed sind getrennt abgedeckt. CI ist für den getesteten Code-Commit grün. MES+ADD1U-Code, Version und Parameter bleiben unangetastet.
+- **Produktentwickler (Bürgerprozess/UX/Anforderungen):** Ein Prozess darf nur eine Stimmenquelle enthalten. Manuelle Stimmen bleiben manuelle Teststimmen; SIM-Stimmen bleiben synthetische Simulationen. Beide sind Demo-Daten und dürfen nicht als echte Bürgerbeteiligung erscheinen.
+
+### Gemeinsame Entscheidung
+PR #2 nach erfolgreicher CI integrieren. Danach Render-Auto-Deploy anhand des tatsächlichen Deploy-Commits kontrollieren. Keine weitere Algorithmus- oder UX-Änderung in diesem Schritt.
+
+### Umsetzung – genau ein Entwicklungsschritt
+- PR #2 wurde nach erfolgreichem CI-Lauf per Squash-Merge in `main` integriert.
+- Merge-Commit: `22dc3c624fe9d429367ba28553e1e29de1333d9e`.
+- Enthaltene Änderung: Schutz gegen gemischte Quellen vor MES+ADD1U, Quellenmetadaten im Audit/Ergebnis, Regressionstests für Synthetic-only, Manual-only und Mixed, README-Hinweis sowie Backend-Testworkflow.
+- MES+ADD1U wurde nicht ersetzt, angenähert oder verändert.
+- Dieses Protokoll dokumentiert den Merge; keine weiteren Anwendungscodeänderungen in diesem Durchlauf.
+
+### Testergebnisse
+- GitHub Actions Run 47047785976: **45 bestanden, 0 fehlgeschlagen, 1 Warnung**, Laufzeit 5,63 s.
+- Testlauf erfolgte vor dem Squash-Merge auf dem zugehörigen PR-Code-Commit. Kein zusätzlicher lokaler pytest-Lauf in dieser Ausführung.
+- Combined status für den Merge-Commit lieferte keine Statuschecks zurück; der erfolgreiche PR-Lauf bleibt der belegte Testnachweis.
+
+### Commit und Deployment
+- Anwendungscode/Teständerung wurde durch Merge-Commit `22dc3c624fe9d429367ba28553e1e29de1333d9e` in `main` integriert.
+- Render-Auto-Deploy ist aktiviert. Unmittelbar nach Merge war in der Deploy-Liste noch kein neuer Deploy sichtbar; deshalb wird kein neues Live-Deployment behauptet.
+- Letzter bestätigter Live-Deploy zum Prüfzeitpunkt: `dep-dc88m3mq1p3s73cvu8cg`, Commit `160877877dc7f0403d2de03faa69c2dc0862c8e6`, Status `live`.
+- Kein manueller Deploy ausgelöst.
+
+### Nächster konkreter Schritt
+1. Render-Deploy-Liste erneut prüfen, bis ein Deploy für Merge-Commit `22dc3c624fe9d429367ba28553e1e29de1333d9e` abgeschlossen ist oder ein Fehler gemeldet wird.
+2. Nach erfolgreichem Build den Live-Service mit getrennten isolierten Demo-Prozessen prüfen: Manual-only → Erfolg/Audit; Synthetic-only → Erfolg/Audit; Mixed → HTTP 409 und kein Audit.
+3. Root/Health/OpenAPI sowie Audit-Hash-Validität kontrollieren. Keine echten personenbezogenen oder Wahl-Daten verwenden.
