@@ -279,3 +279,22 @@ def test_project_taxonomy_defaults_and_invalid_values():
     assert invalid_category.status_code == 422
     assert invalid_size.status_code == 422
     assert len(client.get(f"/processes/{pid}/projects").json()) == 1
+
+
+def test_single_project_creation_rejects_case_insensitive_duplicate_title():
+    process = client.post("/processes", json={
+        "title": "Einzelprojekt-Duplikate", "budget": "10000", "currency": "EUR"
+    })
+    pid = process.json()["id"]
+    first = client.post(f"/processes/{pid}/projects", json={
+        "title": "Sicherer Radweg", "cost": "1000"
+    })
+    duplicate = client.post(f"/processes/{pid}/projects", json={
+        "title": "  sicherer RADWEG  ", "cost": "2000"
+    })
+    assert first.status_code == 201
+    assert duplicate.status_code == 422
+    assert duplicate.json()["detail"] == "Project title already exists in this process"
+    projects = client.get(f"/processes/{pid}/projects").json()
+    assert len(projects) == 1
+    assert projects[0]["title"] == "Sicherer Radweg"
