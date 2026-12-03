@@ -101,3 +101,8 @@ Nach dem Schließen eines Prozesses und dem einmaligen Aufruf von POST /processe
 ## Bulk project import
 
 Draft processes support `POST /processes/{id}/projects/bulk` with a `projects` array containing 1–100 entries. Each entry uses the same validation as the single-project endpoint: title, description and positive whole-unit cost. Duplicate titles within the batch or against existing projects are rejected case-insensitively. All rows are inserted in one transaction; the request either adds the complete ordered batch or adds nothing. The dashboard offers a tab-separated editor and an editable example package. Example costs are illustrative only and are not municipal cost estimates.
+
+
+## Projektkategorien und Größenklassen
+
+Jedes Projekt speichert eine fachliche Kategorie (`education`, `mobility`, `social`, `environment`, `culture`, `health`, `housing`, `digital`, `public_space`, `other`) sowie eine explizit angegebene Größenklasse (`small`, `medium`, `large`). Die Größenklasse ist bewusst keine automatische Kostenschwelle: identische Kosten können je nach Kommune, Standort und Leistungsumfang unterschiedliche Projektgrößen bedeuten. Bestehende Datenbankeinträge erhalten bei der additiven Startmigration die neutralen Werte `other` und `medium`. Diese Metadaten ändern die MES+ADD1U-Berechnung nicht.
