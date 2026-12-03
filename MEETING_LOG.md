@@ -1095,3 +1095,52 @@ PR #2 nach erfolgreicher CI integrieren. Danach Render-Auto-Deploy anhand des ta
 1. Render-Deploy-Liste erneut prüfen, bis ein Deploy für Merge-Commit `22dc3c624fe9d429367ba28553e1e29de1333d9e` abgeschlossen ist oder ein Fehler gemeldet wird.
 2. Nach erfolgreichem Build den Live-Service mit getrennten isolierten Demo-Prozessen prüfen: Manual-only → Erfolg/Audit; Synthetic-only → Erfolg/Audit; Mixed → HTTP 409 und kein Audit.
 3. Root/Health/OpenAPI sowie Audit-Hash-Validität kontrollieren. Keine echten personenbezogenen oder Wahl-Daten verwenden.
+
+## 2026-12-03 10:08 CET – Review: Main-Integration, CI und Render-Release-Gate
+
+### Ausgangsprüfung
+- Repository: `davidgirten74-spec/demokratie-effizient-machen`, Default-Branch `main`; Schreibberechtigung vorhanden.
+- Neuester dokumentationsbezogener Main-Commit vor diesem Meeting: `cb036fe096b8bd63a1cc263bc3f9c4e32a25d9db`.
+- Code-Merge: `22dc3c624fe9d429367ba28553e1e29de1333d9e` (PR #2, Squash-Merge).
+- PR #2 ist geschlossen und gemergt; Base `main`, Head `a4fc5baa1d0833976cde6d639d7945cdff53a912`.
+- Aktuelle `backend/app/routers/processes.py` enthält den Mixed-Source-Guard vor `run_mes_add1u`; gemischte manuelle Teststimmen und synthetische `SIM-`-Stimmen führen zu HTTP 409.
+- Aktuelle `backend/tests/test_api.py` enthält Tests für Synthetic-only, Manual-only und Mixed (HTTP 409 plus kein Audit). README kennzeichnet den Schutz als Demo-Schutz.
+- GitHub Actions für Merge-Commit `22dc3c6`: Run `47063624953`, completed/success.
+- GitHub Actions für aktuellen Main-Dokumentations-HEAD `cb036fe`: Run `47063660208`, completed/success. Job `pytest` sowie Checkout, Python-Setup, Dependency-Installation und Backend-Testschritt jeweils success.
+- Render-Service `srv-dc887l15efls73dgqt40`: Branch `main`, Auto-Deploy `yes`, Trigger `commit`, URL https://demokratie-effizient-machen.onrender.com.
+- Neuester von Render gelisteter Deploy bleibt `dep-dc88m3mq1p3s73cvu8cg`, Status `live`, deployed Commit `160877877dc7f0403d2de03faa69c2dc0862c8e6`; kein Deploy für `22dc3c6` oder `cb036fe` sichtbar.
+- HTTP-Abruf von `/health` und `/docs` war über den verfügbaren Web-Abruf nicht möglich. Kein erfolgreicher Live-Smoke-Test behauptet.
+
+### Rollenreview
+- **Software Engineer (Architektur/API/Sicherheit):** Die Stimmenquellenprüfung liegt vor dem MES+ADD1U-Aufruf und der Mixed-Fall wird vor Anlage eines Audit-Ergebnisses abgewiesen. Die Render-Service-Konfiguration zeigt Auto-Deploy auf `main`, aber der tatsächliche Deploy-Verlauf hängt hinter dem GitHub-HEAD. Das `SIM-`-Präfix ist lediglich eine Demo-Klassifikation; es gibt keine Identitäts- oder Wahlberechtigungsprüfung.
+- **Implementierungsentwickler (Code/Algorithmus/Tests/Performance):** PR #2 ist gemergt. Die Regressionstests decken Synthetic-only, Manual-only und Mixed ab. Zwei unabhängige Push-Workflows auf Merge-Commit und aktuellem Dokumentations-HEAD sind erfolgreich; die konkreten Job-Schritte des neueren Laufs sind sämtlich abgeschlossen und erfolgreich. MES+ADD1U-Engine, Version und Parameter wurden nicht geändert. Die aktuelle Blockade ist nicht der Testcode, sondern der fehlende Live-Deploy-Nachweis.
+- **Produktentwickler (Bürgerprozess/UX/Anforderungen):** Manuelle Stimmen bleiben manuelle Teststimmen; SIM-markierte Stimmen bleiben synthetische Simulationsdaten. Jeder Prozess darf nur eine dieser Quellen enthalten. UI und Kommunikation müssen beide Varianten als Demo kennzeichnen; keine Aussage über echte Bürgerbeteiligung oder Wahlberechtigung.
+
+### Gemeinsame Entscheidung
+Als nächstes muss die bereits getestete Main-Version tatsächlich auf Render ausgerollt und anschließend live abgenommen werden. Kein weiterer Algorithmus- oder Stimmenquellen-Code wird parallel verändert. Der Deploy wird nicht blind erneut ausgelöst, weil Render Auto-Deploy auf Commit aktiviert ist und der GitHub-Push bereits erfolgt ist; zunächst ist die ausbleibende Auto-Deploy-Auslösung zu klären.
+
+### Genau ein abgeschlossener Schritt in diesem Meeting
+- Dieses Review samt verifizierten Branch-, PR-, Test- und Deploy-Befunden wurde in diesem Protokoll ergänzt.
+- Keine Anwendungscodeänderung: die vorhandenen Quellenisolations-Tests sind bereits im Main-Branch und die CI ist erfolgreich.
+- Keine neue Teständerung: die erforderlichen drei Quellenfälle sind bereits abgedeckt.
+- Kein manueller Deploy, weil Auto-Deploy für Commits aktiviert ist und ein manuelles Auslösen den konfigurierten Release-Pfad umgehen würde.
+
+### Testergebnisse
+- Run `47063624953` auf Merge-Commit `22dc3c624fe9d429367ba28553e1e29de1333d9e`: completed / success.
+- Run `47063660208` auf Main-HEAD `cb036fe096b8bd63a1cc263bc3f9c4e32a25d9db`: completed / success.
+- Im neueren Run sind alle 11 Job-Schritte einschließlich `Run backend test suite` mit Conclusion `success` abgeschlossen.
+- Die konkrete Pytest-Fallzahl wurde aus den verfügbaren Job-Metadaten nicht abgeleitet und wird daher hier nicht behauptet.
+- Live-HTTP-Smoke-Test für `/health` und `/docs`: nicht möglich über den verfügbaren Web-Abruf; Live-API-Verhalten nicht bestätigt.
+
+### Commit und Deployment
+- Protokolländerung wird auf `main` committed.
+- Render-Deploy weiterhin `dep-dc88m3mq1p3s73cvu8cg`, Status `live`, Commit `160877877dc7f0403d2de03faa69c2dc0862c8e6`.
+- GitHub Main-HEAD vor Protokollupdate: `cb036fe096b8bd63a1cc263bc3f9c4e32a25d9db`.
+- Kein Deploy für den aktuellen Main-HEAD sichtbar; kein manueller Deploy ausgelöst.
+
+### Nächster konkreter Schritt
+1. Render Auto-Deploy-/Webhook-Verknüpfung für den GitHub-Branch `main` prüfen und den fehlenden Commit-Deploy klären.
+2. Nach erfolgreichem Build tatsächliche Deploy-ID und deployed Commit-SHA verifizieren.
+3. Live-Smoke-Test für Root, Health und OpenAPI sowie getrennte Manual-only-, Synthetic-only- und Mixed-Prozesse durchführen; Mixed muss HTTP 409 liefern und darf keinen Audit-Datensatz erzeugen.
+4. Vor jeder echten Bürgerbeteiligung bleiben Identitäts-/Teilnahmeprüfung, Datenschutz, Persistenz und unabhängige Sicherheitsprüfung separate Blocker.
+
