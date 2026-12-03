@@ -45,6 +45,11 @@ def create_project(process_id: str, payload: ProjectCreate, db: Session = Depend
         raise HTTPException(404, "Process not found")
     if process.status != "draft":
         raise HTTPException(409, "Projects can only be added while draft")
+    existing_titles = db.scalars(
+        select(Project.title).where(Project.process_id == process_id)
+    ).all()
+    if any(title.strip().casefold() == payload.title.strip().casefold() for title in existing_titles):
+        raise HTTPException(422, "Project title already exists in this process")
     project = Project(
         id=str(uuid4()), process_id=process_id, title=payload.title,
         description=payload.description, cost=payload.cost, category=payload.category,
