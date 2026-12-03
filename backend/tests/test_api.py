@@ -59,6 +59,16 @@ def test_full_demo_flow_with_bulk_simulation_and_audited_allocation():
     assert result["result"]["ballot_source"]["synthetic_simulation_ballots"] == 250
     assert result["result"]["voters"] == 250
 
+    dashboard_after_allocation = client.get(f"/processes/{pid}/results").json()
+    allocation = dashboard_after_allocation["allocation"]
+    assert dashboard_after_allocation["allocation_status"] == "calculated"
+    assert allocation["algorithm_id"] == "MES+ADD1U"
+    assert allocation["total_cost"] == result["result"]["total_cost"]
+    assert allocation["budget_left"] == result["result"]["budget_left"]
+    assert allocation["voters_reached"] == result["result"]["voters_reached"]
+    assert allocation["projects"] == result["result"]["projects"]
+    assert dashboard_after_allocation["allocation_audit"]["result_sha256"] == result["result_sha256"]
+
     again = client.post(f"/processes/{pid}/result").json()
     assert again["reused_existing_run"] is True
     assert again["audit_run_id"] == result["audit_run_id"]
