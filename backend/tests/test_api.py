@@ -3,6 +3,8 @@ os.environ["DATABASE_URL"] = "sqlite:///./test_demokratie.db"
 
 import hashlib
 import json
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 from fastapi.testclient import TestClient
 from app.main import app
 from app.db import Base, engine
@@ -434,3 +436,46 @@ def test_simulation_accepts_10000_ballots_at_free_tier_limit():
     dashboard = client.get(f"/processes/{pid}/results").json()
     assert dashboard["total_ballots"] == 10000
     assert dashboard["simulated_ballots"] == 10000
+
+
+
+def test_simulation_and_close_are_serialized_without_long_sqlite_busy_wait():
+    process = client.post("/processes", json={
+        "title": "Concurrent write safety", "budget": "10000", "currency": "EUR"
+    })
+    assert process.status_code == 201
+    pid = process.json()["id"]
+    project = client.post(f"/processes/{pid}/projects", json={
+        "title": "Concurrency project", "cost": "1000"
+    })
+    assert project.status_code == 201
+    assert client.post(f"/processes/{pid}/open").status_code == 200
+
+    barrier = Barrier(2)
+
+    def simulate():
+        barrier.wait()
+        return client.post(f"/processes/{pid}/simulate?count=500&approval_probability=0.25&seed=123")
+
+    def close():
+        barrier.wait()
+        return client.post(f"/processes/{pid}/close")
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        simulation_future = pool.submit(simulate)
+        close_future = pool.submit(close)
+        simulation_response = simulation_future.result(timeout=15)
+        close_response = close_future.result(timeout=15)
+
+    assert close_response.status_code == 200
+    assert simulation_response.status_code in {200, 409}
+    assert simulation_response.status_code != 500
+
+    dashboard = client.get(f"/processes/{pid}/results").json()
+    if simulation_response.status_code == 200:
+        assert dashboard["simulated_ballots"] == 500
+    else:
+        assert dashboard["simulated_ballots"] == 0
+
+    with engine.connect() as connection:
+        assert connection.exec_driver_sql("PRAGMA busy_timeout").scalar_one() == 250
