@@ -1371,3 +1371,20 @@ Der bereits integrierte 10.000er-Cap ist der abgeschlossene funktionale Schritt 
 
 ### Nächster konkreter Schritt
 Konkurrierende Schreibzugriffe auf demselben Prozess gezielt reproduzieren und absichern: Simulation muss entweder vollständig committen oder ohne Teilpersistenz abbrechen; Prozessabschluss darf nicht parallel dazu den Status ändern. Regressionstests ergänzen, vollständige Suite ausführen und erst nach erfolgreicher Verifikation neu deployen.
+
+
+## 2026-12-03 – DE-018: SQLite-Schreibzugriffe serialisiert
+
+### Änderung
+- 30-Sekunden-Timeout entfernt: sqlite3 connection timeout auf 0,25 Sekunden und PRAGMA busy_timeout auf 250 ms reduziert.
+- Neue prozessweite Schreibsperre als FastAPI-Dependency. Alle mutierenden Process-Endpunkte (Anlage, Projektimport, Öffnen, manuelle Stimmabgabe, Simulation, Schließen und Ergebnisberechnung) laufen innerhalb derselben Sperre. Leseendpunkte bleiben ungesperrt.
+- Simulation und Prozessabschluss können im selben App-Prozess nicht mehr gleichzeitig SQLite-Schreibtransaktionen starten. Die Simulation bleibt atomar; ein Rollback bei Fehlern bleibt bestehen.
+- WAL und Foreign-Key-Prüfung bleiben aktiviert; MES+ADD1U und Datenmodell werden nicht verändert.
+
+### Regressionstest
+- Neuer paralleler API-Test startet Simulation und Prozessabschluss gleichzeitig. Zulässige Ergebnisse: Simulation commitet vollständig und der Prozess schließt danach, oder der Prozess schließt zuerst und die Simulation wird mit 409 abgewiesen. HTTP 500 und Teilpersistenz sind nicht zulässig.
+- Der Test prüft explizit busy_timeout=250 ms.
+- Wichtig: Die Sperre gilt pro App-Prozess. Für mehrere Uvicorn-Worker oder mehrere Render-Instanzen ist SQLite als Mehrschreiber-Datenbank ungeeignet; dafür wäre PostgreSQL oder ein prozessübergreifender Lock nötig. Der Render-Service muss mit genau einem Worker laufen, solange SQLite genutzt wird.
+
+### Status
+- Änderung vorbereitet; CI und Render-Verifikation stehen nach dem Commit noch aus.
