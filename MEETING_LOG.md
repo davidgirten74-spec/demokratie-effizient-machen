@@ -825,3 +825,43 @@ Höchste Priorität bleibt die Korrektur des widersprüchlichen Integrationstest
 3. Manual-only Berechnung und Audit, synthetic-only Berechnung sowie mixed HTTP 409 ohne Audit mit Regressionstests absichern.
 4. Gesamte Testsuite ausführen und Ergebnisse im PR veröffentlichen.
 5. Erst nach grünen Tests committen/mergen; danach Render-Build, Deploy und Live-Smoke-Test verifizieren.
+
+
+## 2026-12-03 04:07 CET – Review: Stimmenquellen-Trennung und Remote-Testkonflikt
+
+### Ausgangsprüfung
+- GitHub `main` HEAD vor diesem Review: `b96b228f0bddc051e44d5850f27518a9fc20cf89`.
+- Branch `automation/ballot-source-separation-20261202` existiert und enthält bereits einen Schutz in `backend/app/routers/processes.py`: gemischte manuelle und SIM-markierte Ballots werden vor dem MES+ADD1U-Aufruf mit HTTP 409 abgewiesen; Quellentyp und getrennte Zähler werden im Audit/Ergebnis abgelegt.
+- Der aktuelle `main`-Stand enthält diesen Schutz noch nicht. `main`s `calculate_result` führt derzeit alle gespeicherten Ballots gemeinsam der Engine zu.
+- Der PR-Branch-Test `test_full_demo_flow_with_bulk_simulation_and_audited_allocation` legt 250 synthetische und eine manuelle Stimme an und erwartet weiterhin HTTP 200. Das widerspricht dem Schutz im PR-Branch.
+- Weitere PR-Branch-Tests prüfen bereits mixed → HTTP 409 ohne Audit und synthetic-only → erfolgreich, im Audit als `synthetic_simulation` markiert. Ein expliziter manual-only Erfolgs-/Audit-Test fehlt.
+- Render-Service ist mit GitHub `main` verbunden, Auto-Deploy bei Commits ist aktiv. Letzter Deploy: `dep-dc88m3mq1p3s73cvu8cg`, Status `live`, Build erfolgreich; deployed Commit `160877877dc7f0403d2de03faa69c2dc0862c8e6`. Kein neuerer Deploy für den aktuellen GitHub-HEAD.
+- Im verfügbaren Render-Eventfenster ist kein neuer Build/Deploy für die nachfolgenden Commits sichtbar. Für den geprüften aktuellen HEAD wurden keine GitHub-Actions-Runs vorgelegt.
+
+### Rollenreview
+- **Software Engineer (Architektur/API/Sicherheit):** Die Schutzlogik ist im PR-Branch bereits an der richtigen Stelle vor dem Algorithmusaufruf. Der aktuelle Hauptbranch ist jedoch weiterhin ungeschützt. Das `SIM-`-Präfix ist lediglich eine Demo-Klassifikation, keine Identitäts- oder Wahlberechtigungsprüfung. Empfehlung: PR-Testkonflikt beheben, CI ausführen, erst dann mergen.
+- **Implementierungsentwickler (Code/Algorithmus/Tests/Performance):** Der MES+ADD1U-Kern bleibt unangetastet. Konkreter Testfehler: Der alte E2E-Test erwartet bei gemischten Quellen weiterhin 200. Er muss zu einem synthetic-only Erfolgsfall werden; ein manual-only Erfolgs-/Audit-Test muss ergänzt werden. Der Mixed-Test muss HTTP 409 und fehlenden Audit-Datensatz bestätigen. Ohne ausführbare Testumgebung darf kein Testpass behauptet werden.
+- **Produktentwickler (Bürgerprozess/UX/Anforderungen):** Manuelle Eingaben sind ausschließlich Teststimmen; SIM-Stimmen sind synthetische Simulation. Beide Prozessarten sollen getrennt vorgeführt und im Ergebnis klar bezeichnet werden. Es gibt keine echte Identitäts- oder Teilnahmeberechtigungsprüfung.
+
+### Gemeinsame Entscheidung
+Vorrangig wird der PR-Testbestand konsistent mit der bereits implementierten Quellenregel gemacht: synthetic-only und manual-only jeweils separat erfolgreich testen; mixed weiterhin mit HTTP 409 ohne Audit ablehnen. MES+ADD1U bleibt die alleinige Verteilungsgrundlage und wird nicht verändert.
+
+### Umsetzung und Blockade
+- In diesem Durchlauf wurde keine Anwendungscode- oder Testdatei geändert: Die verfügbare GitHub-Integration kann Dateien lesen und committen, bietet hier aber keinen ausführbaren Checkout oder Test-Runner. Ein Commit ohne geforderte Testausführung wäre nicht sicher.
+- Als abgeschlossener Schritt wurde dieser aktuelle Remote-Befund samt präziser Testinkonsistenz, Rollenentscheidungen und nächstem Schritt in diesem Meeting-Protokoll festgehalten.
+
+### Testergebnisse
+- Keine Tests in diesem Durchlauf ausgeführt.
+- Kein grüner CI-Run für den geprüften HEAD verifiziert.
+- Statischer Befund: Der bestehende PR-E2E-Test mischt Stimmenquellen und erwartet 200, obwohl die PR-Implementierung für genau diesen Fall 409 vorsieht. Der PR-Teststand ist daher nicht freigabefähig.
+
+### Commit und Deployment
+- Nur `MEETING_LOG.md` wird auf `main` aktualisiert; kein Anwendungscode-Commit.
+- Kein Deployment ausgelöst. Render bleibt auf `dep-dc88m3mq1p3s73cvu8cg` / Commit `1608778`.
+
+### Nächster konkreter Schritt
+1. Einen beschreibbaren Checkout von `automation/ballot-source-separation-20261202` in CI oder einer Python-Umgebung mit Backend-Abhängigkeiten bereitstellen.
+2. Den bisherigen gemischten E2E-Test in synthetic-only und manual-only Prozesse aufteilen.
+3. Manual-only Berechnung/Audit ergänzen; mixed → HTTP 409 und Audit-404 beibehalten.
+4. `PYTHONPATH=. pytest -q -p no:cacheprovider` vollständig ausführen.
+5. Erst nach grünen Tests committen und PR #1 aktualisieren; danach Merge, Render-Build und Live-Smoke-Test separat verifizieren.
