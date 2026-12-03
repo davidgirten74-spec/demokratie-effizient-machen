@@ -952,3 +952,45 @@ Vorrangig ist die Konsistenz des PR-Testbestands: Synthetic-only und Manual-only
 3. Einen separaten Manual-only-Erfolgs-/Audit-Test ergänzen; Mixed → HTTP 409 und Audit-404 beibehalten.
 4. Vollständige Testsuite mit `PYTHONPATH=. pytest -q -p no:cacheprovider` ausführen.
 5. Nur nach grüner Testsuite PR aktualisieren/mergen; danach Render-Build, Deploy und Live-Smoke-Test verifizieren.
+
+
+## 2026-12-03 07:06 CET – Review: Stimmenquellen-Schutz auf aktuellem Main-Stand
+
+### Ausgangsprüfung
+- GitHub `main` vor dem Schritt: `f77afcdb181371232cfa988a57abf94dd389a45f`.
+- PR #1: offen, nicht mergebar; PR-Basis-SHA `7d4a164327208d6a95bd4f19c49455bfd3ec1a5e` liegt hinter dem aktuellen Main-HEAD. PR-Head: `c03ceaf35ae7ecb6a9aa46f01bb4358c1621b8f3`.
+- Der PR-Branch enthält die Stimmenquellen-Sperre, aber der ältere End-to-End-Test mischt weiterhin 250 SIM-Stimmen mit einer manuellen Teststimme und erwartet HTTP 200. Der PR-Testbestand enthält bereits Mixed→409/kein Audit und Synthetic-only-Audit, jedoch keinen Manual-only-Erfolgs-/Audit-Test.
+- Aktueller Main-Branch hatte die Sperre in `POST /processes/{id}/result` noch nicht.
+- Render-Service `demokratie-effizient-machen`, Branch `main`, Auto-Deploy `yes`. Letzter Deploy: `dep-dc88m3mq1p3s73cvu8cg`, Status `live`, Commit `160877877dc7f0403d2de03faa69c2dc0862c8e6`; kein neuerer Deploy vorhanden.
+- Für den geprüften PR-Head gab es keine GitHub-Actions-Runs und keine Combined Status Checks.
+
+### Rollenreview
+- **Software Engineer (Architektur/API/Sicherheit):** Die bisherige PR-Basis ist veraltet und nicht mergebar. Der Schutz muss auf dem aktuellen Main-Stand neu aufgesetzt werden, statt den divergierten PR ungeprüft zu mergen. Die Quellenprüfung muss vor dem MES+ADD1U-Aufruf stattfinden. SIM-Präfix bleibt eine Demo-Klassifikation, keine Identitätsprüfung.
+- **Implementierungsentwickler (Code/Algorithmus/Tests/Performance):** Der alte E2E-Test verletzt die Quellenregel. Der Synthetic-only-Test muss rein synthetisch bleiben; ein separater Manual-only-Test muss Berechnung und Audit prüfen; Mixed muss 409 und Audit-404 liefern. MES+ADD1U-Engine und Parameter bleiben unangetastet.
+- **Produktentwickler (Bürgerprozess/UX/Anforderungen):** Ein Demo-Prozess repräsentiert genau eine Quelle. Manuelle Stimmen sind manuelle Teststimmen; SIM-Stimmen sind synthetische Simulationen. Keine Darstellung als echte Bürgerbeteiligung.
+
+### Gemeinsame Entscheidung
+Die Stimmenquellen-Trennung wird auf einem neuen Branch direkt vom aktuellen Main-HEAD aufgebaut. Es werden getrennte Synthetic-only- und Manual-only-Erfolgsfälle sowie Mixed→409/kein Audit abgesichert. MES+ADD1U bleibt die festgelegte Verteilungsgrundlage. System bleibt Demo ohne echte Identitäts- oder Wahlberechtigungsprüfung.
+
+### Genau ein abgeschlossener Entwicklungsschritt
+- Neuer Branch: `fix/ballot-source-isolation-20261203`, erstellt auf aktuellem Main.
+- `backend/app/routers/processes.py`: Mixed-source-Prüfung vor dem Engine-Aufruf ergänzt; Audit-Snapshot und Ergebnis protokollieren Quellenklassifikation und getrennte Zähler.
+- `backend/tests/test_api.py`: widersprüchlichen gemischten E2E-Ablauf in Synthetic-only geändert; Manual-only-Erfolgs-/Audit-Test ergänzt; vorhandener Mixed→409/kein Audit-Test beibehalten.
+- `README.md`: Demo-Regel zur strikten Quellentrennung dokumentiert.
+- `.github/workflows/backend-tests.yml`: Backend-Pytest-Workflow ergänzt, damit der Testlauf auf GitHub reproduzierbar ist.
+- MES+ADD1U-Implementierung, Algorithmusversion und Parameter nicht verändert.
+
+### Testergebnisse
+- GitHub Actions Workflow `Backend tests`, Run `47047691305`, Head `8cba800c97bdf92dfd320d0d87b209c82aee51d5`.
+- Letzter beobachteter Zustand während dieses Reviews: `in_progress`; Checkout und Python-Setup erfolgreich, Dependency-Installation lief, Pytest-Schritt noch ausstehend. Daher ist noch kein Testpass behauptet.
+- Lokaler pytest-Lauf in dieser Ausführung nicht verfügbar. Der GitHub-Actions-Lauf ist die vorgesehene ausführbare Validierung.
+
+### Commit und Deployment
+- Branch-Commits: API-Schutz `54f830cd3b57196fb0af3481fb953efa29372748`; Tests `c36f040b043d789cda1ce6757b6aa605b69d3170`; README `f04789d306c78480a6277871dc8cc168c602c1e8`; CI-Workflow `8cba800c97bdf92dfd320d0d87b209c82aee51d5`.
+- Meeting-Log wird als letzter Commit dieses Branches aktualisiert.
+- Kein Deployment ausgelöst: Tests waren zum Prüfzeitpunkt noch nicht abgeschlossen. Render bleibt auf Deploy `dep-dc88m3mq1p3s73cvu8cg` / Commit `160877877dc7f0403d2de03faa69c2dc0862c8e6` (`live`).
+
+### Nächster konkreter Schritt
+1. GitHub-Actions-Run `47047691305` bis zum Abschluss beobachten.
+2. Bei Fehlern Job-Logs auswerten und nur die Ursache korrigieren; bei Erfolg den neuen Branch gegen aktuellen Main als PR zur Prüfung öffnen.
+3. Erst nach grünen Tests und erfolgreicher Integration den Main-Branch deployen; anschließend Render-Deploy-ID, deployed SHA und Live-Smoke-Test verifizieren.
