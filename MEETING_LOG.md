@@ -1387,4 +1387,6 @@ Konkurrierende Schreibzugriffe auf demselben Prozess gezielt reproduzieren und a
 - Wichtig: Die Sperre gilt pro App-Prozess. Für mehrere Uvicorn-Worker oder mehrere Render-Instanzen ist SQLite als Mehrschreiber-Datenbank ungeeignet; dafür wäre PostgreSQL oder ein prozessübergreifender Lock nötig. Der Render-Service muss mit genau einem Worker laufen, solange SQLite genutzt wird.
 
 ### Status
-- Änderung vorbereitet; CI und Render-Verifikation stehen nach dem Commit noch aus.
+- GitHub Actions Run 47096299071: **59 passed, 1 warning, 6.12 s** (erfolgreich).
+- Render-Service: 1 Instanz, Startkommando `uvicorn app.main:app` ohne zusätzliche Worker; damit deckt die prozessweite Sperre die aktive App-Instanz ab.
+- Änderungen sind auf `main` committed. Render-Auto-Deploy ist aktiviert, hat den neuen Commit zum Zeitpunkt dieses Log-Eintrags aber noch nicht als Deploy übernommen. Produktionsverifikation und Smoke-Test stehen daher noch aus; keine erfolgreiche Live-Freigabe behauptet.
